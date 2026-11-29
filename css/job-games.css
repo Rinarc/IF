@@ -1,0 +1,234 @@
+/* ==========================================================
+   打工小游戏 · 黑屏换场后的「岗位现场」
+   逻辑画布 480×270，外层按容器宽度等比缩放，横竖屏都能玩
+   ========================================================== */
+#jobOverlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+  background:rgba(4,6,16,.82);font-family:inherit;color:#f4f1e4;overflow:hidden}
+#jobOverlay.hidden{display:none}
+#jobOverlay .jg-black{position:fixed;inset:0;background:#040610;z-index:70;pointer-events:none;
+  opacity:0;transition:opacity .42s ease}
+#jobOverlay .jg-black.on{opacity:1}
+.jg-device{position:relative;width:min(560px,94vw);max-height:96vh;display:flex;flex-direction:column;
+  border:2px solid #3b3b8f;border-radius:14px;overflow:hidden;
+  background:linear-gradient(165deg,#171a3a,#0c0e22);box-shadow:0 24px 70px rgba(0,0,0,.8),inset 0 0 0 2px rgba(255,255,255,.05)}
+.jg-head{flex:none;display:flex;align-items:center;gap:.5em;padding:.5em .7em;
+  background:#232658;border-bottom:2px solid #3b3b8f;font-size:.82em}
+.jg-head b{color:#ffd25a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jg-head .jg-sub{color:#a9b6ff;font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jg-head .jg-spacer{flex:1}
+.jg-time{font-variant-numeric:tabular-nums;font-weight:bold;color:#7fe0c8;min-width:3.4em;text-align:right}
+.jg-time.low{color:#ff8a7a;animation:jgBlink .6s infinite alternate}
+@keyframes jgBlink{to{opacity:.45}}
+.jg-score{color:#fff3c4;font-weight:bold;min-width:4.6em;text-align:right}
+.jg-wrap{position:relative;flex:none;overflow:hidden;background:#0b0e22}
+.jg-play{position:absolute;left:0;top:0;width:480px;height:270px;transform-origin:top left;
+  background:#12162f;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.jg-foot{flex:none;display:flex;align-items:center;gap:.5em;padding:.42em .65em;
+  background:#171a3a;border-top:2px solid #3b3b8f;font-size:.75em;color:#a9b6ff;min-height:2.4em}
+.jg-foot .jg-tip{flex:1;line-height:1.35}
+.jg-foot button{font-family:inherit;background:#2a2a5e;color:#f4f1e4;border:1px solid #5b57ad;
+  border-radius:5px;padding:.25em .6em;cursor:pointer;font-size:.95em;white-space:nowrap}
+.jg-foot button:hover{background:#3b3b8f}
+.jg-flash{position:absolute;left:50%;bottom:50px;transform:translate(-50%,0);z-index:30;
+  font-size:.92em;font-weight:bold;text-shadow:0 2px 0 #10122b;pointer-events:none;
+  opacity:0;transition:opacity .18s,transform .18s;white-space:nowrap}
+.jg-flash.on{opacity:1;transform:translate(-50%,-10px)}
+.jg-fx{position:absolute;z-index:25;pointer-events:none;font-size:14px;font-weight:bold}
+.jg-goal{position:absolute;right:6px;top:5px;z-index:20;font-size:9px;color:#8b87c0;background:rgba(8,10,28,.75);
+  padding:2px 6px;border-radius:8px}
+.jg-tag{display:inline-block;background:#2a2a5e;border:1px solid #5b57ad;border-radius:4px;
+  padding:1px 5px;font-size:9px;color:#c3bfff}
+
+/* ---------- 结算页 ---------- */
+.jg-result{position:absolute;inset:0;z-index:40;background:rgba(6,8,24,.94);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px}
+.jg-result.hidden{display:none}
+.jg-result .grade{font-size:3.4em;font-weight:bold;line-height:1;letter-spacing:.06em;
+  text-shadow:3px 3px 0 #2a2a5e}
+.jg-result .r-name{font-size:1.1em;color:#ffd25a;margin:.2em 0}
+.jg-result .r-line{font-size:.82em;color:#c9d8f0;margin:.15em 0}
+.jg-result .r-pay{font-size:1.7em;color:#7fe0c8;font-weight:bold;margin:.35em 0}
+.jg-result .r-btns{display:flex;gap:.6em;margin-top:.7em}
+.jg-result button{font-family:inherit;background:#4fb8a8;color:#07151a;border:0;border-radius:6px;
+  padding:.5em 1.2em;font-weight:bold;cursor:pointer;font-size:.9em}
+.jg-result button.ghost{background:#2a2a5e;color:#f4f1e4}
+.jg-result .r-bars{display:flex;gap:3px;margin:.5em 0}
+.jg-result .r-bars i{width:18px;height:7px;background:#2a2a5e;border-radius:2px}
+.jg-result .r-bars i.on{background:#ffd25a}
+
+/* ---------- 通用零件 ---------- */
+.jg-panel{position:absolute;background:#1b1f42;border:1px solid #3b3b8f;border-radius:6px}
+.jg-btn{cursor:pointer;transition:transform .07s,filter .1s}
+.jg-btn:active{transform:scale(.93);filter:brightness(1.35)}
+.jg-hi{outline:2px solid #ffd25a;outline-offset:1px}
+.jg-dim{opacity:.45}
+.jg-pill{position:absolute;background:#2a2a5e;border:1px solid #5b57ad;border-radius:10px;
+  color:#e9e6ff;font-size:9px;padding:2px 7px;white-space:nowrap}
+
+/* ---------- ① 齐阵 · 传送带分类 ---------- */
+.jg-belt{position:absolute;left:0;right:0;top:26px;height:64px;background:#22264c;
+  border-top:2px solid #3b3b8f;border-bottom:2px solid #3b3b8f;overflow:hidden}
+.jg-belt-stripes{position:absolute;inset:0;opacity:.35;
+  background:repeating-linear-gradient(90deg,#3b3b8f 0 8px,transparent 8px 22px)}
+.jg-belt-label{position:absolute;right:6px;top:3px;font-size:9px;color:#8b87c0;z-index:5}
+.jg-belt-in{position:absolute;right:-4px;top:14px;width:26px;height:38px;background:#3b3b8f;
+  border-radius:4px 0 0 4px;color:#ffd25a;font-size:15px;text-align:center;line-height:38px;z-index:4}
+.jg-item{position:absolute;width:42px;height:42px;border-radius:8px;background:#f4f1e4;
+  border:2px solid #2a2a5e;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:20px;line-height:1;z-index:10;cursor:grab;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.jg-item small{font-size:7px;color:#26265a;margin-top:2px;font-weight:bold}
+.jg-item.drag{cursor:grabbing;z-index:30;box-shadow:0 7px 14px rgba(0,0,0,.6);transform:scale(1.12)}
+.jg-item.sel{outline:3px solid #ffd25a}
+.jg-shelves{position:absolute;left:8px;right:8px;bottom:8px;height:152px;display:flex;gap:7px}
+.jg-shelf{flex:1;background:linear-gradient(#2a2f5c,#1b1f42);border:2px solid #5b57ad;
+  border-radius:6px;position:relative;cursor:pointer;overflow:hidden}
+.jg-shelf .sh-label{position:absolute;top:0;left:0;right:0;height:26px;background:#3b3b8f;
+  color:#fff;font-size:10px;font-weight:bold;text-align:center;line-height:26px}
+.jg-shelf .sh-ic{position:absolute;left:0;right:0;top:34px;text-align:center;font-size:24px;opacity:.55}
+.jg-shelf .sh-key{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:9px;color:#8b87c0}
+.jg-shelf.hot{border-color:#7fe0c8;box-shadow:inset 0 0 16px rgba(127,224,200,.3)}
+.jg-shelf.ok{border-color:#7fe0c8;background:#26504a}
+.jg-shelf.bad{border-color:#e2564d;background:#4a2226}
+.jg-combo{position:absolute;left:8px;top:5px;font-size:10px;color:#ffd25a;font-weight:bold;z-index:20}
+
+/* ---------- ② 蒸汽烤肉 · 双烤架 ---------- */
+.jg-tables{position:absolute;left:8px;right:8px;top:6px;height:54px;display:flex;gap:10px}
+.jg-table{flex:1;background:#23264e;border:2px solid #5b57ad;border-radius:7px;padding:4px 7px;position:relative}
+.jg-table b{font-size:10px;color:#ffd25a}
+.jg-table .need{font-size:11px;color:#f4f1e4;font-weight:bold}
+.jg-table .pat{position:absolute;left:7px;right:7px;bottom:4px;height:5px;background:#141735;border-radius:3px;overflow:hidden}
+.jg-table .pat i{display:block;height:100%;background:#4fb8a8;transition:width .2s}
+.jg-table .pat i.low{background:#e2564d}
+.jg-grills{position:absolute;left:8px;right:8px;top:66px;height:132px;display:flex;gap:10px}
+.jg-grill{flex:1;background:repeating-linear-gradient(0deg,#2b2f58 0 9px,#1a1d3d 9px 12px);
+  border:3px solid #6b6f8c;border-radius:8px;position:relative;padding-top:22px;overflow:hidden}
+.jg-grill:after{content:'';position:absolute;left:6px;right:6px;bottom:3px;height:14px;border-radius:3px;
+  background:repeating-linear-gradient(90deg,#8a3524 0 9px,#c65a2c 9px 15px,#6b2418 15px 22px);
+  box-shadow:0 -3px 12px rgba(226,110,60,.45);opacity:.85}
+.jg-grill .g-name{position:absolute;top:-1px;left:0;right:0;height:20px;background:#3b3b8f;
+  color:#fff;font-size:9px;text-align:center;line-height:20px}
+.jg-slots{display:flex;gap:4px;padding:0 5px;height:100%;align-items:center;justify-content:center}
+.jg-slot{flex:1;height:62px;background:#11142c;border:2px dashed #5b57ad;border-radius:5px;
+  position:relative;cursor:pointer;overflow:hidden}
+.jg-meat{position:absolute;inset:3px;border-radius:4px;background:#d76b6b;
+  display:flex;align-items:center;justify-content:center;font-size:19px;
+  transition:background .2s,box-shadow .2s}
+.jg-meat.raw{background:#d98a86}
+.jg-meat.cooking{background:#c96a4a}
+.jg-meat.perfect{background:#a9502f;box-shadow:0 0 0 2px #ffd25a,0 0 12px rgba(255,210,90,.7);
+  animation:jgPulse .55s infinite alternate}
+.jg-meat.over{background:#7d4230}
+.jg-meat.burnt{background:#2a2320;color:#777}
+@keyframes jgPulse{to{box-shadow:0 0 0 2px #fff3c4,0 0 18px rgba(255,210,90,.95)}}
+.jg-smoke{position:absolute;font-size:11px;pointer-events:none;z-index:8;opacity:.7}
+.jg-tray{position:absolute;left:8px;bottom:6px;font-size:10px;color:#a9b6ff}
+.jg-fire{position:absolute;right:10px;bottom:4px;font-size:14px;letter-spacing:-3px;opacity:.8}
+
+/* ---------- ③ 麦妃咖啡 · 按单调制 ---------- */
+.jg-order{position:absolute;left:8px;right:8px;top:7px;height:60px;background:#2a2036;
+  border:2px solid #8a5b3b;border-radius:7px;padding:5px 8px}
+.jg-order .o-title{font-size:9px;color:#e8c98a;letter-spacing:.1em}
+.jg-order .o-steps{display:flex;gap:5px;margin-top:5px}
+.jg-o-step{flex:1;background:#171a34;border:1px solid #5b57ad;border-radius:5px;height:32px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;color:#c9d8f0}
+.jg-o-step small{font-size:7px;color:#8b87c0}
+.jg-o-step.done{background:#26504a;border-color:#7fe0c8}
+.jg-o-step.cur{outline:2px solid #ffd25a}
+.jg-cupbar{position:absolute;left:8px;right:8px;top:70px;height:44px;background:#1b1f42;
+  border:1px solid #3b3b8f;border-radius:6px;display:flex;align-items:center;gap:4px;padding:0 7px}
+.jg-cup-cur{font-size:22px}
+.jg-cup-progress{flex:1;height:9px;background:#0b0e22;border-radius:5px;overflow:hidden}
+.jg-cup-progress i{display:block;height:100%;background:linear-gradient(90deg,#8a5b3b,#ffd25a);width:0}
+.jg-cols{position:absolute;left:8px;right:8px;top:120px;height:112px;display:flex;gap:6px}
+.jg-col{flex:1;display:flex;flex-direction:column;gap:3px}
+.jg-col .c-name{font-size:8px;color:#8b87c0;text-align:center;height:12px}
+.jg-opt{flex:1;background:#23264e;border:1px solid #5b57ad;border-radius:5px;color:#e9e6ff;
+  font-size:10px;cursor:pointer;font-family:inherit;display:flex;align-items:center;
+  justify-content:center;gap:3px;transition:transform .07s}
+.jg-opt:active{transform:scale(.92)}
+.jg-opt.need{background:#3a3358;border-color:#ffd25a}
+.jg-opt.ok{background:#26504a;border-color:#7fe0c8}
+.jg-opt.bad{background:#4a2226;border-color:#e2564d}
+.jg-serve{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;width:150px;height:28px;
+  background:#8a5b3b;border:2px solid #ffd25a;border-radius:14px;color:#fff3c4;
+  font-weight:bold;font-size:11px;cursor:pointer;font-family:inherit}
+.jg-serve:disabled{opacity:.4;cursor:default}
+
+/* ---------- ④ 麦芬文具 · 按单配货 ---------- */
+.jg-pick-order{position:absolute;left:8px;top:6px;width:158px;height:102px;background:#3b2440;
+  border:2px solid #c05b86;border-radius:7px;padding:5px 7px}
+.jg-pick-order .t{font-size:9px;color:#ffb3f0;letter-spacing:.08em}
+.jg-pick-line{font-size:10px;color:#f4f1e4;line-height:1.55}
+.jg-pick-line i{font-style:normal;color:#7fe0c8;font-weight:bold}
+.jg-grid{position:absolute;left:172px;right:8px;top:6px;height:112px;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.jg-cell{background:#23264e;border:1px solid #5b57ad;border-radius:5px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;position:relative}
+.jg-cell small{font-size:7px;color:#a9b6ff}
+.jg-cell:active{transform:scale(.92)}
+.jg-cell.hit{background:#26504a;border-color:#7fe0c8}
+.jg-bag{position:absolute;left:8px;right:8px;top:124px;height:70px;background:#171a34;
+  border:1px dashed #5b57ad;border-radius:6px;padding:4px 6px;display:flex;flex-wrap:wrap;
+  gap:4px;align-content:flex-start;overflow:auto}
+.jg-bag-item{background:#2a2a5e;border:1px solid #5b57ad;border-radius:4px;padding:2px 5px;
+  font-size:10px;cursor:pointer}
+.jg-bag-empty{font-size:9px;color:#8b87c0}
+.jg-pack{position:absolute;right:8px;bottom:6px;background:#c05b86;border:0;border-radius:5px;
+  color:#fff;padding:4px 12px;font-size:10px;font-weight:bold;cursor:pointer;font-family:inherit}
+.jg-clear{position:absolute;right:88px;bottom:6px;background:#2a2a5e;border:1px solid #5b57ad;
+  border-radius:5px;color:#c3bfff;padding:4px 9px;font-size:10px;cursor:pointer;font-family:inherit}
+
+/* ---------- ⑤ 无限起程 · 代币下落 ---------- */
+.jg-lanes{position:absolute;left:50px;right:50px;top:8px;bottom:34px;display:flex;gap:8px}
+.jg-lane{flex:1;background:linear-gradient(#12162f,#1b1f42);border:1px solid #3b3b8f;
+  border-radius:6px;position:relative;overflow:hidden}
+.jg-lane .lglow{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 90%,rgba(255,210,90,.4),transparent 65%)}
+.jg-lane.hit .lglow{opacity:1}
+.jg-coin{position:absolute;width:30px;height:30px;left:50%;transform:translateX(-50%);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;
+  background:#2a2a5e;border:2px solid #ffd25a;z-index:5}
+.jg-coin.fake{background:#3a2226;border-color:#e2564d}
+.jg-coin.rare{background:#26504a;border-color:#7fe0c8;box-shadow:0 0 10px rgba(127,224,200,.7)}
+.jg-catcher{position:absolute;left:50px;right:50px;bottom:4px;height:28px;display:flex;gap:8px}
+.jg-catch{flex:1;background:#2a2a5e;border:2px solid #5b57ad;border-bottom-width:4px;
+  border-radius:0 0 8px 8px;color:#8b87c0;font-size:9px;cursor:pointer;font-family:inherit}
+.jg-catch.on{background:#3a3358;border-color:#ffd25a;color:#fff3c4}
+.jg-catch:active{transform:translateY(2px)}
+
+/* ---------- ⑥ 消遣书屋 · 找书 ---------- */
+.jg-find-order{position:absolute;left:8px;right:8px;top:6px;height:42px;background:#2a2447;
+  border:2px solid #7a6a9c;border-radius:7px;display:flex;align-items:center;gap:10px;padding:0 10px}
+.jg-find-order .big{font-size:17px;font-weight:bold;color:#ffd25a}
+.jg-find-order .sub{font-size:10px;color:#c3bfff}
+.jg-books{position:absolute;left:8px;right:8px;top:54px;bottom:8px;
+  display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:5px}
+.jg-book{border-radius:3px 5px 5px 3px;border-left:4px solid rgba(0,0,0,.35);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:9px;font-weight:bold;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);
+  box-shadow:1px 2px 0 rgba(0,0,0,.4);position:relative}
+.jg-book:active{transform:translateX(2px)}
+.jg-book .code{font-size:11px;letter-spacing:.05em}
+.jg-book .nm{font-size:7px;opacity:.85;margin-top:2px;white-space:nowrap}
+
+/* ---------- ⑦ 通用班次 · 速答（收银 / 清点 / 场景题） ---------- */
+.jg-quiz{position:absolute;inset:0;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.jg-q-head{display:flex;justify-content:space-between;font-size:9px;color:#8b87c0}
+.jg-q-title{font-size:13px;font-weight:bold;color:#fff3c4;line-height:1.35;min-height:34px}
+.jg-q-body{flex:1;background:#1b1f42;border:1px solid #3b3b8f;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:6px;font-size:22px}
+.jg-q-body .q-item{font-size:19px}
+.jg-q-body .q-price{font-size:12px;color:#ffd25a}
+.jg-q-opts{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.jg-q-opt{background:#23264e;border:1px solid #5b57ad;border-radius:5px;color:#e9e6ff;
+  padding:7px 4px;font-size:11px;cursor:pointer;font-family:inherit}
+.jg-q-opt:active{transform:scale(.95)}
+.jg-q-opt.ok{background:#26504a;border-color:#7fe0c8}
+.jg-q-opt.bad{background:#4a2226;border-color:#e2564d}
+.jg-q-bar{height:6px;background:#0b0e22;border-radius:4px;overflow:hidden}
+.jg-q-bar i{display:block;height:100%;background:#ffd25a;width:100%}
+
+@media (max-width:420px){
+  .jg-device{width:96vw;border-radius:10px}
+  .jg-head{font-size:.74em}
+  .jg-foot{font-size:.7em}
+}
