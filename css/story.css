@@ -1,0 +1,171 @@
+/* story.css —— 汾阳中学线 · Galgame 剧情层 / 任务索引 / 考试与蓝图 (v3.5.0) */
+#storyOverlay{position:absolute;inset:0;z-index:60;color:#f4f1e4;animation:stFade .3s ease}
+@keyframes stFade{from{opacity:0}to{opacity:1}}
+.st-bg{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(6,8,24,.58) 0%,rgba(6,8,24,.40) 42%,rgba(6,8,24,.93) 100%)}
+.st-chapter{position:absolute;left:1.1em;top:2.95em;z-index:2;font-size:.95em;letter-spacing:.12em;
+  color:#ffd25a;text-shadow:0 0 8px rgba(255,210,90,.5);border-left:3px solid #ffd25a;
+  padding:.15em .7em;background:rgba(10,12,34,.62)}
+.st-chapter small{display:block;font-size:.72em;color:#b9b5f5;letter-spacing:.04em;margin-top:.18em}
+.st-close{position:absolute;right:.65em;top:-2.15em;z-index:3;background:rgba(20,22,54,.94);color:#c3bfff;
+  border:2px solid #5b4fb3;padding:.28em .75em;font-size:.85em;box-shadow:2px 2px 0 #050617;letter-spacing:.06em}
+.st-close:hover{color:#ffd25a;border-color:#ffd25a}
+
+/* 说话人大号立绘：浮在对话框上方 */
+.st-portrait{position:absolute;left:2.4em;bottom:30.5%;z-index:2;width:11.5em;height:14em;
+  filter:drop-shadow(0 0 14px rgba(127,224,200,.38));
+  animation:stBreath 2.7s ease-in-out infinite alternate}
+@keyframes stBreath{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.st-portrait canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.st-portrait.off{display:none}
+.st-nameplate{position:absolute;left:2.2em;bottom:28.8%;z-index:3;
+  background:linear-gradient(90deg,rgba(42,42,94,.96),rgba(42,42,94,.15));
+  border-left:4px solid var(--who,#7fe0c8);padding:.3em 1.2em .3em .6em;
+  font-size:1.18em;font-weight:bold;letter-spacing:.1em;color:#fff3c4;
+  text-shadow:0 0 6px rgba(0,0,0,.85);white-space:nowrap}
+.st-nameplate small{font-size:.6em;font-weight:normal;color:#c3bfff;letter-spacing:.02em;margin-left:.65em}
+
+/* 大对话框 */
+.st-box{position:absolute;left:3%;right:3%;bottom:2.4%;min-height:29%;max-height:38%;z-index:2;
+  background:rgba(9,11,32,.95);border:3px solid #5b4fb3;
+  box-shadow:0 0 0 2px rgba(127,246,255,.16),0 0 24px rgba(91,79,179,.5),6px 6px 0 rgba(3,4,16,.75);
+  padding:.85em 1.2em 1em;display:flex;flex-direction:column}
+.st-box::before{content:'';position:absolute;left:0;top:0;right:0;height:2px;
+  background:linear-gradient(90deg,#ff7ce5,#7ff6ff,#a877ff)}
+.st-text{flex:1;font-size:1.3em;line-height:1.95;letter-spacing:.045em;white-space:pre-wrap;
+  color:#f4f1e4;text-shadow:0 1px 0 rgba(0,0,0,.65);overflow:auto}
+.st-text .cur{color:#7ff6ff;animation:stBlink .7s steps(1) infinite}
+@keyframes stBlink{50%{opacity:0}}
+.st-hint{align-self:flex-end;font-size:.78em;color:#7fe0c8;opacity:.9;margin-top:.15em;letter-spacing:.08em}
+.st-opts{display:flex;flex-direction:column;gap:.38em;margin-top:.45em;max-height:9.5em;overflow:auto}
+.st-opt{background:rgba(30,32,78,.92);color:#fff3c4;border:2px solid #7fe0c8;
+  box-shadow:3px 3px 0 rgba(5,6,23,.8);padding:.45em .9em;font-size:1.05em;text-align:left;
+  letter-spacing:.05em;transition:transform .08s,background .12s}
+.st-opt:hover{background:rgba(127,224,200,.2);border-color:#ffd25a}
+.st-opt:active{transform:translate(2px,2px);box-shadow:none}
+.st-opt .idx{color:#ffd25a;margin-right:.55em;font-weight:bold}
+
+/* 过场字幕：几天断开 */
+#stIntertitle{position:absolute;inset:0;z-index:70;background:#050610;display:flex;
+  align-items:center;justify-content:center;flex-direction:column;gap:.8em;
+  animation:stIt 2.15s ease forwards}
+@keyframes stIt{0%{opacity:0}18%{opacity:1}76%{opacity:1}100%{opacity:0}}
+#stIntertitle b{font-size:2.1em;letter-spacing:.5em;color:#f4f1e4;text-shadow:0 0 18px rgba(127,224,200,.55)}
+#stIntertitle span{font-size:.88em;color:#7fe0c8;letter-spacing:.28em}
+
+/* 任务索引（左上） */
+#storyQuest{position:absolute;left:.5em;top:7em;z-index:65;width:14em;max-width:46vw;
+  background:rgba(10,12,34,.91);border:2px solid #5b4fb3;box-shadow:3px 3px 0 #050617;
+  color:#e9e0cc;font-size:.78em;line-height:1.45}
+#storyQuest.pulse{animation:stPulse 1.1s ease-in-out infinite alternate}
+@keyframes stPulse{from{box-shadow:3px 3px 0 #050617}
+  to{box-shadow:3px 3px 0 #050617,0 0 16px rgba(255,210,90,.85);border-color:#ffd25a}}
+.stq-head{display:flex;justify-content:space-between;align-items:center;background:#2a2a5e;
+  color:#ffd25a;padding:.25em .5em;font-weight:bold;letter-spacing:.07em;cursor:pointer}
+.stq-head button{background:none;border:none;color:#c3bfff;font-size:1.05em;line-height:1}
+.stq-body{padding:.35em .55em;cursor:pointer}
+.stq-goal{color:#7fe0c8;font-weight:bold}
+.stq-meta{color:#b9b5f5;font-size:.93em;margin-top:.15em}
+.stq-detail{border-top:1px dashed #5b4fb3;padding:.4em .55em;color:#c3bfff;display:none}
+#storyQuest.open .stq-detail{display:block}
+.stq-detail p{margin:.22em 0}
+.stq-detail b{color:#fff3c4}
+.stq-hint{color:#ffd25a}
+.stq-btn{background:#2a2a5e;color:#fff;border:1px solid #7fe0c8;padding:.22em .55em;
+  font-size:.94em;margin:.25em .3em 0 0}
+.stq-btn:hover{border-color:#ffd25a;color:#ffd25a}
+
+/* 考试 / 蓝图小窗 */
+.st-extra{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);z-index:5;
+  width:min(34em,88%);max-height:76%;overflow:auto;background:rgba(9,11,32,.97);
+  border:3px solid #7ff6ff;box-shadow:0 0 26px rgba(127,246,255,.35),6px 6px 0 #050617;
+  padding:1em 1.1em;display:none}
+.st-extra.on{display:block}
+.st-extra h3{margin:0 0 .45em;color:#ffd25a;font-size:1.05em;letter-spacing:.1em}
+.st-extra .prog{font-size:.82em;color:#7fe0c8;letter-spacing:.1em}
+.st-extra .q{font-size:1.15em;line-height:1.75;margin:.5em 0 .7em}
+.st-extra .opts{display:flex;flex-direction:column;gap:.35em}
+.st-extra .opts button{background:rgba(30,32,78,.9);color:#f4f1e4;border:2px solid #5b4fb3;
+  padding:.42em .75em;text-align:left;font-size:1em}
+.st-extra .opts button:hover{border-color:#ff7ce5;background:rgba(127,246,255,.12)}
+.st-extra canvas{width:100%;height:auto;image-rendering:pixelated;border:2px solid #5b4fb3;background:#0a0c22}
+.st-extra .cap{font-size:.82em;color:#b9b5f5;line-height:1.6}
+.st-extra .close{margin-top:.65em;background:#2a2a5e;color:#fff;border:2px solid #7fe0c8;padding:.3em .85em}
+
+@media (max-width:640px){
+  .st-portrait{width:8.2em;height:10.2em;left:1em;bottom:32%}
+  .st-nameplate{left:1em;bottom:30.6%;font-size:1em}
+  .st-text{font-size:1.08em;line-height:1.8}
+  .st-box{min-height:33%;padding:.7em .8em}
+  .st-chapter{font-size:.82em;top:2.7em;left:.6em}
+  #storyQuest{font-size:.72em;width:12.2em;top:6.7em}
+  #stIntertitle b{font-size:1.5em;letter-spacing:.3em}
+}
+
+
+/* ---------- v3.6.0 · 表情差分 / 入场 / 旁白 / 选项小注 / 回想目录 ---------- */
+.st-chapter.chapter-in{animation:stChapterIn .55s cubic-bezier(.2,.8,.3,1) both}
+@keyframes stChapterIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+.st-portrait.enter{animation:stEnter .3s ease-out both,stBreath 2.7s ease-in-out .3s infinite alternate}
+@keyframes stEnter{from{opacity:0;transform:translateX(-28px) scale(.94);filter:brightness(1.8) drop-shadow(0 0 18px rgba(127,224,200,.6))}
+  to{opacity:1;transform:translateX(0) scale(1);filter:brightness(1) drop-shadow(0 0 14px rgba(127,224,200,.38))}}
+.st-box.narr{border-color:#7d77d8;
+  box-shadow:0 0 0 2px rgba(167,119,255,.20),0 0 24px rgba(91,79,179,.45),6px 6px 0 rgba(3,4,16,.75)}
+.st-box.narr::before{background:linear-gradient(90deg,#a877ff,#7ff6ff,#c3bfff)}
+.st-box.narr .st-text{font-style:italic;color:#ddd7ff;letter-spacing:.075em}
+.st-nameplate{border-left:4px solid var(--who,#7fe0c8)}
+.st-opt-main{font-weight:bold}
+.st-opt-note{display:block;margin:.16em 0 0 2.05em;font-size:.78em;color:#b9b5f5;letter-spacing:.02em;font-weight:normal}
+.st-opt:hover .st-opt-note{color:#fff3c4}
+
+/* 回想目录 */
+#storyRecap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:66;
+  width:min(32em,90%);max-height:74%;background:rgba(9,11,32,.97);
+  border:3px solid #a877ff;color:#f4f1e4;font-size:.9em;
+  box-shadow:0 0 26px rgba(167,119,255,.35),6px 6px 0 #050617;
+  display:flex;flex-direction:column}
+.st-recap-head{display:flex;justify-content:space-between;align-items:center;
+  background:#2a2a5e;color:#ffd25a;padding:.4em .7em;font-weight:bold;letter-spacing:.08em}
+.st-recap-head button{background:#e8675c;color:#fff;border:2px solid #fff;width:1.6em;height:1.6em;line-height:1;padding:0}
+.st-recap-list{overflow:auto;padding:.5em .65em;flex:1}
+.st-recap-item{display:block;width:100%;text-align:left;background:rgba(30,32,78,.85);
+  color:#f4f1e4;border:2px solid #5b4fb3;box-shadow:2px 2px 0 rgba(5,6,23,.7);
+  padding:.35em .7em;margin-bottom:.35em;font-size:.95em}
+.st-recap-item:hover{border-color:#ffd25a;background:rgba(127,224,200,.14)}
+.st-recap-item small{display:block;color:#b9b5f5;font-size:.8em;margin-top:.12em}
+.st-recap-item.cue{border-color:#ffd25a;background:rgba(255,210,90,.12)}
+.st-recap-item.cue small{color:#ffd25a}
+.st-recap-empty{color:#b9b5f5;padding:1em;text-align:center;line-height:1.7}
+.st-recap-foot{padding:.35em .7em;border-top:2px solid #5b4fb3;color:#8f8ccc;font-size:.78em;flex:none;text-align:center}
+@media (max-width:640px){
+  #storyRecap{font-size:.82em;width:92%}
+  .st-opt-note{font-size:.74em}
+}
+
+.st-recap-group{color:#7fe0c8;font-size:.78em;letter-spacing:.12em;margin:.45em 0 .3em;
+  padding-bottom:.18em;border-bottom:1px dashed #5b4fb3}
+.st-extra .exam-fb{font-size:.82em;margin:-.35em 0 .5em;letter-spacing:.06em}
+
+
+/* ---------- v3.6.0 · 剧情演出时的沉浸模式 ---------- */
+#app.story-mode #hud,#app.story-mode #ticker,#app.story-mode #actionBtns,
+#app.story-mode #stickWrap,#app.story-mode #minimapWrap{
+  opacity:0!important;pointer-events:none!important;transition:opacity .25s ease}
+#app.story-mode #game{filter:blur(1px) brightness(.9) saturate(.88);transition:filter .3s ease}
+#app.story-mode #storyQuest{opacity:.94}
+.st-bg{background:
+  radial-gradient(ellipse at 50% 42%,rgba(6,8,24,.10) 0%,rgba(4,6,18,.70) 100%),
+  linear-gradient(180deg,rgba(4,6,18,.60) 0%,rgba(4,6,18,.28) 40%,rgba(4,6,18,.94) 100%)}
+@keyframes stChapterIn{0%{opacity:0;transform:translateX(-20px)}
+  60%{opacity:1;transform:translateX(0)}100%{opacity:.84;transform:none}}
+.st-opts:not(.hidden){animation:stOptIn .28s ease both}
+@keyframes stOptIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+
+
+/* v3.6.0 收尾：名牌 / 立绘与对话框上沿拉开一点，避免被框沿压住 */
+.st-portrait{bottom:32.6%}
+.st-nameplate{bottom:31.1%}
+@media (max-width:640px){
+  .st-portrait{bottom:35%}
+  .st-nameplate{bottom:33.3%}
+}
