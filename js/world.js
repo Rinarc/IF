@@ -4420,7 +4420,22 @@
       const special = p.type === 'exit' || p.type === 'counter' || p.type === 'door' || p.type === 'jobs';
       const col = p.type === 'pickup' ? '#c9e8ff' : (special ? '#7fe0c8' : P.gold);
       const bob = Math.sin((t.time || 0) * 3 + i) * 1.5;
-      if (p.type === 'pickup') {
+      if (p.id === 'story_start') {          // 📖 常驻剧情入口：会呼吸的紫色立牌
+        const pulse = .55 + Math.sin((t.time || 0) * 3.4) * .28;
+        const ec = p.ready === false ? '#8f92b5' : '#c3bfff';
+        const yy = p.y - 16 + bob * 1.8;
+        D.circle(ctx, p.x, yy + 7, 15, 'rgba(195,191,255,' + (pulse * .22).toFixed(2) + ')');
+        D.rect(ctx, p.x - 8, yy - 2, 16, 16, '#ffd25a');                 // 金边
+        D.rect(ctx, p.x - 7, yy - 1, 14, 14, '#2a2a5e');                 // 深紫底
+        D.rect(ctx, p.x - 5, yy + 1, 10, 10, ec);                         // 书面
+        D.rect(ctx, p.x - 4, yy + 2, 8, 8, '#2a2a5e');
+        D.rect(ctx, p.x - 2, yy + 3, 2, 3, '#ffd25a');                   // 文字行
+        D.rect(ctx, p.x + 1, yy + 3, 2, 3, '#ffd25a');
+        D.rect(ctx, p.x - 2, yy + 7, 5, 1, ec);
+        D.rect(ctx, p.x + 6, yy - 6, 3, 6, p.ready === false ? '#8f92b5' : '#ffd25a');  // 感叹号
+        D.rect(ctx, p.x + 6, yy + 2, 3, 2, p.ready === false ? '#8f92b5' : '#ffd25a');
+        D.rect(ctx, p.x - 7, yy + 14, 14, 2, 'rgba(195,191,255,' + pulse.toFixed(2) + ')');
+      } else if (p.type === 'pickup') {
         const it = PC.RECYCLE[p.item];
         D.circle(ctx, p.x, p.y - 2, 3, it ? it.color : '#fff');
         D.frame(ctx, p.x - 4, p.y - 6, 8, 8, 'rgba(255,255,255,.7)', 1);

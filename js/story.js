@@ -1159,6 +1159,11 @@
 
   function onEnterScene(id) {
     const f = S();
+    /* 一次性引导：告诉玩家紫色「开始剧情」标记就在篮球场旁，按 A 即可 */
+    if (id === 'campus' && (f.stage === 'locked' || f.stage === 'intro' || f.stage === 'offer') && !f.hinted.entry) {
+      f.hinted.entry = 1; save();
+      setTimeout(() => { try { PC.UI.toast('📖 篮球场旁有紫色「开始剧情」标记，走过去按 A'); } catch (e) {} }, 1100);
+    }
     /* 落成剧情被「稍后再看」时，cue 留着；回校园或点索引都能接上 */
     if (f.stage === 's2_ready_done' && id === 'campus' && !f.done) {
       if (f.cue === 's2_build_done' && f.cuePlayed) {
@@ -1228,6 +1233,84 @@
   }
 
   /* ---------------- 交互点分发 ---------------- */
+  /* ---------------------------------------------------------------
+     📖 常驻入口（v3.6.2）
+     不依赖自动迁移、不依赖 tick、不依赖「首次解锁那一瞬间」。
+     篮球场旁边永远立着一个可见的紫色 📖 标记；点击时实时判定条件：
+       球场已解锁 + 剧情未开 → 当场开线并播序章
+       球场没够局数        → 明说还差几局
+       剧情已开            → 继续剧情 / 回想
+     --------------------------------------------------------------- */
+  function bballProgress() {
+    try { if (PC.Basketball && PC.Basketball.progress) return PC.Basketball.progress(); } catch (e) {}
+    /* 篮球模块还没加载 / 存档结构特殊时，直接读本地进度兜底 */
+    try {
+      const raw = JSON.parse(localStorage.getItem('pixel-city-bball-progress-v1') || 'null');
+      if (raw && typeof raw === 'object') return {
+        games: Math.max(0, parseInt(raw.games, 10) || 0),
+        seen: Array.isArray(raw.seen) ? raw.seen : []
+      };
+    } catch (e) {}
+    return { games: 0, seen: [] };
+  }
+
+  function storyEligible() {
+    const pr = bballProgress();
+    const skins = (PC.BBALL_SKINS || []).filter(k => k.need > 0).sort((a, b) => a.need - b.need);
+    const need = skins.length ? skins[0].need : 12;
+    const seen = Array.isArray(pr.seen) ? pr.seen : [];
+    const ok = pr.games >= need || seen.some(id => id && id !== 'default');
+    return { ok: ok, need: need, games: pr.games, left: Math.max(0, need - pr.games) };
+  }
+
+  /* 入口点的显示文案：不符合条件也保留点，让玩家看得见、知道差什么 */
+  function storyEntry(f) {
+    const e = storyEligible();
+    if (f.stage === 'locked') return e.ok
+      ? { label: '📖 开始剧情 · 汾阳中学线（点这里）', ready: true }
+      : { label: '📖 汾阳中学线 · 再打 ' + e.left + ' 局开启（当前 ' + e.games + '）', ready: false };
+    if (f.stage === 'intro') return { label: '📖 开始剧情 · 序章（点这里）', ready: true };
+    if (f.stage === 'offer') return { label: '📖 开始剧情 · 再和校长谈谈（点这里）', ready: true };
+    if (f.done) return { label: '📖 剧情回想 · 汾阳中学线', ready: true };
+    return { label: f.cue ? '📖 继续剧情 · 有段剧情还没看完' : '📖 继续剧情 / 任务索引', ready: true };
+  }
+
+  /* 点击入口：一切判定在这里现做，绝不留「明明符合条件却开不了」的死角 */
+  function startFromPoint() {
+    const f = S();
+    /* 线已经开了但序章还没走完（关掉过、或自动迁移只推了状态没播）→ 点一下正常播 */
+    if (f.stage === 'intro' || f.stage === 'offer') {
+      f.pendingIntro = false; f.cue = ''; save();
+      play(f.stage === 'offer' ? SC.introAgain() : SC.intro());
+      log('📖 从篮球场入口续播序章');
+      return;
+    }
+    if (f.stage === 'cert') { play(SC.cert()); return; }
+    if (f.stage !== 'locked') {          // 已经开线并走过序章 → 继续 / 回想
+      if (f.done) { openRecap(); return; }
+      if (f.cue) { replay(); return; }
+      const cfg = sceneById(f.lastCfg);
+      if (cfg) play(Object.assign(cfg, { readonly: true }));
+      else openRecap();
+      return;
+    }
+    const e = storyEligible();
+    if (!e.ok) {
+      PC.UI.toast('📖 剧情还没开启：再和秦磷打 ' + e.left + ' 局（当前 ' + e.games + ' / ' + e.need + '）');
+      PC.Audio.sfx('error');
+      return;
+    }
+    /* 强制开线：不管自动迁移有没有跑过，点这一下必定进入序章 */
+    onFirstUnlock(true);
+    const f2 = S();
+    f2.pendingIntro = false;             // 人已经在校园，不用再等 tick 触发
+    save();
+    try {
+      PC.Main.fadeTo(() => setTimeout(() => play(SC.intro()), 240));
+    } catch (err) { play(SC.intro()); }
+    log('📖 从篮球场入口手动开启汾阳中学线');
+  }
+
   /* 日常片段：按「key + 当天」去重，不推进主线 */
   function playChat(key) {
     const f = S(), gen = CHAT[key];
@@ -1243,6 +1326,7 @@
 
   function handle(act) {
     const f = S();
+    if (act === 'storyEntry') { startFromPoint(); return; }
     if (act.indexOf('chat:') === 0) { playChat(act.slice(5)); return; }
     switch (act) {
       case 'hong':
@@ -1437,6 +1521,13 @@
       if (f.stage === 's2_class') add('class', 'class', 12 * T, 6 * T, '🏀 上一节篮球课', false);
       if (f.stage === 's2_train') add('train', 'train', 12 * T, 6 * T, '🏃 带篮球队训练（' + f.train + '/3）', false);
       if (f.stage === 's2_league') add('league', 'league', 11 * T, 20 * T, '🏆 渊迂市青少年篮球联赛 · 决赛', false);
+
+      /* 📖 常驻「开始剧情」入口：贴着秦磷的半场旁边，永远可见、永远可点 */
+      const ep = storyEntry(f);
+      const blocked = f.stage === 's2_build' || built;   // 围挡/新楼占住 x=2..22，换到场边空地
+      const eq = blocked ? { x: 23 * T + 8, y: 18 * T + 8 } : near('bballGame', 4 * T, 3 * T, 15, 23);
+      s.points.push({ id: 'story_start', type: 'story', act: 'storyEntry',
+        x: eq.x, y: eq.y, label: ep.label, entry: true, ready: ep.ready });
     } else if (id === 'floor:1') {
       if (f.stage === 'exam_ready') {
         s.points.push({ id: 'story_exam', type: 'story', act: 'exam',
@@ -1532,6 +1623,7 @@
   PC.Story = {
     init, S, play, close, isOpen, tick, onNewDay, onEnterScene, onFirstUnlock, migrateLegacy,
     decorate, handle, quest, renderQuest, replay, openRecap, sceneById, playChat,
+    storyEligible, storyEntry, startFromPoint,
     SC, CHAT, RECAP, QUIZ,
     get stage() { return S().stage; },
     /* 调试 / 回看用 */
