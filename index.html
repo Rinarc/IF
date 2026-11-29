@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="无限極人生">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/job-games.css">
 </head>
 <body>
 <div id="app" class="intro-hide opening-active">
@@ -156,6 +157,18 @@
          disablepictureinpicture preload="auto"></video>
 </div>
 
+<!-- 打工小游戏：黑屏换场后的岗位现场（独立层，不占游戏画布） -->
+<div id="jobOverlay" class="hidden" aria-hidden="true">
+  <div class="jg-black"></div>
+  <div class="jg-device">
+    <div class="jg-head"></div>
+    <div class="jg-wrap"><div class="jg-play"></div></div>
+    <div class="jg-foot"></div>
+    <div class="jg-flash" id="jgFlash"></div>
+    <div class="jg-result hidden"></div>
+  </div>
+</div>
+
 <script src="js/utils.js"></script>
 <script src="js/data.js"></script>
 <script src="js/art.js"></script>
@@ -165,6 +178,7 @@
 <script src="js/estate.js"></script>
 <script src="js/play.js"></script>
 <script src="js/jobs.js"></script>
+<script src="js/fame.js"></script>
 <script src="js/music.js"></script>
 <script src="js/music-resume.js"></script>
 <script src="js/music-extra.js"></script>
@@ -180,5 +194,6 @@
 <script src="js/pwa.js"></script>
 <script src="js/basketball.js"></script>
 <script src="js/orientation.js"></script>
+<script src="js/job-games.js"></script>
 </body>
 </html>
