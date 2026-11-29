@@ -9,8 +9,8 @@
   const $ = id => document.getElementById(id);
 
   const VER = PC.VERSION = {
-    v: 'v3.6.0',
-    build: 'BUILD 2026.11.29 · FENYANG STORY / FULL DIALOGUE',
+    v: 'v3.6.1',
+    build: 'BUILD 2026.11.29 · LEGACY SAVE FIX',
     engine: 'HTML5 / CANVAS 2D',
     title: '无限極人生'
   };
@@ -32,16 +32,17 @@
 
   /* ---------- 轮播页数据 ---------- */
   const UPDATES = [
+    '◆ 修复：更新前已解锁球场的老存档，剧情线永远开不了',
+    '◆ 老存档进游戏自动补开，不必再打 12 局、不必敲控制台',
+    '◆ 补开沿用原节奏：回汾阳中学校园才播序章，不强制',
+    '◆ 已有剧情进度 / 调试重置过的存档不会被覆盖',
     '◆ 汾阳中学线全面扩写：每段 3~6 句 → 9~20 句详细对话',
     '◆ 九个说话人，各有口癖、动作、微表情与前后呼应',
     '◆ 立绘表情差分（笑 / 皱眉 / 惊讶 / 汗 / 思考 / 眨眼）',
     '◆ 名牌身份随进度变化：旁听生 → 准老师 → 体育教师 → 体育校长',
     '◆ 打字机按角色语速与标点停顿，旁白有独立斜体框',
-    '◆ 选项带小注；选「再想想」后再谈是新台词，不是重播',
-    '◆ 等待期 11 段日常片段：包子铺 / 门房 / 听雨亭 / 校务群 / 工地',
-    '◆ 剧情回想目录：所有段落只读重看，不改动进度',
-    '◆ 「稍后再看」不再丢剧情：索引保留「继续剧情」',
-    '◆ 演出时 HUD 淡出、场景轻虚化，像真正的视觉小说',
+    '◆ 等待期 11 段日常片段；剧情回想目录可只读重看',
+    '◆ 「稍后再看」不丢剧情：索引保留「继续剧情」',
     '◆ 电子球场新增球拖尾 / 脚下全息光圈 / 篮圈能量脉冲'
   ];
 
@@ -77,7 +78,7 @@
 
   const PAGES = [
     { key: 'VERSION', tag: 'SYSTEM', title: '无限極人生', en: 'INFINITY LIVES / TITLE SCREEN' },
-    { key: 'UPDATE', tag: 'PATCH', title: '本次更新', en: 'WHAT IS NEW IN v3.6.0' },
+    { key: 'UPDATE', tag: 'PATCH', title: '本次更新', en: 'WHAT IS NEW IN v3.6.1' },
     { key: 'STATUS', tag: 'SAVE', title: '主角状态', en: 'PLAYER STATUS / LOCAL SAVE' }
   ];
 

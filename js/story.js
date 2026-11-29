@@ -1,5 +1,5 @@
 /* ================================================================
-   story.js —— 剧情模式 · 汾阳中学线（v3.6.0）
+   story.js —— 剧情模式 · 汾阳中学线（v3.6.1）
    · 非强制：解锁第一套球场后开启，随时「稍后再看」，任务索引可隐藏
    · Galgame 表现：大号像素立绘（表情差分 / 动态身份）+ 名牌 + 大对话框
      + 左→右打字机（按角色语速、按标点停顿）+ 旁白专用样式 + 带小注的选项
@@ -7,6 +7,7 @@
      等待期散布「日常片段」，不推进主线，让断开的几天有生活气
    · 续播：自动弹出的剧情若被「稍后再看」，会留在索引里等玩家点「继续剧情」
    · 回想：独立的剧情回顾目录，已看过的段落随时重读
+   · 旧档兼容：更新前已解锁球场的存档，进游戏自动补开这条线，不必再打 12 局
    ================================================================ */
 (function () {
   const PC = window.PC = window.PC || {};
@@ -161,6 +162,18 @@
   }
 
   /* ---------------- Galgame 对话层 ---------------- */
+  let legacyChecked = false;   // 旧存档兼容只判一次
+  /* 必须在 renderQuest()/S() 建出 fenyang 之前就锁定，否则会被误判成「已有剧情状态」。
+     直读磁盘原始存档：State 的内存对象此刻可能尚未 load，且要能区分「旧档」与
+     「_reset() 过（有 fenyang 但 stage=locked）」。 */
+  function legacyScan() {
+    try {
+      const key = (PC.CFG && PC.CFG.SAVE_KEY) || 'shuguanglu-pixel-city-v1';
+      const raw = JSON.parse(localStorage.getItem(key) || 'null');
+      return !raw || !raw.story || !raw.story.fenyang;
+    } catch (e) { return null; }
+  }
+  let legacyNeverHadStory = legacyScan();
   let ui = { open: false, lines: [], idx: 0, chars: 0, full: '', timer: null, typing: false,
     options: null, onEnd: null, cfg: null, speed: 26, stepMs: 26, lastWho: '' };
   let lastQuestKey = '';
@@ -1097,11 +1110,39 @@
   }
 
   /* ---------------- 触发 / 推进 ---------------- */
-  function onFirstUnlock() {
+  function onFirstUnlock(legacy) {
     const f = S();
     if (f.stage !== 'locked') return;
     f.stage = 'intro'; f.pendingIntro = true; save();
-    notify('📖 剧情开启 · ' + TITLE, '解锁第一套球场后，回汾阳中学篮球场，有人在等你。');
+    notify('📖 剧情开启 · ' + TITLE, legacy
+      ? '你的球场早就全解锁了，这条线现在给你补上。回汾阳中学篮球场，有人在等你。'
+      : '解锁第一套球场后，回汾阳中学篮球场，有人在等你。');
+  }
+
+  /* ---------------------------------------------------------------
+     旧存档兼容（v3.6.1）
+     剧情原本挂在「首次解锁皮肤」那一刻；更新前就打满 12/24/36 局的
+     老存档不会再产生 freshUnlocks，于是会永远停在 locked。
+     这里在运行时补判一次：存档里从未写过 fenyang 状态 + 球场其实早就
+     解锁了 → 自动补开，并且沿用原本「回校园才播序章」的非强制节奏。
+     --------------------------------------------------------------- */
+  function migrateLegacy() {
+    if (legacyChecked) return false;
+    let pr = null;
+    try { pr = PC.Basketball && PC.Basketball.progress ? PC.Basketball.progress() : null; } catch (e) {}
+    if (!pr) return false;                       // 篮球模块还没加载完，下一帧再试
+    legacyChecked = true;                       // 本次会话只判一次
+    if (legacyNeverHadStory !== true) return false;  // 已有剧情进度 / 调试重置过，不动它
+    if (S().stage !== 'locked') return false;        // 双保险：只补开从未开过的线
+    const skins = (PC.BBALL_SKINS || []).filter(k => k.need > 0).sort((a, b) => a.need - b.need);
+    const firstNeed = skins.length ? skins[0].need : 12;
+    const unlocked = pr.games >= firstNeed ||
+      (Array.isArray(pr.seen) && pr.seen.some(id => id && id !== 'default'));
+    if (!unlocked) return false;                // 真·新存档，仍要自己打满局数
+    S();                                        // 先落一份状态，避免刷新后重复判定
+    onFirstUnlock(true);
+    log('📖 旧存档兼容：检测到已解锁球场，自动补开汾阳中学线');
+    return true;
   }
 
   function beginIntro() {
@@ -1174,6 +1215,7 @@
   }
 
   function tick() {
+    migrateLegacy();                 // 老存档进游戏即补开，不打断既有玩法
     const f = S();
     if (f.pendingIntro && !isOpen() && !(PC.Basketball && PC.Basketball.active) && !PC.UI.isOpen()) {
       const sc = PC.Main && PC.Main.scene;
@@ -1445,6 +1487,7 @@
 
   /* ---------------- 初始化 ---------------- */
   function init() {
+    if (legacyNeverHadStory === null) legacyNeverHadStory = legacyScan();  // 兜底，仍早于任何 S()
     const ov = $('storyOverlay'); if (!ov) return;
     ov.addEventListener('click', e => {
       if (e.target.closest('button') || e.target.closest('.st-extra') || e.target.closest('#stIntertitle')) return;
@@ -1483,10 +1526,11 @@
       }
     }, true);
     renderQuest();
+    setTimeout(migrateLegacy, 0);     // 脚本全部就绪后立刻补判一次
   }
 
   PC.Story = {
-    init, S, play, close, isOpen, tick, onNewDay, onEnterScene, onFirstUnlock,
+    init, S, play, close, isOpen, tick, onNewDay, onEnterScene, onFirstUnlock, migrateLegacy,
     decorate, handle, quest, renderQuest, replay, openRecap, sceneById, playChat,
     SC, CHAT, RECAP, QUIZ,
     get stage() { return S().stage; },
