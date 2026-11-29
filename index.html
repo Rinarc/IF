@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="无限極人生">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/job-games.css">
+<link rel="stylesheet" href="css/story.css">
 </head>
 <body>
 <div id="app" class="intro-hide opening-active">
@@ -70,6 +71,35 @@
     <div class="dlg-head"><span id="dlgTitle">对话</span></div>
     <div class="dlg-body" id="dlgText"></div>
     <div class="dlg-opts" id="dlgOpts"></div>
+  </div>
+
+  <!-- 📖 剧情模式 · 汾阳中学线（Galgame 对话层 / 任务索引 / 过场字幕） -->
+  <div id="storyQuest" class="hidden">
+    <div class="stq-head"><span>📖 汾阳中学线</span><button data-act="fold">−</button></div>
+    <div class="stq-body"></div>
+    <div class="stq-detail"></div>
+  </div>
+
+  <div id="storyOverlay" class="hidden">
+    <div class="st-bg"></div>
+    <div class="st-chapter" id="stChapter">汾阳中学线<small></small></div>
+    <div class="st-portrait off" id="stPortraitWrap"><canvas id="stPortrait" width="220" height="260"></canvas></div>
+    <div class="st-nameplate hidden" id="stNameplate"></div>
+    <div class="st-box" id="stBox">
+      <button class="st-close" id="stClose">稍后再看 ×</button>
+      <div class="st-text" id="stText"></div>
+      <div class="st-hint hidden" id="stHint">▾ 点击 / 空格 继续</div>
+      <div class="st-opts hidden" id="stOpts"></div>
+    </div>
+    <div class="st-extra" id="stExtra"></div>
+  </div>
+  <div id="stIntertitle" class="hidden"><b></b><span></span></div>
+
+  <!-- 📖 剧情回想目录（独立于对话层，随时可翻） -->
+  <div id="storyRecap" class="hidden">
+    <div class="st-recap-head"><span>📖 剧情回想 · 汾阳中学线</span><button id="recapClose">×</button></div>
+    <div class="st-recap-list" id="recapList"></div>
+    <div class="st-recap-foot">点任意一段重读 · 不影响当前进度</div>
   </div>
 
   <div id="panel" class="hidden">
@@ -179,6 +209,7 @@
 <script src="js/play.js"></script>
 <script src="js/jobs.js"></script>
 <script src="js/fame.js"></script>
+<script src="js/story.js"></script>
 <script src="js/music.js"></script>
 <script src="js/music-resume.js"></script>
 <script src="js/music-extra.js"></script>
