@@ -142,6 +142,7 @@
     PC.Audio.sfx(id.indexOf('shop:') === 0 ? 'doorBell' : 'scene');
     savePos();
     PC.Music.update(musicKey(scene.id), t.night, St.weather().id);
+    if (PC.Story && PC.Story.onEnterScene) PC.Story.onEnterScene(id);
   }
   function enterShop(shopId) {
     const shop = PC.SHOP_BY_ID[shopId];
@@ -857,6 +858,7 @@
         currentTarget = null;
         break;
       }
+      case 'story': if (PC.Story) PC.Story.handle(pt.act); break;
       default: UI.toast('这里暂时什么也没有');
     }
   }
@@ -1033,6 +1035,7 @@
         St.logMsg('列车进站：' + to + ' · 请先下后上');
       }
       const open = UI.isOpen();
+      if (PC.Story) PC.Story.tick();
       if (!open && !bb) {
         const input = getInput();
         E.updatePlayer(player, input, dt, scene);
@@ -1042,7 +1045,8 @@
         PC.Events.update(dt, player.moving, open, scene.id);
       }
       if (!bb) {
-        St.tick(dt, player.run && player.moving);
+        /* 剧情对话时暂停游戏时间，避免播到一半跨天把剧情顶掉 */
+        if (!(PC.Story && PC.Story.isOpen())) St.tick(dt, player.run && player.moving);
         syncSchoolRush();                      // 7:40 上学潮 / 18:00 放学潮
         PC.Phone.tick();                       // 外卖按游戏时间送达
         PC.Minimap.tick(scene, player, t);     // 揭开迷雾 + 重绘小地图

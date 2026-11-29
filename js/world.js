@@ -2823,6 +2823,90 @@
         const cw = Math.floor((w - 2) / 2), ch = Math.floor((h - 2) / 2);
 
         /* 🏮 古风球场精绘：错缝青砖 / 朱红木架 / 瓦檐宫灯 / 太极中圈 / 书法铭牌 */
+        /* ⚡ 电子球场精绘：整片 PCB / 走线焊盘 / 芯片 / CPU 中圈 / 霓虹能量篮架 */
+        const cyberQuad = (qx, qy, qww, qhh, no, th) => {
+          const pc = { pink: '#ff7ce5', cyan: '#7ff6ff', violet: '#a877ff', lime: '#b9ff6b',
+            chip: '#241452', pad: '#e9c46a', deep: '#090418' };
+          const lite = (fn) => { ctx.save(); ctx.shadowColor = pc.cyan; ctx.shadowBlur = 7; fn(); ctx.restore(); };
+          D.rect(ctx, qx, qy, qww, qhh, th.skirt);
+          D.rect(ctx, qx + 2, qy + 2, qww - 4, qhh - 4, th.floor);
+          lite(() => D.frame(ctx, qx + 2, qy + 2, qww - 4, qhh - 4, pc.violet, 1.5));
+          for (let gx = qx + 4; gx < qx + qww - 4; gx += 12)
+            D.line(ctx, gx, qy + 4, gx, qy + qhh - 4, 'rgba(127,246,255,.055)', 1);
+          for (let gy = qy + 4; gy < qy + qhh - 4; gy += 12)
+            D.line(ctx, qx + 4, gy, qx + qww - 4, gy, 'rgba(167,119,255,.07)', 1);
+          /* 折线走线 + 金色焊盘 */
+          const tr = [
+            [qx + 8, qy + 14, qx + qww * .38, qy + 14, qx + qww * .38, qy + qhh * .35],
+            [qx + qww - 8, qy + 22, qx + qww * .64, qy + 22, qx + qww * .64, qy + qhh * .62],
+            [qx + 10, qy + qhh - 12, qx + qww * .34, qy + qhh - 12, qx + qww * .34, qy + qhh * .68]
+          ];
+          tr.forEach((t2, i) => {
+            const cc = i % 2 ? pc.pink : pc.cyan;
+            lite(() => {
+              D.line(ctx, t2[0], t2[1], t2[2], t2[3], cc, 1.5);
+              D.line(ctx, t2[2], t2[3], t2[4], t2[5], cc, 1.5);
+            });
+            D.circle(ctx, t2[0], t2[1], 2, pc.pad);
+            D.circle(ctx, t2[4], t2[5], 2, pc.pad);
+          });
+          /* 芯片模块 + 引脚 */
+          [[qx + 8, qy + qhh * .38], [qx + qww - 30, qy + qhh * .18],
+           [qx + qww - 30, qy + qhh - 26], [qx + 12, qy + qhh - 26]].forEach((ch, i) => {
+            D.rect(ctx, ch[0], ch[1], 20, 13, pc.chip);
+            lite(() => D.frame(ctx, ch[0], ch[1], 20, 13, i % 2 ? pc.pink : pc.cyan, 1));
+            for (let u = 0; u < 3; u++) {
+              D.line(ctx, ch[0] + 3 + u * 7, ch[1] - 2, ch[0] + 3 + u * 7, ch[1], pc.pad, 1);
+              D.line(ctx, ch[0] + 3 + u * 7, ch[1] + 13, ch[0] + 3 + u * 7, ch[1] + 15, pc.pad, 1);
+            }
+            D.text(ctx, '921', ch[0] + 10, ch[1] + 3, 5, pc.cyan, 'center');
+          });
+          const cx = qx + qww / 2, cy = qy + qhh / 2;
+          /* 中圈 CPU 芯片 */
+          const rr = Math.min(qww, qhh) * .18;
+          D.rect(ctx, cx - rr, cy - rr, rr * 2, rr * 2, 'rgba(9,4,24,.72)');
+          lite(() => D.frame(ctx, cx - rr, cy - rr, rr * 2, rr * 2, pc.violet, 1.5));
+          ctx.strokeStyle = pc.cyan; ctx.lineWidth = 1;
+          ctx.strokeRect(cx - rr * .6, cy - rr * .6, rr * 1.2, rr * 1.2);
+          ctx.beginPath(); ctx.arc(cx, cy, rr * 1.55, 0, Math.PI * 2); ctx.stroke();
+          for (let u = 0; u < 5; u++) {
+            D.line(ctx, cx - rr + u * (rr * 2 / 4), cy - rr - 3, cx - rr + u * (rr * 2 / 4), cy - rr, pc.pad, 1);
+            D.line(ctx, cx - rr + u * (rr * 2 / 4), cy + rr, cx - rr + u * (rr * 2 / 4), cy + rr + 3, pc.pad, 1);
+          }
+          D.text(ctx, 'CPU', cx, cy - 4, 6, pc.cyan, 'center', true);
+          D.text(ctx, '921', cx, cy + 5, 5, pc.pink, 'center');
+          /* 中线与三分弧（霓虹） */
+          lite(() => D.line(ctx, cx, qy + 3, cx, qy + qhh - 3, pc.cyan, 1.5));
+          ctx.strokeStyle = pc.cyan; ctx.lineWidth = 1.5;
+          [0, 1].forEach(side => {
+            const ex = side ? qx + qww : qx;
+            ctx.beginPath(); ctx.arc(ex, cy, qhh * .38, -Math.PI / 2, Math.PI / 2, side === 1); ctx.stroke();
+          });
+          /* 霓虹能量篮架 */
+          [0, 1].forEach(side => {
+            const bx = side ? qx + qww - 16 : qx + 7, by = cy;
+            lite(() => {
+              D.rect(ctx, bx - 1, by - 16, 2, 28, pc.cyan);
+              D.rect(ctx, bx - 9, by - 20, 18, 2, pc.pink);
+            });
+            D.rect(ctx, bx - 7, by - 8, 14, 12, 'rgba(8,21,46,.8)');
+            lite(() => D.frame(ctx, bx - 7, by - 8, 14, 12, pc.cyan, 1));
+            D.rect(ctx, bx - 3, by - 4, 6, 5, 'rgba(127,246,255,.55)');
+            lite(() => D.line(ctx, side ? bx - 13 : bx + 7, by + 1, side ? bx - 7 : bx + 13, by + 1, pc.pink, 2));
+          });
+          /* 四角过孔 + 场边 LED */
+          [[qx + 6, qy + 6], [qx + qww - 6, qy + 6], [qx + 6, qy + qhh - 6], [qx + qww - 6, qy + qhh - 6]].forEach(v => {
+            D.circle(ctx, v[0], v[1], 2.5, pc.pad); D.circle(ctx, v[0], v[1], 1, pc.deep);
+          });
+          for (let u = 0; u < 9; u++)
+            D.rect(ctx, qx + 8 + u * ((qww - 16) / 8), qy + qhh - 5, 3, 2,
+              u % 3 ? 'rgba(127,246,255,.35)' : pc.pink);
+          /* LED 铭牌 */
+          D.rect(ctx, cx - 24, qy + 2, 48, 9, '#08152e');
+          lite(() => D.frame(ctx, cx - 24, qy + 2, 48, 9, pc.pink, 1));
+          D.text(ctx, 'UNIT ' + String(no).padStart(2, '0'), cx, qy + 3, 6, '#d8faff', 'center', true);
+        };
+
         const ancientCourt = (qx, qy, qww, qhh, no, th) => {
           const a = { wood: '#8a3b2f', dark: '#5d2a22', roof: '#3f4f52', roofEdge: '#223033',
             gold: '#d9b45b', stone: '#9a978a', stoneDark: '#6f6c60', moss: '#5d6f4a',
@@ -2900,6 +2984,7 @@
 
         const court = (qx, qy, qww, qhh, no) => {
           if (th.deco === 'lantern') { ancientCourt(qx, qy, qww, qhh, no, th); return; }
+          if (th.deco === 'circuit') { cyberQuad(qx, qy, qww, qhh, no, th); return; }
           D.rect(ctx, qx, qy, qww, qhh, th.skirt);
           D.rect(ctx, qx + 2, qy + 2, qww - 4, qhh - 4, th.floor);
           // 皮肤纹理：全息网格 / 电路 / 青砖 / 塑胶颗粒
@@ -2954,12 +3039,41 @@
         court(x + 1, y + ch + 2, cw - 1, ch - 1, 3);
         court(x + cw + 2, y + ch + 2, cw - 1, ch - 1, 4);
         // 中间十字走道：随皮肤换色
-        const walk = th.deco === 'circuit' ? '#2b1757' : th.deco === 'grid' ? '#0e2b4d'
+        const walk = th.deco === 'circuit' ? '#0a0524' : th.deco === 'grid' ? '#0e2b4d'
           : th.deco === 'lantern' ? '#8e948a' : '#d6d2be';
         D.rect(ctx, x + cw, y, 2, h, walk);
         D.rect(ctx, x, y + ch, w, 2, walk);
         D.line(ctx, x + cw + 1, y, x + cw + 1, y + h, th.lineSoft, 1);
         D.line(ctx, x, y + ch + 1, x + w, y + ch + 1, th.lineSoft, 1);
+        if (th.deco === 'circuit') {
+          /* 十字走道 = 发光数据总线，外沿一圈霓虹 + 顶部 LED 屏 */
+          ctx.save(); ctx.shadowColor = '#7ff6ff'; ctx.shadowBlur = 8;
+          D.line(ctx, x + cw, y, x + cw, y + h, '#7ff6ff', 1);
+          D.line(ctx, x, y + ch, x + w, y + ch, '#ff7ce5', 1);
+          ctx.restore();
+          for (let q = y + 8; q < y + h - 4; q += 14) D.circle(ctx, x + cw + 1, q, 1.6, '#e9c46a');
+          for (let q = x + 8; q < x + w - 4; q += 14) D.circle(ctx, q, y + ch + 1, 1.6, '#7ff6ff');
+          D.rect(ctx, x + cw - 5, y + ch - 5, 10, 10, '#241452');
+          ctx.save(); ctx.shadowColor = '#a877ff'; ctx.shadowBlur = 9;
+          D.frame(ctx, x + cw - 5, y + ch - 5, 10, 10, '#a877ff', 1.5);
+          ctx.restore();
+          D.circle(ctx, x + cw, y + ch, 2, '#ff7ce5');
+          D.rect(ctx, x - 2, y - 5, w + 4, 6, '#08152e');
+          ctx.save(); ctx.shadowColor = '#7ff6ff'; ctx.shadowBlur = 8;
+          D.frame(ctx, x - 2, y - 5, w + 4, 6, '#7ff6ff', 1);
+          ctx.restore();
+          for (let q = x + 4; q < x + w - 4; q += 8)
+            D.rect(ctx, q, y - 3, 3, 2, (q / 8) % 3 ? 'rgba(127,246,255,.30)' : '#ff7ce5');
+          D.rect(ctx, x + w / 2 - 52, y - 14, 104, 10, '#08152e');
+          D.frame(ctx, x + w / 2 - 52, y - 14, 104, 10, '#ff7ce5', 1);
+          D.text(ctx, 'FENYANG // NEON CIRCUIT ARENA', x + w / 2, y - 12, 6, '#d8faff', 'center', true);
+          [x + 6, x + w - 6].forEach(lx => {
+            ctx.save(); ctx.shadowColor = '#ff7ce5'; ctx.shadowBlur = 8;
+            D.line(ctx, lx, y - 3, lx, y + 8, '#ff7ce5', 2);
+            ctx.restore();
+            D.circle(ctx, lx, y + 9, 2, '#ffffff');
+          });
+        }
         if (th.deco === 'lantern') {
           for (let q = y + 6; q < y + h - 4; q += 12) D.line(ctx, x + cw, q, x + cw + 2, q, 'rgba(60,58,50,.5)', 1);
           for (let q = x + 6; q < x + w - 4; q += 12) D.line(ctx, q, y + ch, q, y + ch + 2, 'rgba(60,58,50,.5)', 1);
@@ -4003,6 +4117,97 @@
         D.rect(ctx, x + 4, y + h - 6, (w - 8) * ((tm / 3) % 1), 2, '#4fb8a8');
         break;
       }
+      case 'storySportsHall': {
+        /* 🏛 汾阳中学线完结后：原四片球场 / 足球场位置上的五层体育综合楼 */
+        D.rect(ctx, x + 6, y + 6, w, h, 'rgba(10,12,30,.25)');
+        D.rect(ctx, x, y, w, h, '#c9c2ad');
+        D.rect(ctx, x, y, w, 6, '#8a6540');
+        const floors = 5, fh = Math.floor((h - 36) / floors);
+        for (let L = 0; L < floors; L++) {
+          const fy = y + 8 + L * fh;
+          D.rect(ctx, x + 4, fy, w - 8, fh - 4, L % 2 ? '#d8d0ba' : '#e2dac4');
+          for (let wx = x + 12; wx < x + w - 18; wx += 22) {
+            D.rect(ctx, wx, fy + 5, 16, fh - 13, '#2b4a55');
+            D.rect(ctx, wx + 1, fy + 6, 14, fh - 15,
+              (Math.floor(wx / 22) + L) % 3 ? '#4fb8a8' : '#7fe0c8');
+            D.line(ctx, wx + 8, fy + 5, wx + 8, fy + fh - 8, 'rgba(233,224,204,.5)', 1);
+          }
+          D.rect(ctx, x + 4, fy + fh - 5, w - 8, 2, '#8a6540');
+          D.text(ctx, (5 - L) + 'F', x + w - 12, fy + 6, 5, '#3b3b8f', 'center', true);
+        }
+        /* 屋顶牌匾 */
+        D.rect(ctx, x + w / 2 - 56, y - 12, 112, 15, '#6d3f38');
+        D.frame(ctx, x + w / 2 - 56, y - 12, 112, 15, '#d9b45b', 1);
+        D.text(ctx, '汾陽中學 · 體育綜合樓', x + w / 2, y - 10, 7, '#fff0c8', 'center', true);
+        /* B1 车库入口 */
+        const gy = y + h - 26;
+        D.rect(ctx, x + 8, gy, w - 16, 24, '#3a3a48');
+        D.rect(ctx, x + 16, gy + 4, w - 32, 16, '#20202c');
+        for (let q = 0; q < 7; q++) D.rect(ctx, x + 20 + q * 26, gy + 8, 18, 2, 'rgba(233,224,204,.4)');
+        D.text(ctx, 'B1 停車場 ↓', x + 14, gy + 6, 6, '#ffd25a', 'left', true);
+        /* 门前小广场 + 旗杆 */
+        D.rect(ctx, x + w - 2, y + 6, 4, h - 32, '#e9e0cc');
+        D.rect(ctx, x + w - 2, y + 2, 12, 8, '#b5503c');
+        D.text(ctx, '2026', x + w - 26, y + h - 36, 5, '#3b3b8f', 'center');
+        break;
+      }
+      case 'storyConstruction': {
+        /* 🏗 汾阳中学线 · 体育综合楼施工：操场与四片球场整块封闭，塔吊进场 */
+        const tm = t.time || 0, done = p.day || 0, total = p.total || 30;
+        D.rect(ctx, x, y, w, h, '#3d3d46');
+        for (let q = 0; q < 26; q++) {
+          const gx = x + 6 + U.noise2(q, 3, 11) * (w - 12);
+          const gy = y + 6 + U.noise2(q, 7, 13) * (h - 12);
+          D.rect(ctx, gx, gy, 8, 4, q % 2 ? '#4a4a54' : '#565660');
+        }
+        for (let gx = x + 10; gx < x + w - 10; gx += 24)
+          D.line(ctx, gx, y + 8, gx, y + h - 8, 'rgba(20,20,28,.4)', 1);
+        for (let gy = y + 12; gy < y + h - 10; gy += 24)
+          D.line(ctx, x + 8, gy, x + w - 8, gy, 'rgba(20,20,28,.35)', 1);
+        const stripe = (sx, sy, sw, sh, vert) => {
+          D.rect(ctx, sx, sy, sw, sh, '#e3b23c');
+          for (let q = 0; q < (vert ? sh : sw); q += 12)
+            if (vert) D.rect(ctx, sx, sy + q, sw, 6, '#2a2a32');
+            else D.rect(ctx, sx + q, sy, 6, sh, '#2a2a32');
+          D.frame(ctx, sx, sy, sw, sh, '#8a6a22', 1);
+        };
+        stripe(x, y, w, 9, false); stripe(x, y + h - 9, w, 9, false);
+        stripe(x, y, 9, h, true); stripe(x + w - 9, y, 9, h, true);
+        /* 塔吊：桁架立柱 / 横臂 / 配重 / 拉索 / 摆动吊钩 */
+        const tx = x + w * .52, ty = y + 22;
+        D.rect(ctx, tx - 5, ty, 10, h - 60, '#d8c048');
+        for (let q = 0; q < 12; q++) {
+          const yy = ty + q * 24;
+          if (yy > y + h - 40) break;
+          D.line(ctx, tx - 5, yy, tx + 5, yy + 8, 'rgba(60,50,20,.55)', 1);
+          D.line(ctx, tx + 5, yy, tx - 5, yy + 8, 'rgba(60,50,20,.55)', 1);
+        }
+        D.rect(ctx, tx - 46, ty - 4, 110, 6, '#e3b23c');
+        D.rect(ctx, tx + 44, ty - 8, 20, 10, '#8a6a22');
+        D.line(ctx, tx, ty - 4, tx - 40, ty - 20, '#c9a97e', 1);
+        D.line(ctx, tx, ty - 4, tx + 58, ty - 20, '#c9a97e', 1);
+        const hookX = tx + 24 + Math.sin(tm * .6) * 8, hookY = ty + 58 + Math.sin(tm * .9) * 6;
+        D.line(ctx, tx + 24, ty + 2, hookX, hookY - 8, '#b9becb', 1);
+        D.rect(ctx, hookX - 4, hookY - 8, 8, 8, '#8f92b5');
+        /* 脚手架 */
+        for (let q = 0; q < 5; q++) {
+          const sy = y + 40 + q * 46;
+          if (sy > y + h - 20) break;
+          D.rect(ctx, x + 24, sy, w - 48, 3, '#8f92b5');
+          for (let u = 0; u < 6; u++) D.rect(ctx, x + 24 + u * (w - 48) / 5, sy, 2, 24, '#8f92b5');
+        }
+        /* 告示牌 */
+        D.rect(ctx, x + 14, y + 14, 118, 24, '#1b2c52');
+        D.frame(ctx, x + 14, y + 14, 118, 24, '#ffd25a', 1);
+        D.text(ctx, '體育綜合樓 · 施工中', x + 18, y + 17, 7, '#fff3c4', 'left', true);
+        D.text(ctx, '工期 ' + total + ' 天 · 第 ' + done + ' 天', x + 18, y + 27, 6, '#7fe0c8', 'left');
+        for (let q = 0; q < 14; q++) {
+          const dx = x + 20 + U.noise2(q, 5, 17) * (w - 40);
+          const dy = y + 20 + U.noise2(q, 11, 23) * (h - 40) + Math.sin(tm + q) * 3;
+          D.circle(ctx, dx, dy, 2, 'rgba(220,210,180,.25)');
+        }
+        break;
+      }
       case 'arrivalDisplay': {
         const tm = t.time || 0;
         D.rect(ctx, x, y, w, h, '#0b1024'); D.frame(ctx, x, y, w, h, '#4fb8a8', 1.5);
@@ -4249,17 +4454,21 @@
     else if (id === 'train') {
       // 车厢按线路重建（不缓存），每次上车都是新车
       s = train(opts);
-      return safeScene(s);
     }
     else if (id.indexOf('shop:') === 0) {
       const k = id; s = cache[k] || (cache[k] = interior(id.slice(5), opts));
     } else s = cache.street || (cache.street = street());
+    /* 剧情层按当前进度注入 NPC / 交互点 / 施工围挡（幂等，缓存场景也安全） */
+    if (PC.Story && PC.Story.decorate) {
+      try { PC.Story.decorate(id, s); } catch (e) {}
+    }
     return safeScene(s);
   }
 
   /* 买房 / 搬家后丢掉旧缓存，让公寓与别墅重新生成 */
   function refresh(id) {
-    if (id === 'home' || id.indexOf('villa:') === 0) delete cache[id];
+    if (id === 'home' || id.indexOf('villa:') === 0 || id === 'campus' ||
+        id.indexOf('floor:') === 0 || id === 'yulong') delete cache[id];
     else if (id === 'park') { delete cache.park; }
     return build(id);
   }

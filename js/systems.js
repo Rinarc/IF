@@ -18,7 +18,9 @@
       /* 林景园房产：名下 / 自住 / 出租 */
       estate: { owned: ['apt1'], home: 'apt1', rented: [], rentEarned: 0 },
       /* 手机：社区帖子 / 外卖订单 / 配送中 */
-      phone: { feed: [], seen: [], likes: 0, comments: 0, shares: 0, orders: [], pending: null }
+      phone: { feed: [], seen: [], likes: 0, comments: 0, shares: 0, orders: [], pending: null },
+      /* 剧情模式（非强制）：汾阳中学线等，字段由 js/story.js 自行初始化 */
+      story: {}
     };
   }
 
@@ -166,6 +168,7 @@
       }
       if (d.flags.home) d.mood = U.clamp(d.mood + 6, 0, 100);
       if (PC.Play) PC.Play.newDay(d);
+      if (PC.Story) PC.Story.onNewDay(d);        // 剧情：考试日 / 上课日 / 招标结果 / 工期
       this.logMsg('第 ' + d.day + ' 天，曙光路又亮了一次灯。委托板与街面回收物已刷新。');
       this.save();
     },

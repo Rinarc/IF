@@ -682,16 +682,22 @@
       }
     },
     {
-      id: 'cyber', name: '电子球场', en: 'CYBER COURT', icon: '⚡', need: 36,
-      desc: '黑紫电路地胶 · 霓虹粉青走线 · 像素点阵 · 发光篮圈',
-      descShort: '黑紫电路 / 霓虹 / 像素点阵',
+      id: 'cyber', name: '电子球场', en: 'NEON CIRCUIT ARENA', icon: '⚡', need: 36,
+      desc: 'PCB 电路地胶 · 流动数据脉冲 · 全息 LED 看台 · 霓虹能量篮架 · 赛博天际线',
+      descShort: 'PCB 电路 / 全息看台 / 霓虹能量',
       theme: {
-        apron: '#170a2e', apron2: '#241041', floor: '#1e1040', floor2: '#2b1757',
-        line: '#ff7ce5', lineSoft: 'rgba(127,224,200,.55)', accent: '#7fe0c8',
-        rim: '#ff7ce5', board: 'rgba(255,124,229,.35)', net: 'rgba(127,224,200,.9)',
-        text: '#ffb3f0', building: '#2a0f47', window: '#ff7ce5',
-        ads: ['#3a0f52', '#123a5c'], deco: 'circuit', glow: true,
-        skirt: '#120826', label: '#', pattern: 'circuit'
+        apron: '#0d0620', apron2: '#170b31', floor: '#150a30', floor2: '#1d1040',
+        line: '#7ff6ff', lineSoft: 'rgba(127,246,255,.55)', accent: '#ff7ce5',
+        rim: '#ff7ce5', board: 'rgba(127,246,255,.28)', net: 'rgba(127,246,255,.9)',
+        text: '#b6f4ff', building: '#1a0a35', window: '#ff7ce5',
+        ads: ['#2a0f52', '#0d2a4d'], deco: 'circuit', glow: true,
+        skirt: '#090418', label: 'UNIT ', pattern: 'circuit',
+        /* v3.5.0 精绘色板：PCB / 霓虹 / 全息 */
+        pink: '#ff7ce5', cyan: '#7ff6ff', violet: '#a877ff', lime: '#b9ff6b',
+        chip: '#241452', chipEdge: '#6b4bb5', pad: '#e9c46a',
+        trace: '#3f6f9e', traceGlow: 'rgba(127,246,255,.45)',
+        scan: 'rgba(127,246,255,.10)', city: '#120830',
+        holo: 'rgba(127,246,255,.22)', deep: '#050213'
       }
     }
   ];
@@ -700,7 +706,7 @@
   PC.BBALL_THANKS = {
     tech: '同学，听说四片篮球场的科技化改造是你出资的：感应地胶、全息边线、环形灯带全装好了，晚上亮起来像块蓝宝石。我代表汾阳中学谢谢你，也谢谢秦磷老师带着学生试场。—— 校长 洪果',
     ancient: '同学，青砖铺到四片场子上那天我在檐下站了很久，朱红木架、瓦顶回廊、一排灯笼，倒真有几分旧时书院的意思。孩子们说打球像在画里。这份心意学校记下了。—— 校长 洪果',
-    cyber: '同学，霓虹电路地胶通电那一下，整个篮球场像被点亮的电路板，秦磷老师拿着球愣了三秒。四片场子一起换新，这份投资我代表全校师生致谢。—— 校长 洪果'
+    cyber: '同学，四片场子通电那晚我在场边站到熄灯：地面是一整块会跑数据的电路板，全息看台浮在半空，篮圈亮得能照出人影。秦磷老师说像把整座城市踩在脚下。打满三十六局才换来的这套，学校记下了。—— 校长 洪果'
   };
 
   PC.BBALL_NPC = {

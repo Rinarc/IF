@@ -124,6 +124,10 @@
     });
     saveProg();
     freshUnlocks.forEach(k => sendThanks(k.id));
+    /* 解锁第一套球场 → 开启汾阳中学线（非强制，回校园后才触发） */
+    if (freshUnlocks.length && PC.Story && PC.Story.onFirstUnlock) {
+      try { PC.Story.onFirstUnlock(); } catch (e) {}
+    }
     return freshUnlocks;
   }
 
@@ -1141,6 +1145,208 @@
     });
   }
 
+  /* ---------------- ⚡ 电子球场精绘（v3.5.0） ----------------
+     PCB 走线 / 流动数据脉冲 / 赛博天际线 / 全息 LED 看台 / 霓虹能量篮架
+     只被 deco === 'circuit' 调用，其他三套皮肤完全不动 */
+  const CY = th => ({
+    pink: th.pink || '#ff7ce5', cyan: th.cyan || '#7ff6ff', violet: th.violet || '#a877ff',
+    lime: th.lime || '#b9ff6b', chip: th.chip || '#241452', chipEdge: th.chipEdge || '#6b4bb5',
+    pad: th.pad || '#e9c46a', trace: th.trace || '#3f6f9e', deep: th.deep || '#050213',
+    city: th.city || '#120830', holo: th.holo || 'rgba(127,246,255,.22)',
+    scan: th.scan || 'rgba(127,246,255,.10)'
+  });
+  const cyT = () => (S && S.t) || 0;
+
+  function cyberApron(th, night) {
+    const c = CY(th), tm = cyT();
+    R(-60, -80, 540, 400, th.apron);
+    for (let i = 0; i < 11; i++)
+      R(-60, -80 + i * 36, 540, 36, i % 2 ? 'rgba(22,11,50,.55)' : 'rgba(8,4,24,.32)');
+    for (let gx = -60; gx < 480; gx += 24) L(gx, -80, gx, 320, 'rgba(127,246,255,.055)', 1);
+    for (let gy = -80; gy < 320; gy += 24) L(-60, gy, 480, gy, 'rgba(167,119,255,.065)', 1);
+    for (let i = 0; i < 26; i++) {
+      const bx = -40 + (i * 83) % 500, by = -70 + (i * 47) % 360;
+      L(bx, by, bx + 26, by, c.trace, 1);
+      L(bx + 26, by, bx + 26, by + 14, c.trace, 1);
+      C(bx + 26, by + 14, 2, c.pad);
+    }
+    for (let i = 0; i < 14; i++) {
+      const lane = i % 4, tt = (tm * .35 + i * .37) % 1;
+      if (lane === 0) C(-60 + tt * 540, -40, 1.6, c.cyan);
+      else if (lane === 1) C(480 - tt * 540, 300, 1.6, c.pink);
+      else if (lane === 2) C(80, -80 + tt * 400, 1.6, c.violet);
+      else C(400, 320 - tt * 400, 1.6, c.lime);
+    }
+    for (let i = 0; i < 40; i++) {
+      const px = ((i * 97) % 520) - 40, py = ((i * 61) % 380) - 70 + Math.sin(tm * .8 + i) * 3;
+      R(px, py, 2, 2, i % 3 ? 'rgba(127,246,255,.18)' : 'rgba(255,124,229,.20)');
+    }
+  }
+
+  function cyberBackdrop(th, night) {
+    /* 半场镜头的可视世界 y 约 -45~225：天际线压在 -44~4，别画到裁剪区外 */
+    const c = CY(th), tm = cyT(), BASE = 4;
+    R(0, -46, 480, 50, c.deep);
+    const hs = [20, 30, 18, 34, 24, 32, 20, 26, 36, 22, 30, 26, 34, 18, 28, 22];
+    for (let i = 0; i < hs.length; i++) {
+      const bx = 8 + i * 30, hh = hs[i], by = BASE - hh;
+      R(bx, by, 26, hh, c.city);
+      R(bx, by, 26, 2, i % 2 ? c.violet : c.cyan);
+      for (let wy = by + 5; wy < BASE - 3; wy += 6)
+        for (let wx = bx + 3; wx < bx + 24; wx += 6)
+          if (((wx * 3 + wy * 7 + i * 11) % 5 === 0) || night)
+            R(wx, wy, 3, 3, (wx + wy) % 3 ? (i % 2 ? c.pink : c.cyan) : c.lime);
+      if (i % 3 === 0) { L(bx + 13, by, bx + 13, by - 6, c.cyan, 1); C(bx + 13, by - 7, 1.5, c.pink); }
+    }
+    R(150, -40, 180, 32, '#08152e');
+    glow(true, c.cyan, 10);
+    ctx.strokeStyle = c.cyan; ctx.lineWidth = 2; ctx.strokeRect(150, -40, 180, 32);
+    glow(false);
+    R(150, -40, 180, 2, c.pink); R(150, -10, 180, 2, c.violet);
+    ctx.strokeStyle = c.cyan; ctx.lineWidth = 1; ctx.beginPath();
+    for (let q = 0; q <= 180; q += 4) {
+      const yy = -24 + Math.sin(q * .09 + tm * 2) * 6 + Math.sin(q * .21 + tm) * 3;
+      q ? ctx.lineTo(150 + q, yy) : ctx.moveTo(150 + q, yy);
+    }
+    ctx.stroke();
+    txt('FENYANG HS // NEON LEAGUE', 240, -37, 6.5, c.cyan, 'center', true);
+    txt('921  ·  CIRCUIT ONLINE', 240, -17, 5, c.pink, 'center');
+    glow(true, c.violet, 8);
+    ctx.strokeStyle = 'rgba(167,119,255,.45)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(240, -24, 128, 12, 0, 0, Math.PI * 2); ctx.stroke();
+    glow(false);
+    ctx.strokeStyle = 'rgba(255,124,229,.30)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(240, -24, 104, 9, 0, 0, Math.PI * 2); ctx.stroke();
+    for (let y = -46; y < BASE; y += 4) L(0, y, 480, y, c.scan, 1);
+  }
+
+  function cyberRailing(th, night) {
+    const c = CY(th), tm = cyT(), y0 = COURT.y0;
+    for (let q = 0; q < 22; q++) {
+      const fx = 8 + q * 21;
+      R(fx, y0 - 16, 2, 16, '#2a1650');
+      glow(true, c.cyan, 6); C(fx + 1, y0 - 17, 2.2, q % 2 ? c.pink : c.cyan); glow(false);
+    }
+    glow(true, c.cyan, 7); L(4, y0 - 18, 412, y0 - 18, c.cyan, 2); glow(false);
+    L(4, y0 - 13, 412, y0 - 13, c.pink, 1);
+    for (let q = 0; q < 68; q++) {
+      const on = ((q + Math.floor(tm * 8)) % 7) < 3;
+      R(6 + q * 6, y0 - 8, 4, 3, on ? (q % 2 ? c.cyan : c.pink) : 'rgba(127,246,255,.12)');
+    }
+  }
+
+  function cyberFloor(th) {
+    const c = CY(th), tm = cyT(), { x0, x1, y0, y1 } = COURT;
+    R(x0 - 10, y0 - 2, x1 - x0 + 20, y1 - y0 + 12, th.skirt);
+    R(x0 - 6, y0 - 6, x1 - x0 + 12, y1 - y0 + 12, '#0a0524');
+    glow(true, c.violet, 8);
+    ctx.strokeStyle = c.chipEdge; ctx.lineWidth = 2;
+    ctx.strokeRect(x0 - 6, y0 - 6, x1 - x0 + 12, y1 - y0 + 12);
+    glow(false);
+    R(x0, y0, x1 - x0, y1 - y0, th.floor);
+    for (let gx = x0; gx < x1; gx += 16) L(gx, y0, gx, y1, 'rgba(127,246,255,.05)', 1);
+    for (let gy = y0; gy < y1; gy += 16) L(x0, gy, x1, gy, 'rgba(167,119,255,.06)', 1);
+    const traces = [
+      [x0 + 12, y0 + 18, x0 + 90, y0 + 18, x0 + 90, y0 + 58],
+      [x1 - 14, y0 + 30, x1 - 70, y0 + 30, x1 - 70, y0 + 92],
+      [x0 + 20, y1 - 24, x0 + 110, y1 - 24, x0 + 110, y1 - 70],
+      [x1 - 20, y1 - 18, x1 - 100, y1 - 18, x1 - 100, y1 - 64],
+      [x0 + 50, y0 + 8, x0 + 50, y0 + 8, x0 + 50, y1 - 8],
+      [x1 - 50, y0 + 8, x1 - 50, y0 + 8, x1 - 50, y1 - 8]
+    ];
+    traces.forEach((tr, i) => {
+      const cc = i % 2 ? c.pink : c.cyan;
+      glow(true, cc, 4);
+      L(tr[0], tr[1], tr[2], tr[3], cc, 1.5);
+      L(tr[2], tr[3], tr[4], tr[5], cc, 1.5);
+      glow(false);
+      C(tr[0], tr[1], 2.5, c.pad); C(tr[2], tr[3], 2.5, c.pad);
+      const tt = (tm * .6 + i * .23) % 1;
+      const px = tr[0] + (tr[4] - tr[0]) * Math.min(1, tt * 1.6);
+      const py = tr[1] + (tr[5] - tr[1]) * Math.min(1, tt * 1.6);
+      glow(true, cc, 8); C(px, py, 2.4, '#ffffff'); glow(false);
+    });
+    [[x0 + 14, y0 + 70], [x1 - 46, y0 + 112], [x0 + 20, y1 - 64], [x1 - 52, y1 - 58]].forEach((ch, i) => {
+      R(ch[0], ch[1], 32, 22, c.chip);
+      glow(true, i % 2 ? c.pink : c.cyan, 5);
+      ctx.strokeStyle = i % 2 ? c.pink : c.cyan; ctx.lineWidth = 1;
+      ctx.strokeRect(ch[0], ch[1], 32, 22);
+      glow(false);
+      for (let u = 0; u < 4; u++) {
+        L(ch[0] + 4 + u * 8, ch[1] - 3, ch[0] + 4 + u * 8, ch[1], c.pad, 1);
+        L(ch[0] + 4 + u * 8, ch[1] + 22, ch[0] + 4 + u * 8, ch[1] + 25, c.pad, 1);
+      }
+      txt('921', ch[0] + 16, ch[1] + 7, 5, c.cyan, 'center');
+    });
+    const cx = HOOP.x, cy = 102;
+    R(cx - 34, cy - 34, 68, 68, 'rgba(10,6,36,.75)');
+    glow(true, c.violet, 7);
+    ctx.strokeStyle = c.violet; ctx.lineWidth = 2; ctx.strokeRect(cx - 34, cy - 34, 68, 68);
+    glow(false);
+    ctx.strokeStyle = c.cyan; ctx.lineWidth = 1; ctx.strokeRect(cx - 24, cy - 24, 48, 48);
+    for (let u = 0; u < 6; u++) {
+      L(cx - 34 + u * 13, cy - 38, cx - 34 + u * 13, cy - 34, c.pad, 1);
+      L(cx - 34 + u * 13, cy + 34, cx - 34 + u * 13, cy + 38, c.pad, 1);
+    }
+    txt('CPU', cx, cy - 4, 7, c.cyan, 'center', true);
+    txt('FYS · 921', cx, cy + 7, 5, c.pink, 'center');
+    [[x0 + 8, y0 + 8], [x1 - 8, y0 + 8], [x0 + 8, y1 - 8], [x1 - 8, y1 - 8]].forEach(v => {
+      C(v[0], v[1], 3, c.pad); C(v[0], v[1], 1.4, c.deep);
+    });
+    L(HOOP.x, y0, HOOP.x, y1, 'rgba(127,246,255,.10)', 1);
+  }
+
+  function cyberOrnaments(th, night) {
+    const c = CY(th), tm = cyT(), { x0, x1, y0, y1 } = COURT;
+    [x0 - 6, x1 + 4].forEach((sx, i) => {
+      for (let k = 0; k < 4; k++) {
+        const yy = 40 + k * 52;
+        R(sx, yy, 3, 30, '#2a1650');
+        glow(true, i ? c.pink : c.cyan, 7);
+        L(sx + 1, yy, sx + 1, yy + 30, i ? c.pink : c.cyan, 2);
+        glow(false);
+        C(sx + 1.5, yy - 2, 2.5, '#ffffff');
+      }
+    });
+    R(x0 + 7, 44, 13, 92, '#08152e');
+    ctx.strokeStyle = c.pink; ctx.lineWidth = 1; ctx.strokeRect(x0 + 7, 44, 13, 92);
+    for (let k = 0; k < 14; k++) {
+      const yy = 48 + k * 6 + ((tm * 10) % 6);
+      R(x0 + 9, yy, 9, 3, k % 3 ? 'rgba(127,246,255,.35)' : c.pink);
+    }
+    R(x1 - 20, 58, 12, 84, '#0a0524');
+    ctx.strokeStyle = c.cyan; ctx.lineWidth = 1; ctx.strokeRect(x1 - 20, 58, 12, 84);
+    const lvl = 54 + Math.sin(tm * 2) * 14;
+    glow(true, c.lime, 6); R(x1 - 18, 58 + 84 - lvl, 8, lvl, c.lime); glow(false);
+    txt('PWR', x1 - 14, 146, 5, c.cyan, 'center');
+    glow(true, c.violet, 9);
+    ctx.strokeStyle = 'rgba(167,119,255,.35)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(HOOP.x, 102, 46, 46, 0, 0, Math.PI * 2); ctx.stroke();
+    glow(false);
+    for (let i = 0; i < 26; i++) {
+      const px = x0 + ((i * 71 + tm * 13) % (x1 - x0));
+      const py = y0 + ((i * 53) % (y1 - y0));
+      R(px, py, 2, 2, i % 3 ? 'rgba(127,246,255,.22)' : 'rgba(255,124,229,.24)');
+    }
+  }
+
+  function cyberHoop(th, hy) {
+    const c = CY(th);
+    [-30, 30].forEach(dx => {
+      R(HOOP.x + dx - 2, hy - 18, 4, 26, '#2a1650');
+      glow(true, c.cyan, 6); L(HOOP.x + dx, hy - 18, HOOP.x + dx, hy + 8, c.cyan, 1.5); glow(false);
+    });
+    R(HOOP.x - 34, hy - 20, 68, 3, '#2a1650');
+    glow(true, c.pink, 7); L(HOOP.x - 34, hy - 20, HOOP.x + 34, hy - 20, c.pink, 2); glow(false);
+    R(HOOP.x - 28, hy - 10, 56, 14, 'rgba(8,21,46,.72)');
+    glow(true, c.cyan, 8);
+    ctx.strokeStyle = c.cyan; ctx.lineWidth = 1.5; ctx.strokeRect(HOOP.x - 28, hy - 10, 56, 14);
+    glow(false);
+    for (let q = 0; q < 7; q++) L(HOOP.x - 28, hy - 10 + q * 2, HOOP.x + 28, hy - 10 + q * 2, c.scan, 1);
+    ctx.strokeStyle = c.pink; ctx.lineWidth = 1; ctx.strokeRect(HOOP.x - 11, hy - 6, 22, 8);
+    txt('921', HOOP.x, hy - 7, 5, c.cyan, 'center', true);
+  }
+
   function drawCourt() {
     const { x0, x1, y0, y1 } = COURT;
     const th = theme();
@@ -1152,6 +1358,8 @@
     /* 场外底色 + 皮肤专属纹理 */
     if (th.deco === 'lantern') {
       ancientApron(th, night);
+    } else if (th.deco === 'circuit') {
+      cyberApron(th, night);
     } else {
     R(-60, -80, 540, 400, night && !th.glow ? '#16263a' : th.apron);
     for (let i = 0; i < 150; i++) {
@@ -1171,6 +1379,8 @@
     /* 远处教学楼 / 回廊 */
     if (th.deco === 'lantern') {
       ancientBackdrop(th, night);
+    } else if (th.deco === 'circuit') {
+      cyberBackdrop(th, night);
     } else {
     R(20, -50, 380, 42, th.building);
     R(20, -50, 380, 4, th.line); R(20, -22, 380, 4, th.line);
@@ -1190,6 +1400,8 @@
     /* 场边护栏 */
     if (th.deco === 'lantern') {
       ancientRailing(th, night);
+    } else if (th.deco === 'circuit') {
+      cyberRailing(th, night);
     } else {
     for (let q = 0; q < 22; q++) {
       const fx = 8 + q * 21;
@@ -1210,7 +1422,16 @@
       : ['FENYANG  HS', '921  ·  SAFE LINE', 'INFINITE LIVES', 'SPALDING', '秦磷 · 体育课'];
     for (let q = 0; q < 5; q++) {
       const ax = x0 + q * 76;
-      if (th.deco === 'lantern') {
+      if (th.deco === 'circuit') {
+        const cc = CY(th);
+        R(ax - 1, y1 + 5, 74, 14, '#08152e');
+        glow(true, cc.cyan, 6);
+        ctx.strokeStyle = cc.cyan; ctx.lineWidth = 1; ctx.strokeRect(ax, y1 + 6, 72, 12);
+        glow(false);
+        for (let u = 0; u < 11; u++)
+          R(ax + 3 + u * 6, y1 + 8, 3, 2, (u + q) % 3 ? 'rgba(127,246,255,.30)' : cc.pink);
+        txt(ads[q], ax + 36, y1 + 10, 5.5, '#d8faff', 'center', true);
+      } else if (th.deco === 'lantern') {
         const a = AN(th);
         R(ax - 1, y1 + 5, 74, 14, a.dark);
         R(ax, y1 + 6, 72, 12, q % 2 ? a.wood : '#5d4632');
@@ -1228,6 +1449,8 @@
     /* 场地底色 + 皮肤纹理 */
     if (th.deco === 'lantern') {
       ancientBrick(th);
+    } else if (th.deco === 'circuit') {
+      cyberFloor(th);
     } else {
     R(x0 - 10, y0 - 2, x1 - x0 + 20, y1 - y0 + 12, th.skirt);
     R(x0, y0, x1 - x0, y1 - y0, th.floor);
@@ -1271,6 +1494,8 @@
     /* 皮肤专属场边装饰 */
     if (th.deco === 'lantern') {
       ancientOrnaments(th, night);
+    } else if (th.deco === 'circuit') {
+      cyberOrnaments(th, night);
     } else if (th.deco === 'grid') {
       for (let q = 0; q < 9; q++) {
         const tx = 6 + q * 52;
@@ -1317,6 +1542,8 @@
     const th = theme(), hy = HOOP.y - HOOP.z * .55;
     if (th.deco === 'lantern') {
       ancientHoop(th, hy);
+    } else if (th.deco === 'circuit') {
+      cyberHoop(th, hy);
     } else {
       // 支架
       R(HOOP.x - 2, hy - 15, 4, 13, th.accent);
@@ -1451,6 +1678,39 @@
     txt('松手 / 再点', bx + 5, by + 54, 5.5, '#e9d9b8', 'center');
   }
 
+  /* ⚡ 电子球场动态特效：脚下全息光圈 / 球的数据拖尾 / 篮圈能量脉冲 */
+  function cyberFx() {
+    if (!S || theme().deco !== 'circuit') return;
+    const c = CY(theme()), tm = cyT();
+    [S.player, S.ai].forEach((p, i) => {
+      if (!p) return;
+      const col = i ? c.pink : c.cyan;
+      ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, 13 + Math.sin(tm * 3 + i) * 1.6, 5, 0, 0, Math.PI * 2); ctx.stroke();
+      glow(true, col, 8);
+      ctx.strokeStyle = col; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, 9, 3.4, 0, 0, Math.PI * 2); ctx.stroke();
+      glow(false);
+      C(p.x - 6, p.y + 2, 1, col); C(p.x + 6, p.y + 2, 1, col);
+    });
+    const b = S.ball;
+    if (b) {
+      const sy = b.y - b.z * .55;
+      for (let q = 1; q <= 5; q++) {
+        const a = (1 - q / 6) * .42;
+        C(b.x - b.vx * q * .018, sy - b.vy * q * .018, Math.max(.6, 2.4 - q * .32),
+          'rgba(127,246,255,' + a.toFixed(2) + ')');
+      }
+      glow(true, c.cyan, 9); C(b.x, sy, 1.7, '#ffffff'); glow(false);
+    }
+    const pr = 1 + Math.sin(tm * 2.4) * .18;
+    ctx.save(); ctx.globalAlpha = .34 + Math.sin(tm * 2.4) * .12;
+    glow(true, c.pink, 10);
+    ctx.strokeStyle = c.pink; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.ellipse(HOOP.x, HOOP.y + 1, 6 * pr, 2.2 * pr, 0, 0, Math.PI * 2); ctx.stroke();
+    glow(false); ctx.restore();
+  }
+
   function draw() {
     if (!ctx) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1484,6 +1744,7 @@
     list.sort((a, b) => a.y - b.y);
     list.forEach(o => drawPerson(o.p, o.ai));
     drawBall();
+    if (theme().deco === 'circuit') cyberFx();      // 电子球场专属动态光效
     // 进球粒子
     S.particles.forEach(q => { C(q.x, q.y, 1.2, q.c); });
     ctx.restore();

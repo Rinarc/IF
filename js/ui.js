@@ -155,7 +155,8 @@
       this.updateHUD();
     },
 
-    isOpen() { return this.dialogOpen || this.panelOpen || this.bpOpen || !$('help').classList.contains('hidden'); },
+    isOpen() { return this.dialogOpen || this.panelOpen || this.bpOpen || !$('help').classList.contains('hidden')
+      || !!(PC.Story && PC.Story.isOpen()); },
 
     /* ---- HUD ---- */
     updateHUD() {
