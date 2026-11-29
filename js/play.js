@@ -127,7 +127,7 @@
       PC.State.logMsg('人生等级升到 ' + L.rank + ' · 「' + L.title + '」');
       if (PC.UI) PC.UI.toast('⭐ 升级！' + L.rank + ' · ' + L.title + '　' + levelPerk(after));
       if (PC.Audio) PC.Audio.sfx('ach');
-      d.money += 40 * after;                    // 升级礼金
+      d.money += (PC.ECONOMY ? PC.ECONOMY.levelGift : 12) * after;   // 升级礼金（v3.3.0 下调）
       p.seenLevel = after;
     }
     if (why && PC.UI && U.chance(.12)) PC.UI.toast('✦ ' + why + '　经验 +' + Math.round(n));
@@ -180,7 +180,7 @@
     if (p.claimed.includes(cid)) return { ok: false, msg: '已经领过了。' };
     if (progress(d, c) < c.goal) return { ok: false, msg: '还差 ' + (c.goal - progress(d, c)) + '，再逛逛。' };
     p.claimed.push(cid);
-    const m = Math.round(c.money * passive('challenge'));
+    const m = Math.round(c.money * (PC.ECONOMY ? PC.ECONOMY.challengeMul : .38) * passive('challenge'));
     d.money += m; d.earnedToday = (d.earnedToday || 0) + m; d.earnedTotal = (d.earnedTotal || 0) + m;
     PC.State.logMsg('完成每日挑战「' + c.title + '」+' + U.money(m));
     PC.Audio.sfx('coin'); xpAdd(c.xp, '挑战');
@@ -213,9 +213,10 @@
     if (!row || !row.done) return { ok: false, msg: '这一页还没集齐。' };
     if (row.claimed) return { ok: false, msg: '这一页的奖励领过了。' };
     p.colReward.push(k);
-    const m = { shops: 600, items: 800, events: 500, photos: 400, estates: 1200 }[k] || 400;
+    const base = { shops: 600, items: 800, events: 500, photos: 400, estates: 1200 }[k] || 400;
+    const m = Math.round(base * (PC.ECONOMY ? PC.ECONOMY.collectionMul : .15));
     d.money += m; d.earnedToday = (d.earnedToday || 0) + m; d.earnedTotal = (d.earnedTotal || 0) + m;
-    d.fame += 10;
+    PC.State.change('fame', 10);
     PC.State.logMsg('集齐图鉴「' + row.name + '」奖励 ' + U.money(m));
     PC.Audio.sfx('ach'); xpAdd(120, '图鉴集齐'); PC.State.save();
     return { ok: true, msg: '📖 ' + row.name + ' 集齐！+' + U.money(m) + ' · 声望 +10 · 经验 +120' };
@@ -235,9 +236,9 @@
     mark('bond');
     let extra = '';
     if (after > before) {
-      const rewards = [0, 20, 40, 70, 110, 180];
+      const rewards = (PC.ECONOMY && PC.ECONOMY.bondGifts) || [0, 8, 16, 28, 44, 70];
       d.money += rewards[after];
-      d.fame += 2;
+      PC.State.change('fame', 2);
       if (after === 3) d.coupons.mart = (d.coupons.mart || 0) + 1;
       extra = '　【好感 Lv.' + after + '】+' + U.money(rewards[after]) + ' 声望 +2';
       PC.Audio.sfx('ach');
@@ -275,12 +276,12 @@
     { w: 12, t: '明信片 ×2',        run: d => { PC.State.addItem('postcard', 2); } },
     { w: 10, t: '街区早报',         run: d => { PC.State.addItem('newsPaper'); } },
     { w: 10, t: '8 折券（齐阵）',   run: d => { d.coupons.mart = (d.coupons.mart || 0) + 1; } },
-    { w: 8,  t: '¥28 现金',         run: d => { d.money += 28; } },
+    { w: 8,  t: '¥16 现金',         run: d => { d.money += (PC.ECONOMY ? PC.ECONOMY.gachaCash.small : 16); } },
     { w: 7,  t: '学识 +4',          run: d => { d.knowledge += 4; d.mood = U.clamp(d.mood + 3, 0, 100); } },
     { w: 6,  t: '体魄 +4',          run: d => { d.fitness += 4; } },
     { w: 5,  t: '考试护身符',       run: d => { PC.State.addItem('charm'); } },
-    { w: 3,  t: '★ 稀有 · ¥120',    run: d => { d.money += 120; d.fame += 3; } },
-    { w: 1,  t: '★★ 超稀有 · ¥480', run: d => { d.money += 480; d.fame += 10; } }
+    { w: 3,  t: '★ 稀有 · ¥55',     run: d => { d.money += (PC.ECONOMY ? PC.ECONOMY.gachaCash.rare : 55); PC.State.change('fame', 3); } },
+    { w: 1,  t: '★★ 超稀有 · ¥160', run: d => { d.money += (PC.ECONOMY ? PC.ECONOMY.gachaCash.ultra : 160); PC.State.change('fame', 10); } }
   ];
   function gacha() {
     const d = PC.State.d();
@@ -398,7 +399,8 @@
     const score = Math.max(0, _state.score), p = ensure(PC.State.d());
     const body = hostEl(), embedded = !!_host;
     stopGame();
-    const money = Math.min(180, Math.round(score * passive('bonus') / 2));
+    const E = PC.ECONOMY || { miniGameCap: 26, miniGameDiv: 16 };
+    const money = Math.min(E.miniGameCap, Math.round(score * passive('bonus') / E.miniGameDiv));
     const d = PC.State.d();
     d.money += money; d.earnedToday = (d.earnedToday || 0) + money; d.earnedTotal = (d.earnedTotal || 0) + money;
     if (score > (p.best.coins || 0)) p.best.coins = score;
@@ -417,7 +419,8 @@
     _state.done = true;
     const body = hostEl(), embedded = !!_host;
     stopGame();
-    const money = Math.min(160, Math.round(score * passive('bonus') / 2));
+    const E = PC.ECONOMY || { miniGameCap: 22, miniGameDiv: 14 };
+    const money = Math.min(E.miniGameCap, Math.round(score * passive('bonus') / E.miniGameDiv));
     const d = PC.State.d();
     d.money += money; d.earnedToday = (d.earnedToday || 0) + money; d.earnedTotal = (d.earnedTotal || 0) + money;
     d.mood = U.clamp(d.mood + 6, 0, 100);

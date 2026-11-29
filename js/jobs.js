@@ -1,9 +1,31 @@
 /* jobs.js —— 无限極人生 · 多元赚钱系统
    渠道：店铺兼职 / 场景零工 / 委托板 / 拾荒回收 / 街头摆摊 / 银行利息 / 旺铺分红 / 成就奖金
+
+   v3.3.0 经济重平衡：打工是主要收入，街机小游戏只算零花钱。
+   所有岗位的工钱倍率、小游戏封顶、挑战/图鉴/扭蛋奖励统一从 PC.ECONOMY 读，
+   调一个数就能整条街一起改，不再到处散落魔法数字。
 */
 (function () {
   const PC = window.PC = window.PC || {};
   const U = PC.U;
+
+  /* ---------------- 经济总表 ----------------
+     ratePerMinute：一个普通岗位每分钟大约挣 ¥1.5，商店价签用它换算「≈ 几分钟工」，
+     把物价和收入挂上钩，玩家一眼能看出贵不贵。 */
+  const E = PC.ECONOMY = {
+    jobMultiplier: 2.2,        // 岗位基础工钱 ×2.2（原稿 26~82 → 57~180）
+    minJobPay: 28,             // 任何岗位保底 ¥28，一定高于街机小游戏封顶
+    miniGameCap: 22,           // 街机小游戏单次封顶（原来能到 ¥180）
+    miniGameDiv: 14,           // 分数换钱除数（原来 /2）
+    challengeMul: .38,         // 每日挑战奖金 ×0.38
+    collectionMul: .15,        // 图鉴奖金 ×0.15（一次性，别盖过打工）
+    levelGift: 12,             // 每级升级礼金（原来 40）
+    bondGifts: [0, 8, 16, 28, 44, 70],
+    gachaCash: { small: 16, rare: 55, ultra: 160 },
+    ratePerMinute: 1.5,
+    dailyWorkLimit: 2,          // 一天最多打两份工（含提前收工 / 再打一班）
+    workMinutes(price) { return Math.max(1, Math.ceil(price / this.ratePerMinute)); }
+  };
 
   const J = (id, title, desc, pay, sta, min, quiz, extra) =>
     ({ id, title, desc, pay, stamina: sta, minutes: min, quiz, extra: extra || {} });
@@ -108,7 +130,7 @@
         Q('左栏那张旺铺招租写的电话是？', ['0577-00286', '12347769', '100m'], 0), { knowledge: 2 })
     ],
     vending: [
-      J('refill', '自助售卖机 · 补货', '机器上贴着「请勿踢」。', [18, 28], -5, 30,
+      J('refill', '自助售卖机 · 补货', '机器上贴着「请勿踢」。', [22, 32], -5, 30,
         Q('贴纸上用蓝笔圈起来的是？', ['请勿踢', '欢迎光临', '9°C'], 0), { fitness: 1 })
     ],
     /* 非店铺场景 */
@@ -286,7 +308,7 @@
     { id: 'a5', title: '故事收集者', desc: '触发 10 次随机事件', bonus: 70, cond: d => d.stats.events >= 10 },
     { id: 'a6', title: '读书人', desc: '学识达到 30', bonus: 90, cond: d => d.knowledge >= 30 },
     { id: 'a7', title: '体魄强健', desc: '体魄达到 30', bonus: 90, cond: d => d.fitness >= 30 },
-    { id: 'a8', title: '街区名人', desc: '声望达到 20', bonus: 120, cond: d => d.fame >= 20 },
+    { id: 'a8', title: '街区名人', desc: '声望达到 Lv.5', bonus: 120, cond: d => (PC.Fame ? PC.Fame.level(d) : d.fame) >= 5 },
     { id: 'a9', title: '收藏家', desc: '买过 12 件东西', bonus: 100, cond: d => d.stats.bought >= 12 },
     { id: 'a10', title: '业主', desc: '租下旺铺或买下二室一厅', bonus: 300, cond: d => d.flags.shopOwner || d.flags.home }
   ];
@@ -304,6 +326,34 @@
       d.achClaimed = d.achClaimed || {};
       d.bank = d.bank || 0;
       d.jobLog = d.jobLog || [];
+      /* 每日上工名额：按「上工那一刻的天」记账，跨天自动重置 */
+      const stamp = 'D' + d.day;
+      if (d.workStamp !== stamp) { d.workStamp = stamp; d.workCount = 0; }
+    },
+    /* ---------------- 每日两份工限制 ---------------- */
+    workLeft(d) {
+      this.ensure(d);
+      return Math.max(0, E.dailyWorkLimit - (d.workCount || 0));
+    },
+    workBlock(d) {
+      return this.workLeft(d) <= 0
+        ? '今天两份工已经打满了（' + E.dailyWorkLimit + '/' + E.dailyWorkLimit + '），明天再来吧'
+        : null;
+    },
+    /* 权威入口：所有上工（含结果页「再打一班」）都从这里占用一次名额 */
+    beginWork(ctx, jobId) {
+      const St = PC.State, d = St.d(); this.ensure(d);
+      const list = PC.JOBS[ctx] || [];
+      const job = list.find(j => j.id === jobId);
+      if (!job) return { ok: false, msg: '没有这个岗位' };
+      const err = this.canWork(d, job.stamina);
+      if (err) return { ok: false, msg: err };
+      const block = this.workBlock(d);
+      if (block) return { ok: false, msg: block };
+      d.workCount = (d.workCount || 0) + 1;
+      d.workStamp = 'D' + d.day;
+      St.save();
+      return { ok: true, left: this.workLeft(d) };
     },
     key(ctx, jobId) { return ctx + '/' + jobId; },
     timesToday(d, ctx, jobId) {
@@ -325,9 +375,10 @@
       if (err) return { ok: false, msg: err };
       const times = this.timesToday(d, ctx, jobId);
       const right = answerIdx === job.quiz.ok;
-      let pay = U.randInt(job.pay[0], job.pay[1]);
+      let pay = Math.round(U.randInt(job.pay[0], job.pay[1]) * E.jobMultiplier);
       if (right) pay = Math.round(pay * 1.25); else pay = Math.round(pay * .55);
       if (times >= 3) pay = Math.round(pay * .4); // 同一岗位每天做多了会累
+      pay = Math.max(pay, times >= 3 ? Math.round(E.minJobPay * .4) : E.minJobPay);
       // 先推进时间（跨天结算会清零「今日收入」，必须排在记账之前）
       d.minute += job.minutes;
       if (d.minute >= 1440) St.newDay();
@@ -346,9 +397,60 @@
         ok: true, pay, right, times,
         msg: (right ? '答对了，老板多给了一点。' : '答错了，工钱打了折，但活干完了。') +
           '\n收入 ' + U.money(pay) + '　体力 ' + job.stamina + '　用时 ' + job.minutes + ' 分钟' +
-          (times >= 3 ? '\n（今天这活干太多次了，工钱降到四成，换一家试试）' : '')
+          (times >= 3 ? '\n（今天这活干太多次了，工钱降到四成）' : '')
       };
     },
+    /* ---------------- v3.3.0 打工小游戏结算 ----------------
+       grade ∈ [0,1] 由岗位小游戏的表现分 / 目标分得出。
+       工钱 = 基础 × 倍率 × (0.55 + 0.95×grade)，满分再给 15% 小费；
+       体力、用时、同岗位每天做多的衰减、跨天结算全部沿用旧岗位规则。
+       结算在结果页出现之前就写盘，刷新不会丢工钱。 */
+    doJobMini(ctx, jobId, grade, detail) {
+      const St = PC.State, d = St.d(); this.ensure(d);
+      const list = PC.JOBS[ctx] || [];
+      const job = list.find(j => j.id === jobId);
+      if (!job) return { ok: false, pay: 0, msg: '没有这个岗位' };
+      const err = this.canWork(d, job.stamina);
+      if (err) return { ok: false, pay: 0, msg: err };
+      grade = Math.max(0, Math.min(1, Number(grade) || 0));
+      const times = this.timesToday(d, ctx, jobId);
+      const base = Math.round(U.randInt(job.pay[0], job.pay[1]) * E.jobMultiplier);
+      let pay = Math.round(base * (0.55 + 0.95 * grade));
+      const perfect = grade >= .95;
+      if (perfect) pay = Math.round(pay * 1.15);
+      if (times >= 3) pay = Math.round(pay * .4);
+      const quit = detail && detail.reason === 'quit';
+      if (quit) pay = Math.round(pay * .7);          // 提前收工按七成，避免秒退刷钱
+      pay = Math.max(pay, quit ? 16 : (times >= 3 ? Math.round(E.minJobPay * .4) : E.minJobPay));
+      // 先推进时间（跨天会清零「今日收入」），再记这一笔
+      d.minute += job.minutes;
+      if (d.minute >= 1440) St.newDay();
+      d.money += pay; d.earnedToday += pay; d.earnedTotal += pay;
+      d.stamina = U.clamp(d.stamina + job.stamina, 0, 100);
+      Object.keys(job.extra || {}).forEach(k => {
+        if (k === 'stamina') d.stamina = U.clamp(d.stamina + job.extra[k], 0, 100);
+        else St.change(k, job.extra[k]);
+      });
+      if (perfect) St.change('fame', 1);
+      const k = 'D' + d.day + '|' + this.key(ctx, jobId);
+      d.jobCount[k] = (d.jobCount[k] || 0) + 1;
+      d.jobLog.unshift({ t: 'D' + d.day + ' ' + St.timeStr(),
+        text: job.title + ' +' + U.money(pay) + '（' + Math.round(grade * 100) + '%）' });
+      if (d.jobLog.length > 40) d.jobLog.length = 40;
+      St.logMsg('打工「' + job.title + '」表现 ' + Math.round(grade * 100) + '%，赚了 ' + U.money(pay));
+      St.save();
+      PC.Audio.sfx(perfect ? 'ach' : 'job');
+      const det = detail || {};
+      const line = [
+        '表现 ' + Math.round(grade * 100) + '%' + (det.score != null ? '（' + det.score + '/' + det.target + ' 分）' : ''),
+        perfect ? '老板多给了 15% 小费 · 声望 +1' : null,
+        times >= 3 ? '同一岗位今天做多了，工钱四成' : null,
+        (detail && detail.reason === 'quit') ? '提前收工按七成' : null
+      ].filter(Boolean).join('　·　');
+      return { ok: true, pay, grade, perfect,
+        msg: line + '\n用时 ' + job.minutes + ' 分钟　体力 ' + job.stamina };
+    },
+
     /* 委托板：每天刷 3 单 */
     refreshGigs(d) {
       this.ensure(d);
@@ -373,13 +475,14 @@
       const g = d.gigActive;
       if (!g) return null;
       if (g.target !== pointId) return null;
-      const pay = g.pay + (d.fame >= 10 ? Math.round(g.pay * .2) : 0);
+      const lv = PC.Fame ? PC.Fame.level(d) : d.fame;
+      const pay = g.pay + (lv >= 5 ? Math.round(g.pay * .2) : 0);
       d.money += pay; d.earnedToday += pay; d.earnedTotal += pay;
       d.stamina = U.clamp(d.stamina + g.sta, 0, 100);
       d.gigDone++; d.gigActive = null;
       St.logMsg('交付委托「' + g.title + '」 +' + U.money(pay));
       St.save(); PC.Audio.sfx('coin');
-      return '委托完成：' + g.title + '\n收到 ' + U.money(pay) + (d.fame >= 10 ? '（含声望加成）' : '') + '　体力 ' + g.sta;
+      return '委托完成：' + g.title + '\n收到 ' + U.money(pay) + (lv >= 5 ? '（含声望等级加成）' : '') + '　体力 ' + g.sta;
     },
     /* 拾荒 */
     pickup(itemId) {
@@ -397,7 +500,8 @@
         const it = PC.RECYCLE[k]; if (!it) return;
         n += d.recycleBag[k]; sum += d.recycleBag[k] * it.value;
       });
-      return { n, sum: Math.round(sum * (1 + Math.min(d.fame, 30) / 100)) };
+      const lv2 = PC.Fame ? PC.Fame.level(d) : d.fame;
+      return { n, sum: Math.round(sum * (1 + Math.min(lv2, 30) / 100)) };
     },
     recycleAll() {
       const St = PC.State, d = St.d(); this.ensure(d);

@@ -640,6 +640,8 @@
       '<div class="ph-set-row"><span>容量</span><b>128 GB</b></div>' +
       '<div class="ph-set-row"><span>账户</span><b>' + U.money(d.money) + '　·　体力 ' +
         Math.round(d.stamina) + '</b></div>' +
+      '<div class="ph-set-row"><span>声望等级</span><b>Lv.' +
+        (PC.Fame ? PC.Fame.level(d) : Math.round(d.fame)) + ' / 100</b></div>' +
       '</div>';
     return h;
   }

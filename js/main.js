@@ -518,7 +518,7 @@
         title: '📷 林景园 · 相册与成就',
         text: 'D' + d.day + '　' + St.timeStr() + '\n' +
           '进店 ' + (s.shops || 0) + ' 次　买过 ' + (s.bought || 0) + ' 件　走过 ' + Math.round(s.steps || 0) + ' 步\n' +
-          '累计赚 ' + U.money(d.earnedTotal || 0) + '　声望 ' + Math.round(d.fame) + '　学识 ' + Math.round(d.knowledge) + '\n' +
+          '累计赚 ' + U.money(d.earnedTotal || 0) + '　声望 Lv.' + (PC.Fame ? PC.Fame.level(d) : Math.round(d.fame)) + '　学识 ' + Math.round(d.knowledge) + '\n' +
           '手机刷帖 ' + ((d.phone && d.phone.seen) || []).length + ' 条　外卖 ' + ((d.phone && d.phone.orders) || []).length + ' 单\n' +
           '小地图已探索 ' + PC.Minimap.exploredPct(scene) + '%（当前场景）',
         options: [

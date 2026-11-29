@@ -9,8 +9,8 @@
   const $ = id => document.getElementById(id);
 
   const VER = PC.VERSION = {
-    v: 'v3.2.0',
-    build: 'BUILD 2026.11.28 · REAL PHONE SYSTEM',
+    v: 'v3.4.0',
+    build: 'BUILD 2026.11.29 · FAME LEVELS & ANCIENT COURT',
     engine: 'HTML5 / CANVAS 2D',
     title: '无限極人生'
   };
@@ -32,14 +32,15 @@
 
   /* ---------- 轮播页数据 ---------- */
   const UPDATES = [
-    '◆ 手机重做成一台真设备：金属边框、灵动岛、状态栏图标、Home 横条',
-    '◆ 新增锁屏：大时钟 / 日期天气 / 系统卡片 / 手电与相机快捷',
-    '◆ 下拉通知中心、控制中心：开关 / 亮度 / 音量 / 墙纸',
-    '◆ 桌面换成全屏壁纸 + 时间天气小组件 + 毛玻璃 Dock + 页面圆点',
-    '◆ 信息 App 改成收件箱列表与对话气泡，设置改成「关于本机」分组',
-    '◆ 清掉手机里所有教程文案与游戏提示，只留系统本身',
-    '◆ 状态栏实时时钟、App 打开动画、设备侧键与屏幕亮度联动',
-    '◆ 篮板球权 / 局数成长 / 四套球场皮肤 / 秦磷完整进攻回合继续保留'
+    '◆ 打工限制：一天最多两份工，上工即占名额，跨天自动重置',
+    '◆ 声望重做为等级系统：1~100 级，所需经验逐级递增',
+    '◆ 每升一级自动发道具，5 / 10 / 25 / 50 / 75 / 100 级有大件',
+    '◆ 新增「声望等级」面板：经验条、里程碑、升级记录',
+    '◆ 古风球场精绘：错缝青砖 / 朱红木架 / 瓦顶回廊 / 檐下宫灯',
+    '◆ 半场与校园四宫格同步：太极中圈、梅竹石灯、书法铭牌',
+    '◆ 汾阳中学中庭：一圈砖栏板 = 一层楼，圈数跟着楼层增加',
+    '◆ 2F 花园走廊撤掉，改成真花园 + 六角攒尖「听雨亭」',
+    '◆ 旧存档声望值平滑换算成等级，进度不丢'
   ];
 
   function playerRows() {
@@ -53,7 +54,7 @@
       ['心情', Math.round(d.mood) + ' / 100'],
       ['学识', Math.round(d.knowledge)],
       ['体魄', Math.round(d.fitness)],
-      ['声望', Math.round(d.fame)],
+      ['声望', 'Lv.' + (PC.Fame ? PC.Fame.level(d) : Math.round(d.fame))],
       ['今日赚', '¥' + Math.round(d.earnedToday || 0)],
       ['累计赚', '¥' + Math.round(d.earnedTotal || 0)],
       ['街区', (() => {
@@ -74,7 +75,7 @@
 
   const PAGES = [
     { key: 'VERSION', tag: 'SYSTEM', title: '无限極人生', en: 'INFINITY LIVES / TITLE SCREEN' },
-    { key: 'UPDATE', tag: 'PATCH', title: '本次更新', en: 'WHAT IS NEW IN v3.2.0' },
+    { key: 'UPDATE', tag: 'PATCH', title: '本次更新', en: 'WHAT IS NEW IN v3.4.0' },
     { key: 'STATUS', tag: 'SAVE', title: '主角状态', en: 'PLAYER STATUS / LOCAL SAVE' }
   ];
 

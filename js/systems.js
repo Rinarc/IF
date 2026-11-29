@@ -49,6 +49,11 @@
         PC.JobSystem.ensure(this.data);
         if (!this.data.gigs || !this.data.gigs.length) PC.JobSystem.refreshGigs(this.data);
       }
+      /* 旧存档迁移：把已有声望值换算成等级，不一次性补发历史奖励 */
+      if (PC.Fame) {
+        PC.Fame.ensure(this.data);
+        this.data.fameLevel = Math.max(this.data.fameLevel || 1, PC.Fame.level(this.data));
+      }
       return this.data;
     },
     save() {
@@ -68,6 +73,7 @@
       d[key] = Math.max(key === 'money' ? 0 : 0, d[key] + delta);
       if (key === 'stamina' || key === 'mood') d[key] = U.clamp(d[key], 0, 100);
       if (key === 'knowledge' || key === 'fitness' || key === 'fame') d[key] = Math.max(0, d[key]);
+      if (key === 'fame' && delta > 0 && PC.Fame) PC.Fame.check(d);
     },
     applyEff(eff) {
       if (!eff) return;
@@ -144,7 +150,7 @@
       d.minute -= 1440; d.day++;
       d.earnedToday = 0;
       if (d.flags.shopOwner) {
-        const v = 180 + d.fame * 2;
+        const v = 180 + (PC.Fame ? PC.Fame.level(d) : Math.round(d.fame)) * 12;
         d.money += v; d.earnedToday += v; d.earnedTotal += v;
         this.logMsg('旺铺分红到账 ' + U.money(v));
       }
@@ -206,7 +212,8 @@
     summary() {
       const d = this.data;
       return '¥' + d.money + '　体力 ' + Math.round(d.stamina) + '　心情 ' + Math.round(d.mood) +
-        '　学识 ' + Math.round(d.knowledge) + '　体魄 ' + Math.round(d.fitness) + '　声望 ' + Math.round(d.fame);
+        '　学识 ' + Math.round(d.knowledge) + '　体魄 ' + Math.round(d.fitness) +
+          '　声望 Lv.' + (PC.Fame ? PC.Fame.level(d) : Math.round(d.fame));
     }
   };
 })();

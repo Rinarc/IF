@@ -101,6 +101,7 @@
         } else if (b.dataset.go !== undefined) {
           const go = b.dataset.go;
           if (go === 'earn') this.openEarn();
+          else if (go === 'fame') this.openFame();
           else if (go === 'gigs') this.openGigBoard();
           else if (go === 'recycle') this.openRecycle();
           else if (go === 'stall') this.openStall();
@@ -262,7 +263,8 @@
         const tag = it.tag === 'food' ? '食用' : it.tag === 'read' ? '阅读' : it.tag === 'card' ? '凭证' : it.tag === 'luxury' ? '大额' : it.tag === 'game' ? '游戏' : '道具';
         h += '<div class="row"><div><span class="name">' + U.escape(it.name) + '</span> <span class="tag">' + tag + '</span>' +
           '<span class="desc">' + U.escape(it.desc) + '</span></div>' +
-          '<div style="text-align:right"><span class="price">' + U.money(p) + (p < it.price ? ' <s style="color:#9a97bd;font-size:.75em">' + U.money(it.price) + '</s>' : '') + '</span><br>' +
+          '<div style="text-align:right"><span class="price">' + U.money(p) + (p < it.price ? ' <s style="color:#9a97bd;font-size:.75em">' + U.money(it.price) + '</s>' : '') + '</span>' +
+          '<span style="display:block;font-size:.68em;color:#8b87c0">≈ ' + (PC.ECONOMY ? PC.ECONOMY.workMinutes(p) : Math.ceil(p / 1.5)) + ' 分钟工</span><br>' +
           '<button class="mini" data-buy="' + id + '" data-shop="' + shopId + '"' + (afford ? '' : ' disabled') + '>' + (afford ? '买下' : '钱不够') + '</button></div></div>';
       });
       h += '<p style="margin-top:.6em"><button class="mini" data-go="jobs:' + shopId + '">💼 本店兼职 →</button> ' +
@@ -280,9 +282,20 @@
       const d = St.d();
       let h = '<div class="stat-grid">';
       [['金钱', U.money(d.money)], ['体力', Math.round(d.stamina)], ['心情', Math.round(d.mood)],
-      ['学识', Math.round(d.knowledge)], ['体魄', Math.round(d.fitness)], ['声望', Math.round(d.fame)]]
+      ['学识', Math.round(d.knowledge)], ['体魄', Math.round(d.fitness)],
+      ['声望', 'Lv.' + (PC.Fame ? PC.Fame.level(d) : Math.round(d.fame))]]
         .forEach(s => h += '<div class="stat"><b>' + s[1] + '</b>' + s[0] + '</div>');
       h += '</div>';
+      if (PC.Fame) {
+        const f = PC.Fame.progress(d);
+        h += '<div class="section-t">⭐ 声望等级 <button class="mini" style="float:right" data-go="fame">详情 →</button></div>';
+        h += '<div class="lv-card"><div class="lv-rank">Lv.' + f.level + ' <small style="font-size:.45em;color:#c3bfff">/ 100</small></div>' +
+          '<div class="lv-title">' + (f.maxed ? '街区传奇 · 已满级' : '距离 Lv.' + (f.level + 1) + ' 还需 ' + Math.max(0, f.need - f.exp) + ' 点声望经验') + '</div>' +
+          '<div class="lv-xpbar"><i style="width:' + Math.round(f.pct * 100) + '%"></i></div>' +
+          '<div style="font-size:.74em;color:#9d99e6">' +
+            (f.maxed ? '累计 ' + f.total + ' 点' : f.exp + ' / ' + f.need + '　·　下级奖励：' + U.escape(f.nextReward)) +
+          '</div></div>';
+      }
       h += '<div class="section-t">持有 · 点击使用</div>';
       const keys = Object.keys(d.bag).filter(k => d.bag[k] > 0);
       if (!keys.length) h += '<p style="color:#8b87c0">空空的。去店里买点什么吧。</p>';
@@ -309,32 +322,27 @@
     },
 
     /* ================= 赚钱系统面板 ================= */
-    /* 岗位小问答 */
+    /* ================= v3.3.0：上工 = 黑屏换场进岗位小游戏 ================= */
     startJob(ctx, jobId) {
       const list = PC.JOBS[ctx] || [];
       const job = list.find(j => j.id === jobId); if (!job) return;
       const d = St.d();
-      const err = PC.JobSystem.canWork(d, job.stamina);
+      const err = PC.JobSystem.canWork(d, job.stamina) || PC.JobSystem.workBlock(d);
       if (err) { this.toast(err); PC.Audio.sfx('error'); return; }
-      const times = PC.JobSystem.timesToday(d, ctx, jobId);
+      if (!PC.JobGames || !PC.JobGames.has(ctx)) {
+        // 兜底：极老存档也能上工
+        const r = PC.JobSystem.doJob(ctx, jobId, job.quiz.ok);
+        if (PC.Play) PC.Play.mark('jobs'); this.updateHUD();
+        this.showResult('💼 ' + job.title, r.msg); return;
+      }
       this.closePanel();
-      this.showDialog({
-        title: '💼 ' + job.title,
-        text: job.desc + '\n\n工钱 ' + U.money(job.pay[0]) + '–' + U.money(job.pay[1]) +
-          '　体力 ' + job.stamina + '　用时 ' + job.minutes + ' 分钟' +
-          (times >= 3 ? '\n⚠ 今天这活干太多次了，工钱降至四成' : '') +
-          '\n\n【老板的小考】' + job.quiz.q,
-        options: job.quiz.opts.map((o, i) => ({
-          label: o,
-          onPick: () => {
-            const r = PC.JobSystem.doJob(ctx, jobId, i);
-            if (!r.ok) { this.toast(r.msg); PC.Audio.sfx('error'); return '__close'; }
-            if (PC.Play) PC.Play.mark('jobs');
-            this.updateHUD();
-            this.showResult('💼 ' + job.title, r.msg);
-            return '__keep';
-          }
-        }))
+      this.closeDialog();
+      PC.JobGames.start(ctx, jobId, {
+        onDone: () => {
+          if (PC.Play) PC.Play.mark('jobs');
+          this.updateHUD();
+          this.toast('💼 收工，回到街上');
+        }
       });
     },
     openJobs(ctx, title) {
@@ -342,20 +350,30 @@
       const list = PC.JOBS[ctx] || [];
       const name = (PC.SHOP_BY_ID[ctx] ? PC.SHOP_BY_ID[ctx].name : null) ||
         ({ metro: '曙光路站', campus: '渊迂市汾阳中学', park: '林景园', street: '曙光路街口' }[ctx] || title || '这里');
+      const E = PC.ECONOMY || { jobMultiplier: 2.2, dailyWorkLimit: 2 };
+      const m = PC.JobGames ? PC.JobGames.meta(ctx) : null;
+      const left = PC.JobSystem.workLeft(d), lim = E.dailyWorkLimit || 2;
       let h = '<div class="section-t">' + U.escape(name) + ' · 可打的工</div>';
-      h += '<p style="font-size:.85em">每家店的活都不一样：答对老板的小考工钱 ×1.25，答错打五五折。同一岗位一天做满 3 次后工钱降为四成，换一家更划算。</p>';
+      h += '<p style="font-size:.85em;color:#8b87c0">' +
+        (m ? m.icon + ' <b>' + U.escape(m.name) + '</b>　·　' + m.sec + ' 秒一场　·　' + U.escape(m.goalText) +
+             '<br>' + U.escape(m.brief) + '<br>' : '') +
+        '工钱按<b>表现</b>结算：及格保底、满分再加 15% 小费。<b>一天最多 ' + lim + ' 份工</b>，今天已打 ' + (lim - left) + ' / ' + lim + ' 份。' +
+        (left <= 0 ? '<br><span style="color:#e2564d">今日名额已用完，明天再来。</span>' : '') + '</p>';
       if (!list.length) h += '<p style="color:#8b87c0">这里暂时没有空缺。</p>';
       list.forEach(j => {
         const times = PC.JobSystem.timesToday(d, ctx, j.id);
-        h += '<div class="row"><div><span class="name">' + U.escape(j.title) + '</span>' +
+        const lo = Math.max(E.minJobPay || 28, Math.round(j.pay[0] * E.jobMultiplier * .55));
+        const hi = Math.round(j.pay[1] * E.jobMultiplier * 1.5 * 1.15);
+        h += '<div class="row"><div><span class="name">' + (m ? '🎮 ' : '') + U.escape(j.title) + '</span>' +
           (times ? ' <span class="tag sale">今日 ' + times + ' 次</span>' : '') +
           '<span class="desc">' + U.escape(j.desc) + '</span>' +
-          '<span class="desc">💰 ' + U.money(j.pay[0]) + '–' + U.money(j.pay[1]) + '　⚡ ' + j.stamina + '　⏱ ' + j.minutes + '分</span></div>' +
-          '<button class="mini" data-job="' + j.id + '" data-ctx="' + ctx + '">上工</button></div>';
+          '<span class="desc">💰 ' + U.money(lo) + '–' + U.money(hi) + '（看表现）　⚡ ' + j.stamina + '　⏱ ' + j.minutes + '分</span></div>' +
+          '<button class="mini" data-job="' + j.id + '" data-ctx="' + ctx + '"' + (left <= 0 ? ' disabled' : '') + '>' +
+          (left <= 0 ? '明日再来' : '上工') + '</button></div>';
       });
       h += '<p style="margin-top:.6em"><button class="mini" data-go="earn">💰 全部赚钱渠道 →</button></p>';
       this.openPanel('💼 ' + name + ' · 兼职', h,
-        '<span>今日收入 ' + U.money(d.earnedToday || 0) + '</span><span>体力 ' + Math.round(d.stamina) + '/100</span>');
+        '<span>今日收入 ' + U.money(d.earnedToday || 0) + '　·　工 ' + (lim - left) + '/' + lim + '</span><span>体力 ' + Math.round(d.stamina) + '/100</span>');
     },
     /* 委托板 */
     openGigBoard() {
@@ -394,7 +412,7 @@
       h += '<div class="row"><div><span class="name">合计 ' + v.n + ' 件</span><span class="desc">含声望加成</span></div><div class="price">' + U.money(v.sum) + '</div></div>';
       h += '<button class="mini" style="width:100%;padding:.45em;margin-top:.4em" data-rec="1"' + (v.n ? '' : ' disabled') + '>♻ 全部卖掉 →</button>';
       h += '<p style="margin-top:.5em"><button class="mini" data-go="earn">💰 全部赚钱渠道 →</button></p>';
-      this.openPanel('♻ 回收站', h, '<span>今日收入 ' + U.money(d.earnedToday || 0) + '</span><span>声望 ' + Math.round(d.fame) + '</span>');
+      this.openPanel('♻ 回收站', h, '<span>今日收入 ' + U.money(d.earnedToday || 0) + '</span><span>声望 Lv.' + (PC.Fame ? PC.Fame.level(d) : Math.round(d.fame)) + '</span>');
     },
     /* 街头摆摊 */
     openStall() {
@@ -413,7 +431,7 @@
       h += '<div class="row"><div><span class="name">预计收入</span></div><div class="price">' + U.money(v.sum) + '</div></div>';
       h += '<button class="mini" style="width:100%;padding:.45em;margin-top:.4em" data-stall="1"' + (v.n ? '' : ' disabled') + '>⛺ 开摊收工 →</button>';
       h += '<p style="margin-top:.5em"><button class="mini" data-go="earn">💰 全部赚钱渠道 →</button></p>';
-      this.openPanel('⛺ 街头摆摊', h, '<span>体力 ' + Math.round(d.stamina) + '/100</span><span>声望 ' + Math.round(d.fame) + '</span>');
+      this.openPanel('⛺ 街头摆摊', h, '<span>体力 ' + Math.round(d.stamina) + '/100</span><span>声望 Lv.' + (PC.Fame ? PC.Fame.level(d) : Math.round(d.fame)) + '</span>');
     },
     /* 赚钱渠道总览 */
     /* ---- 🎯 人生目标板 ---- */
@@ -517,6 +535,45 @@
       this.openPanel('🏛 林景园 · 房产 / 搬家 / 出租', h,
         '<span>现金 <b>' + U.money(d.money) + '</b></span><span>ESC 关闭 · ' + U.escape(E2.summary()) + '</span>');
     },
+    openFame() {
+      const d = St.d(), F = PC.Fame;
+      if (!F) { this.openPanel('⭐ 声望', '<p>声望系统未加载。</p>', ''); return; }
+      F.ensure(d);
+      const f = F.progress(d);
+      let h = '<div class="stat-grid">';
+      [['当前等级', 'Lv.' + f.level], ['累计经验', f.total], ['下级所需', f.maxed ? '—' : f.need],
+       ['本级经验', f.maxed ? '—' : f.exp + ' / ' + f.need], ['最高等级', 'Lv.100'], ['今日工', (d.workCount || 0) + ' / 2']]
+        .forEach(x => h += '<div class="stat"><b>' + x[1] + '</b>' + x[0] + '</div>');
+      h += '</div>';
+      h += '<div class="lv-card"><div class="lv-rank">Lv.' + f.level + '</div>' +
+        '<div class="lv-title">' + (f.maxed ? '已抵达 100 级 · 街区传奇' : '声望经验 → Lv.' + (f.level + 1)) + '</div>' +
+        '<div class="lv-xpbar"><i style="width:' + Math.round(f.pct * 100) + '%"></i></div>' +
+        '<div style="font-size:.76em;color:#9d99e6;margin-top:.25em">每一级所需经验逐级增加：' +
+          'Lv.2 需 ' + F.need(1) + '、Lv.10 需 ' + F.need(9) + '、Lv.50 需 ' + F.need(49) +
+          '、Lv.99→100 需 ' + F.need(99) + ' 点</div></div>';
+      h += '<div class="section-t">🎁 等级奖励</div>';
+      h += '<p style="font-size:.82em;color:#8b87c0">每升一级自动发放一批道具，直接进背包；' +
+        '每 3 / 5 / 10 / 25 级叠加，50 / 75 / 100 级有大件。</p>';
+      h += '<div class="row"><div><span class="name">下一级 Lv.' + Math.min(F.MAX, f.level + 1) + '</span>' +
+        '<span class="desc">' + U.escape(f.maxed ? '已全部领完' : f.nextReward) + '</span></div></div>';
+      [5, 10, 25, 50, 75, 100].forEach(L => {
+        h += '<div class="row"><div><span class="name">Lv.' + L + ' 里程碑</span>' +
+          '<span class="desc">' + U.escape(F.rewardText(L)) + '</span></div>' +
+          '<span class="tag' + (f.level >= L ? ' vip' : '') + '">' + (f.level >= L ? '已达成' : '未达成') + '</span></div>';
+      });
+      h += '<div class="section-t">📜 最近升级</div>';
+      const logs = d.fameLog || [];
+      if (!logs.length) h += '<p style="color:#8b87c0">还没有升过级。多帮街坊、打工拿满分、完成委托都能涨声望经验。</p>';
+      logs.slice(0, 8).forEach(l => {
+        h += '<div class="row"><div><span class="name">Lv.' + l.level + '</span>' +
+          '<span class="desc">' + U.escape((l.items || []).join('、')) + '</span></div>' +
+          '<span class="desc">' + U.escape(l.t || '') + '</span></div>';
+      });
+      h += '<p style="margin-top:.6em"><button class="mini" data-go="earn">💰 赚钱总览 →</button> ' +
+        '<button class="mini" data-go="bag">🎒 回背包 →</button></p>';
+      this.openPanel('⭐ 声望等级 · Lv.' + f.level, h,
+        '<span>声望经验 ' + f.total + '</span><span>最高 Lv.100</span>');
+    },
     openEarn() {
       const d = St.d(); PC.JobSystem.ensure(d);
       const rec = PC.JobSystem.recycleValue(d);
@@ -527,8 +584,11 @@
         .forEach(s => h += '<div class="stat"><b>' + s[1] + '</b>' + s[0] + '</div>');
       h += '</div>';
       h += '<div class="section-t">八条赚钱渠道</div>';
+      h += '<p style="font-size:.85em;color:#8b87c0">打工是主要收入（保底 ' + U.money((PC.ECONOMY || { minJobPay: 28 }).minJobPay) +
+        '、看表现上不封顶）；街机小游戏只是零花，单次封顶 ' + U.money((PC.ECONOMY || { miniGameCap: 22 }).miniGameCap) + '。' +
+        '　声望 <b>Lv.' + (PC.Fame ? PC.Fame.level(d) : Math.round(d.fame)) + '</b> <button class="mini" data-go="fame">等级详情</button></p>';
       const chans = [
-        ['💼 店铺兼职', '19 家店各有 2 个专属岗位，带设计稿小考；答对加薪。走进店里找 💼 标记。', null],
+        ['💼 店铺兼职', '78 个岗位全部重做成岗位小游戏：黑屏换场进现场，按表现结算工钱，满分再加 15% 小费；一天最多两份工（今日 ' + (d.workCount || 0) + '/2）。走进店里找 💼 标记。', null],
         ['🏫 场景零工', '地铁站引导、学校值日 / 抄笔记、公园遛狗、街口派传单 / 卖艺。', null],
         ['📋 零工委托', '接单 → 走到指定地点按 A 交差。每天刷新 3 单，声望高有加成。', 'gigs'],
         ['♻ 拾荒回收', '街上捡易拉罐 / 纸箱 / 旧海报，去回收箱换钱。', 'recycle'],

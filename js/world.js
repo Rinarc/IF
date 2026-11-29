@@ -974,7 +974,7 @@
       });
     };
     side(F.left, 2, 'e', 9, 22);                                   // 左列：门朝东
-    side(F.right, 47, 'w', F.rightY0 || 9, F.rightY1 || 22);      // 右列：只有 2F 有一段花园通道
+    side(F.right, 47, 'w', F.rightY0 || 9, F.rightY1 || 22);      // 右列：各层均敞开，无封闭房间
     return { F, rooms };
   }
 
@@ -985,19 +985,20 @@
     border(s);
     s.indoor = true;
     s.zoom = 1.18;
-    s.floorColor = F.atrium === 'roof' ? '#c96a4f' : F.atrium === 'garden' ? '#d8cba8' : '#c9c6b4';
+    const green = F.atrium === 'garden' || F.atrium === 'pavilion';
+    s.floorColor = F.atrium === 'roof' ? '#c96a4f' : green ? '#d8cba8' : '#c9c6b4';
     s.label = '汾阳中学 · ' + F.n + 'F ' + F.atriumName + ' · 平面图 ' + F.code;
     fill(s.ground, { x: 1, y: 7, w: 58, h: 2 }, 'plaza');
     fill(s.ground, { x: 1, y: 22, w: 58, h: 2 }, 'plaza');
     fill(s.ground, { x: 13, y: 9, w: 2, h: 13 }, 'plaza');
     fill(s.ground, { x: 45, y: 9, w: 2, h: 13 }, 'plaza');
-    fill(s.ground, { x: 15, y: 9, w: 30, h: 13 }, F.atrium === 'garden' ? 'grass' : 'roomFloor');
-    /* 右侧（大门方向）除 2F 花园通道外都敞开：白柱矮栏 + 花台，不封房间 */
-    s.props.push({ kind: 'schoolOpenSide', x: 47, y: 9, w: 11, h: 13,
-      skip: n === 2 ? [F.rightY0 || 14, F.rightY1 || 18] : null });
+    fill(s.ground, { x: 15, y: 9, w: 30, h: 13 }, green ? 'grass' : 'roomFloor');
+    /* 右侧（大门方向）各层一律敞开：白柱矮栏 + 花台，不封房间 */
+    s.props.push({ kind: 'schoolOpenSide', x: 47, y: 9, w: 11, h: 13, skip: null });
     L.rooms.forEach(r => { fill(s.solid, { x: r.x, y: r.y, w: r.w, h: r.h }, 1); s.props.push({ kind: 'schoolRoom', room: r }); });
     if (F.atrium === 'void') fill(s.solid, { x: 15, y: 9, w: 30, h: 13 }, 1);
-    s.props.push({ kind: 'schoolAtrium', x: 15, y: 9, w: 30, h: 13, mode: F.atrium, code: F.code, pass: !!F.pass });
+    s.props.push({ kind: 'schoolAtrium', x: 15, y: 9, w: 30, h: 13,
+      mode: F.atrium, code: F.code, floor: n });
     s.props.push({ kind: 'wall', x: 0, y: 0, w: 60, h: 1, color: '#7d4a43', trim: '#e9e0cc' });
     s.props.push({ kind: 'kickline', x: 0, y: 29, w: 60, h: 1, color: '#8f92b5' });
     // 回字形外廊：四条走道连续铺地砖、白立柱、绿安全灯、红消防箱
@@ -1019,6 +1020,16 @@
     if (n > 1) s.points.push({ id: 'down', type: 'floorStairs', x: 50 * T + 8, y: 22 * T + 8, label: '⬇ 下楼 → ' + (n - 1) + 'F', to: n - 1 });
     s.points.push({ id: 'floorNote', type: 'schoolNote', x: 9 * T + 8, y: 8 * T + 8, label: '🗺 ' + n + 'F 平面图 ' + F.code + ' · ' + F.atriumName,
       text: F.note + '\n\n本层共 ' + L.rooms.length + ' 间可进入的房间：' + L.rooms.map(r => r.name).join(' / ') });
+    /* 2F 空中花园是可走实的草地：在中庭里再留一个能按 A 的导览点 */
+    if (F.atrium === 'pavilion') {
+      s.points.push({ id: 'pavilionNote', type: 'schoolNote', x: 30 * T, y: 15 * T,
+        label: '🌸 走进空中花园 · 听雨亭',
+        text: '这里不是挑空天井，是二楼一整片种了花草的空中花园。S 形浅色曲径绕着花坛走，' +
+          '左边一丛竹、右边一枝梅，左下角小水池里浮着睡莲，两座石灯傍晚还会亮。\n\n' +
+          '正中那座六角攒尖顶的亭子叫「听雨亭」：六根朱柱落在石台上，三层青瓦一层层收上去，' +
+          '六条瓦脊汇到金葫芦宝顶，檐下挂着「聽雨」匾额。坐下能听见风穿过回廊的声音。\n\n' +
+          '原先那条横着连通两边的「花园通道」已经撤掉了，右侧和其他楼层一样是敞开的白柱矮栏。' });
+    }
     s.points.push({ id: 'out', type: 'floorExit', x: 55 * T + 8, y: 22 * T + 8, label: '🚪 出楼 · 回到校园前庭', campus: { x: 28 * T, y: 13 * T } });
     s.npcs.push({ name: '值日生', color: '#c05b86', x: 20 * T, y: 8 * T, stationary: true, dir: 0, frame: 0, id: 'duty' + n });
     s.npcs.push({ name: '抱作业本的同学', color: '#4caf7d', x: 40 * T, y: 22 * T, path: [{ x: 40 * T, y: 22 * T }, { x: 20 * T, y: 22 * T }, { x: 20 * T, y: 8 * T }, { x: 40 * T, y: 8 * T }], pi: 0, wait: 0, dir: 3, frame: 0, id: 'stu' + n });
@@ -2811,7 +2822,84 @@
         const sk = (B && B.skin && B.skin()) || { name: '塑胶绿地', en: 'CLASSIC' };
         const cw = Math.floor((w - 2) / 2), ch = Math.floor((h - 2) / 2);
 
+        /* 🏮 古风球场精绘：错缝青砖 / 朱红木架 / 瓦檐宫灯 / 太极中圈 / 书法铭牌 */
+        const ancientCourt = (qx, qy, qww, qhh, no, th) => {
+          const a = { wood: '#8a3b2f', dark: '#5d2a22', roof: '#3f4f52', roofEdge: '#223033',
+            gold: '#d9b45b', stone: '#9a978a', stoneDark: '#6f6c60', moss: '#5d6f4a',
+            lantern: '#c8443a', plum: '#d4678f', bamboo: '#3f6b4a' };
+          D.rect(ctx, qx, qy, qww, qhh, th.skirt);
+          D.rect(ctx, qx + 2, qy + 2, qww - 4, qhh - 4, a.stoneDark);
+          const bw = 20, bh = 8;
+          for (let row = 0; row * bh < qhh - 8; row++) {
+            const yy = qy + 4 + row * bh, off = row % 2 ? bw / 2 : 0;
+            for (let col = -1; col * bw + off < qww; col++) {
+              const xx = qx + 4 + col * bw + off;
+              const x1 = Math.max(xx, qx + 4), x2 = Math.min(xx + bw - 1, qx + qww - 4);
+              if (x2 <= x1) continue;
+              D.rect(ctx, x1, yy + 1, x2 - x1, bh - 2,
+                (row * 3 + col * 7) % 9 === 0 ? th.floor2 : th.floor);
+              D.line(ctx, x1 + 1, yy + 1, x2 - 1, yy + 1, 'rgba(255,255,255,.10)', 1);
+              if ((row * 5 + col * 11) % 13 === 0) D.rect(ctx, x1 + 3, yy + 2, 4, 2, a.moss);
+            }
+            D.line(ctx, qx + 4, yy, qx + qww - 4, yy, '#b8b3a2', .5);
+          }
+          D.rect(ctx, qx + 6, qy + 6, qww - 12, qhh - 12, 'rgba(244,236,216,.045)');
+          D.frame(ctx, qx + 3, qy + 3, qww - 6, qhh - 6, th.line, 2);
+          const cx = qx + qww / 2, cy = qy + qhh / 2;
+          D.line(ctx, cx, qy + 3, cx, qy + qhh - 3, th.line, 2);
+          ctx.strokeStyle = th.line; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(cx, cy, Math.min(qww, qhh) * .17, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = 'rgba(217,180,91,.55)'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(cx, cy, Math.min(qww, qhh) * .13, 0, Math.PI * 2); ctx.stroke();
+          D.circle(ctx, cx, cy, 6, 'rgba(138,59,47,.5)');
+          D.circle(ctx, cx - 3, cy, 3, 'rgba(244,236,216,.6)');
+          D.circle(ctx, cx + 3, cy, 3, 'rgba(138,59,47,.6)');
+          [0, 1].forEach(side => {
+            const ex = side ? qx + qww : qx;
+            ctx.beginPath(); ctx.arc(ex, cy, qhh * .38, -Math.PI / 2, Math.PI / 2, side === 1); ctx.stroke();
+          });
+          /* 朱红木架篮筐：立柱 / 斗拱 / 瓦檐 / 木匾 / 铜环 / 小宫灯 */
+          [0, 1].forEach(side => {
+            const bx = side ? qx + qww - 18 : qx + 8, by = cy;
+            D.rect(ctx, bx - 2, by - 18, 4, 30, a.wood);
+            D.rect(ctx, bx - 4, by + 10, 8, 3, a.dark);
+            D.rect(ctx, bx - 9, by - 22, 18, 4, a.dark);
+            D.rect(ctx, bx - 9, by - 22, 18, 1, a.gold);
+            D.rect(ctx, bx - 6, by - 26, 12, 4, a.wood);
+            D.rect(ctx, bx - 12, by - 31, 24, 5, a.roof);
+            D.rect(ctx, bx - 14, by - 33, 28, 3, a.roofEdge);
+            for (let q = -12; q <= 12; q += 5) D.circle(ctx, bx + q, by - 28, 1.2, a.roofEdge);
+            D.rect(ctx, bx - 7, by - 9, 14, 15, a.dark);
+            D.rect(ctx, bx - 6, by - 8, 12, 13, '#c9a97e');
+            D.frame(ctx, bx - 6, by - 8, 12, 13, a.gold, 1);
+            D.rect(ctx, bx - 3, by - 4, 6, 5, 'rgba(244,236,216,.9)');
+            D.rect(ctx, side ? bx - 13 : bx + 7, by + 1, 7, 2, '#c98a3c');
+            D.rect(ctx, bx + 9, by - 24, 1, 5, a.dark);
+            D.circle(ctx, bx + 9, by - 18, 2, a.lantern);
+          });
+          /* 四角石灯 + 檐下宫灯 */
+          [[qx + 7, qy + 7], [qx + qww - 7, qy + 7], [qx + 7, qy + qhh - 7], [qx + qww - 7, qy + qhh - 7]].forEach(c => {
+            D.rect(ctx, c[0] - 3, c[1] + 3, 6, 2, a.stone);
+            D.rect(ctx, c[0] - 1, c[1] - 3, 2, 6, a.stone);
+            D.rect(ctx, c[0] - 3, c[1] - 6, 6, 3, a.stoneDark);
+            D.rect(ctx, c[0] - 2, c[1] - 5, 4, 1, '#e8c98a');
+          });
+          for (let q = qx + 14; q < qx + qww - 10; q += 22) {
+            D.rect(ctx, q, qy + 2, 1, 4, a.dark);
+            D.circle(ctx, q, qy + 7, 2.5, a.lantern);
+            D.rect(ctx, q - 2, qy + 5, 4, 1, a.gold);
+          }
+          /* 梅枝 */
+          D.line(ctx, qx + 8, qy + qhh - 8, qx + 22, qy + qhh - 20, a.dark, 1);
+          for (let k = 0; k < 5; k++) D.circle(ctx, qx + 10 + k * 3, qy + qhh - 10 - k * 2, 1.5, k % 2 ? a.plum : '#f4b3c8');
+          const cn = ['壹', '貳', '叁', '肆'][no - 1] || no;
+          D.rect(ctx, cx - 15, qy + 3, 30, 9, a.dark);
+          D.frame(ctx, cx - 15, qy + 3, 30, 9, a.gold, 1);
+          D.text(ctx, '第' + cn, cx, qy + 4, 6, '#fff0c8', 'center', true);
+        };
+
         const court = (qx, qy, qww, qhh, no) => {
+          if (th.deco === 'lantern') { ancientCourt(qx, qy, qww, qhh, no, th); return; }
           D.rect(ctx, qx, qy, qww, qhh, th.skirt);
           D.rect(ctx, qx + 2, qy + 2, qww - 4, qhh - 4, th.floor);
           // 皮肤纹理：全息网格 / 电路 / 青砖 / 塑胶颗粒
@@ -2867,11 +2955,29 @@
         court(x + cw + 2, y + ch + 2, cw - 1, ch - 1, 4);
         // 中间十字走道：随皮肤换色
         const walk = th.deco === 'circuit' ? '#2b1757' : th.deco === 'grid' ? '#0e2b4d'
-          : th.deco === 'lantern' ? '#8a8574' : '#d6d2be';
+          : th.deco === 'lantern' ? '#8e948a' : '#d6d2be';
         D.rect(ctx, x + cw, y, 2, h, walk);
         D.rect(ctx, x, y + ch, w, 2, walk);
         D.line(ctx, x + cw + 1, y, x + cw + 1, y + h, th.lineSoft, 1);
         D.line(ctx, x, y + ch + 1, x + w, y + ch + 1, th.lineSoft, 1);
+        if (th.deco === 'lantern') {
+          for (let q = y + 6; q < y + h - 4; q += 12) D.line(ctx, x + cw, q, x + cw + 2, q, 'rgba(60,58,50,.5)', 1);
+          for (let q = x + 6; q < x + w - 4; q += 12) D.line(ctx, q, y + ch, q, y + ch + 2, 'rgba(60,58,50,.5)', 1);
+          D.circle(ctx, x + cw + 1, y + ch + 1, 4, 'rgba(217,180,91,.25)');
+          D.circle(ctx, x + cw + 1, y + ch + 1, 2, '#5d2a22');
+          /* 整片四宫格外沿：瓦顶压边 + 匾额 + 两盏宫灯 */
+          D.rect(ctx, x - 2, y - 4, w + 4, 6, '#3f4f52');
+          D.rect(ctx, x - 4, y - 6, w + 8, 3, '#223033');
+          for (let q = x + 4; q < x + w - 4; q += 10) D.circle(ctx, q, y - 1, 1.5, '#223033');
+          D.rect(ctx, x + w / 2 - 42, y - 13, 84, 10, '#5d2a22');
+          D.frame(ctx, x + w / 2 - 42, y - 13, 84, 10, '#d9b45b', 1);
+          D.text(ctx, '汾陽中學 · 四片球場', x + w / 2, y - 12, 6, '#fff0c8', 'center', true);
+          [x + 6, x + w - 6].forEach(lx => {
+            D.rect(ctx, lx - 1, y - 2, 2, 5, '#5d2a22');
+            D.circle(ctx, lx, y + 5, 3, '#c8443a');
+            D.rect(ctx, lx - 3, y + 2, 6, 1, '#d9b45b');
+          });
+        }
         // 整片球场外的皮肤标记（一眼能看出换了哪套）
         D.text(ctx, sk.en, x + w / 2, y + h - 3, 5, th.text, 'center', true);
         break;
@@ -3001,10 +3107,147 @@
           }
           [0, 1, 2].forEach(i => { D.circle(ctx, cx - 26 + i * 26, cy - 8 + (i % 2) * 14, 5, '#4caf7d'); D.circle(ctx, cx - 26 + i * 26, cy - 9 + (i % 2) * 14, 2, '#e2564d'); });
           D.text(ctx, '中心花园 / 开放式柱廊', cx, cy + 30, 7, '#f4f1e4', 'center', true);
+        } else if (m === 'pavilion') {
+          /* 2F 空中花园：真的有花草、曲径、水池，正中一座六角攒尖「听雨亭」 */
+          const gx = x + bandH, gy = y + bandH, gw = w - bandH * 2, gh = h - bandH * 2;
+          const hex = (hx, hy, r, fill, stroke, sw, squash) => {
+            const sq = squash || .62;
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const a2 = Math.PI / 3 * k - Math.PI / 2;
+              const qx = hx + Math.cos(a2) * r, qy = hy + Math.sin(a2) * r * sq;
+              k ? ctx.lineTo(qx, qy) : ctx.moveTo(qx, qy);
+            }
+            ctx.closePath();
+            if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+            if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = sw || 1; ctx.stroke(); }
+          };
+          /* 草地与草点 */
+          D.rect(ctx, gx, gy, gw, gh, '#5b8750');
+          for (let i = 0; i < 150; i++) {
+            const ex = gx + 4 + U.noise2(i, 3, 11) * (gw - 8);
+            const ey = gy + 4 + U.noise2(i, 7, 13) * (gh - 8);
+            D.rect(ctx, ex, ey, 2, 2, i % 3 ? '#4caf7d' : '#3f8253');
+          }
+          /* S 形浅色曲径 */
+          ctx.save();
+          ctx.strokeStyle = '#ded3b4'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(gx + 10, gy + gh - 14);
+          ctx.bezierCurveTo(gx + gw * .28, gy + gh * .55, gx + gw * .55, gy + gh * .92, cx, gy + gh * .58);
+          ctx.bezierCurveTo(gx + gw * .72, gy + gh * .28, gx + gw * .86, gy + gh * .46, gx + gw - 10, gy + 14);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(150,138,108,.55)'; ctx.lineWidth = 1; ctx.stroke();
+          ctx.restore();
+          /* 花坛：成团灌木 + 花色点 */
+          for (let i = 0; i < 36; i++) {
+            const fx = gx + 10 + U.noise2(i, 13, 29) * (gw - 20);
+            const fy = gy + 8 + U.noise2(i, 17, 31) * (gh - 16);
+            if (Math.abs(fx - cx) < 60 && Math.abs(fy - cy) < 46) continue;  // 给亭子留空
+            D.circle(ctx, fx, fy, 7 + i % 3 * 2, i % 3 ? '#3f6b4a' : '#4e7c52');
+            D.circle(ctx, fx + 2, fy - 2, 4, '#5f8a55');
+            const petal = ['#e2564d', '#ffd25a', '#d4678f', '#f4f1e4'][i % 4];
+            D.circle(ctx, fx - 2, fy + 1, 2, petal);
+            D.circle(ctx, fx + 3, fy - 3, 2, petal);
+            D.circle(ctx, fx + 1, fy + 4, 1.5, '#fff3c4');
+            D.circle(ctx, fx - 5, fy - 4, 1.5, i % 2 ? '#fff3c4' : petal);
+            D.circle(ctx, fx + 6, fy + 2, 1.5, '#e8c98a');
+          }
+          /* 竹丛（左上）与梅枝（右上） */
+          [0, 1, 2, 3].forEach(k => {
+            const bx4 = gx + 22 + k * 9, by4 = gy + 24 + (k % 2) * 8;
+            D.rect(ctx, bx4, by4 - 26, 2, 32, '#3f6b4a');
+            for (let j = 0; j < 3; j++) {
+              D.line(ctx, bx4, by4 - 22 + j * 9, bx4 + 7, by4 - 25 + j * 9, '#4caf7d', 1);
+              D.line(ctx, bx4, by4 - 20 + j * 9, bx4 - 6, by4 - 23 + j * 9, '#4caf7d', 1);
+            }
+          });
+          const mx = gx + gw - 34, my = gy + 20;
+          D.line(ctx, mx, my + 16, mx - 22, my - 16, '#6b4a2f', 2);
+          D.line(ctx, mx - 8, my + 4, mx + 12, my - 8, '#6b4a2f', 1);
+          for (let j = 0; j < 9; j++) {
+            const px4 = mx - 20 + U.noise2(j, 3, 7) * 34, py4 = my - 16 + U.noise2(j, 11, 19) * 30;
+            D.circle(ctx, px4, py4, 2.2, j % 3 ? '#d4678f' : '#f4b3c8');
+          }
+          /* 左下小水池 + 睡莲 */
+          const pw2 = 54;
+          D.rect(ctx, gx + 12, gy + gh - 40, pw2, 26, '#4b8fb5');
+          D.frame(ctx, gx + 12, gy + gh - 40, pw2, 26, '#e9e0cc', 2);
+          for (let j = 0; j < 3; j++) D.line(ctx, gx + 16, gy + gh - 36 + j * 7,
+            gx + 12 + pw2 - 8 + Math.sin(tm * 1.6 + j) * 3, gy + gh - 36 + j * 7, 'rgba(255,255,255,.4)', 1);
+          [0, 1, 2].forEach(j => { D.circle(ctx, gx + 22 + j * 16, gy + gh - 28 + (j % 2) * 6, 4, '#4caf7d');
+            D.circle(ctx, gx + 22 + j * 16, gy + gh - 29 + (j % 2) * 6, 1.6, '#e2564d'); });
+          /* 石灯两座 */
+          [gx + 30, gx + gw - 26].forEach((sx2, si) => {
+            const sy2 = gy + gh - 22;
+            D.rect(ctx, sx2 - 5, sy2 + 4, 10, 3, '#b9b09a');
+            D.rect(ctx, sx2 - 2, sy2 - 4, 4, 8, '#d8cba8');
+            D.rect(ctx, sx2 - 6, sy2 - 8, 12, 4, '#8f8a76');
+            D.rect(ctx, sx2 - 4, sy2 - 7, 8, 2, si ? '#ffd25a' : '#e8c98a');
+            D.rect(ctx, sx2 - 3, sy2 - 12, 6, 4, '#8f8a76');
+          });
+          /* ---------- 六角攒尖亭 ---------- */
+          const tx = cx, ty = cy - 4;
+          hex(tx, ty + 8, 58, 'rgba(18,32,20,.30)', null);
+          hex(tx, ty + 3, 56, '#cfc6ac', '#8f8a76', 2);
+          hex(tx, ty, 50, '#e7dfc9', '#b9b09a', 1.5);
+          /* 六根朱柱 + 柱础 + 金箍 */
+          for (let k = 0; k < 6; k++) {
+            const a3 = Math.PI / 3 * k - Math.PI / 2;
+            const vx = tx + Math.cos(a3) * 38, vy = ty + Math.sin(a3) * 38 * .62;
+            D.rect(ctx, vx - 3, vy - 9, 6, 15, '#8a3b2f');
+            D.rect(ctx, vx - 4, vy - 10, 8, 2, '#d9b45b');
+            D.rect(ctx, vx - 4, vy + 4, 8, 2, '#5d2a22');
+            D.circle(ctx, vx, vy + 8, 4, '#d8cba8');
+          }
+          hex(tx, ty, 42, null, '#8a3b2f', 2);          // 栏杆
+          hex(tx, ty, 42, null, 'rgba(233,224,204,.75)', 1);
+          /* 三层递收的青瓦攒尖顶 */
+          hex(tx, ty - 7, 52, '#3f4f52', '#223033', 2);
+          hex(tx, ty - 13, 40, '#4c5e60', '#2b3a3c', 1.5);
+          hex(tx, ty - 19, 27, '#5a6d6c', '#33423f', 1.5);
+          hex(tx, ty - 24, 13, '#6b7f78', '#3b4b46', 1);
+          /* 瓦垄：六条脊线 + 每层瓦纹 */
+          for (let k = 0; k < 6; k++) {
+            const a4 = Math.PI / 3 * k - Math.PI / 2;
+            D.line(ctx, tx, ty - 24, tx + Math.cos(a4) * 50, ty - 7 + Math.sin(a4) * 50 * .62, 'rgba(220,208,176,.55)', 1);
+          }
+          D.line(ctx, tx - 46, ty - 9, tx + 46, ty - 9, 'rgba(20,30,32,.5)', 1);
+          /* 檐下六根望柱：柱头露在瓦檐外，金点收边 */
+          for (let k = 0; k < 6; k++) {
+            const a5 = Math.PI / 3 * k - Math.PI / 2;
+            const vx2 = tx + Math.cos(a5) * 45, vy2 = ty - 7 + Math.sin(a5) * 45 * .62;
+            D.rect(ctx, vx2 - 2, vy2 - 3, 4, 8, '#8a3b2f');
+            D.circle(ctx, vx2, vy2 - 4, 2, '#d9b45b');
+          }
+          /* 南向石阶 */
+          D.rect(ctx, tx - 12, ty + 24, 24, 4, '#cfc6ac');
+          D.rect(ctx, tx - 9, ty + 28, 18, 3, '#b9b09a');
+          D.rect(ctx, tx - 6, ty + 31, 12, 2, '#cfc6ac');
+          /* 亭内暖灯 */
+          D.circle(ctx, tx, ty + 2, 4, 'rgba(255,214,130,.35)');
+          D.circle(ctx, tx, ty + 2, 2, '#fff0c8');
+          /* 宝顶葫芦 */
+          D.circle(ctx, tx, ty - 29, 5, '#d9b45b');
+          D.rect(ctx, tx - 1, ty - 35, 2, 6, '#d9b45b');
+          D.circle(ctx, tx, ty - 36, 2.2, '#fff0c8');
+          /* 匾额 */
+          D.rect(ctx, tx - 17, ty - 4, 34, 10, '#6d3f38');
+          D.frame(ctx, tx - 17, ty - 4, 34, 10, '#d9b45b', 1);
+          D.text(ctx, '聽雨', tx, ty - 3, 7, '#fff0c8', 'center', true);
+          /* 蝴蝶：随时间在花上飘 */
+          for (let k = 0; k < 3; k++) {
+            const bx5 = gx + 40 + U.noise2(k, 5, 13) * (gw - 80) + Math.sin(tm * .9 + k * 2) * 9;
+            const by5 = gy + 20 + U.noise2(k, 19, 23) * (gh - 40) + Math.cos(tm * 1.1 + k) * 6;
+            D.circle(ctx, bx5 - 2, by5, 2, '#ffd25a'); D.circle(ctx, bx5 + 2, by5, 2, '#fff3c4');
+          }
+          D.text(ctx, '空中花園 · 聽雨亭 · 2F', cx, y + h - bandH - 4, 7, '#f4f1e4', 'center', true);
         } else if (m === 'void') {
           /* 2~5F：从本层往下看，一层层回字形走道（照片正是对面几层楼） */
           D.rect(ctx, x + bandH, y + bandH, w - bandH * 2, h - bandH * 2, '#7d8290');
-          const levels = 4;
+          /* 一圈砖栏板 = 下面一层楼：站在 NF 往下看，正好看见 N-1 圈 */
+          const lv = p.floor || 5;
+          const levels = Math.max(1, Math.min(4, lv - 1));
           for (let L = 0; L < levels; L++) {
             const inset = bandH + 6 + L * 15;
             const ix = x + inset, iy = y + inset, iw = w - inset * 2, ih = h - inset * 2;
@@ -3040,27 +3283,19 @@
               D.rect(ctx, q + 25, iy + 27, 4, 2, '#f4f1e4');
             }
           }
-          // 井底阴影
-          D.rect(ctx, cx - 42, cy - 34, 84, 30, 'rgba(30,36,54,.55)');
-          D.text(ctx, '天井 / ' + (p.code || '0010'), cx, cy - 30, 8, '#fff3c4', 'center', true);
-          D.text(ctx, '一层层回字外廊 · 俯视', cx, cy - 19, 6, '#e9d9b8', 'center');
-          /* 只有 2F：一条花园通道横着穿过天井，把左右两边连起来 */
-          if (p.pass) {
-            const py = cy - 10, ph = 20;
-            D.rect(ctx, x + 2, py, w - 4, ph, '#d8cba8');
-            D.line(ctx, x + 2, py, x + w - 2, py, '#e9e0cc', 2);
-            D.line(ctx, x + 2, py + ph, x + w - 2, py + ph, '#e9e0cc', 2);
-            for (let q = x + 8; q < x + w - 8; q += 14) {
-              D.line(ctx, q, py + 2, q, py + ph - 2, 'rgba(160,148,118,.35)', 1);
-              D.rect(ctx, q + 3, py - 3, 8, 4, '#6b4a2f');
-              D.circle(ctx, q + 5, py - 4, 3, '#4caf7d');
-              D.circle(ctx, q + 9, py - 4, 3, '#e2564d');
-            }
-            // 两端接着左右过道
-            D.rect(ctx, x - 6, py, 10, ph, '#d8cba8');
-            D.rect(ctx, x + w - 4, py, 10, ph, '#d8cba8');
-            D.text(ctx, '花园通道 · 连通两边（仅 2F）', cx, py + 5, 7, '#3b3b8f', 'center', true);
+          /* 井底是 1F 中心花园：楼层越低，看得越清、绿意越大 */
+          const deep = Math.max(24, 76 - levels * 12);
+          D.rect(ctx, cx - deep, cy - 20, deep * 2, 32, '#5f8a55');
+          for (let q = 0; q < 18; q++) {
+            const bx3 = cx - deep + 3 + U.noise2(q, 2, 17) * (deep * 2 - 6);
+            const by3 = cy - 17 + U.noise2(q, 5, 23) * 26;
+            D.circle(ctx, bx3, by3, 2 + q % 2, q % 3 ? '#4caf7d' : '#3f8253');
           }
+          D.rect(ctx, cx - 18, cy - 8, 36, 11, '#4b8fb5');
+          D.frame(ctx, cx - 18, cy - 8, 36, 11, '#e9e0cc', 1);
+          D.rect(ctx, cx - deep, cy - 34, deep * 2, 16, 'rgba(30,36,54,.5)');
+          D.text(ctx, '从 ' + lv + 'F 往下看 · ' + levels + ' 层回廊', cx, cy - 30, 7, '#fff3c4', 'center', true);
+          D.text(ctx, '一圈砖栏板 = 一层楼', cx, cy - 19, 6, '#e9d9b8', 'center');
         } else {
           /* 6F 天台：上面一侧 = 屋顶花园，下面一侧 = 一个排球场 */
           const ix = x + bandH + 4, iy = y + bandH + 4, iw = w - bandH * 2 - 8, ih = h - bandH * 2 - 8;

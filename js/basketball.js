@@ -964,6 +964,183 @@
     ctx.shadowColor = color || '#8ff0ff'; ctx.shadowBlur = blur || 8;
   }
 
+  /* ---------------- 🏮 古风球场精绘（v3.4.0） ----------------
+     瓦顶回廊 / 错缝青砖 / 朱红木架 / 宫灯 / 梅竹 / 太极中圈
+     独立于其他皮肤，只被 deco === 'lantern' 调用 */
+  const AN = th => ({
+    wood: th.wood || '#8a3b2f', dark: th.woodDark || '#5d2a22',
+    roof: th.roof || '#3f4f52', roofLight: th.roofLight || '#5a6d6c',
+    roofEdge: th.roofEdge || '#223033', gold: th.gold || '#d9b45b',
+    stone: th.stone || '#9a978a', stoneDark: th.stoneDark || '#6f6c60',
+    brick: th.brick || '#8a8d84', brickDark: th.brickDark || '#6b6f67',
+    mortar: th.mortar || '#b8b3a2', moss: th.moss || '#5d6f4a',
+    plum: th.plum || '#d4678f', bamboo: th.bamboo || '#3f6b4a',
+    lantern: th.lantern || '#c8443a', lanternGlow: th.lanternGlow || 'rgba(255,196,110,.42)'
+  });
+
+  function ancientApron(th, night) {
+    const a = AN(th);
+    R(-60, -80, 540, 400, th.apron);
+    for (let row = -5; row < 22; row++) {
+      for (let col = -4; col < 34; col++) {
+        const bx = -60 + col * 17 + (row % 2 ? 8 : 0), by = -80 + row * 17;
+        R(bx, by, 16, 16, (row + col) % 5 ? th.apron : th.apron2);
+        L(bx, by + 16, bx + 16, by + 16, 'rgba(40,44,38,.35)', 1);
+        L(bx + 16, by, bx + 16, by + 16, 'rgba(40,44,38,.28)', 1);
+        if ((row * 7 + col * 3) % 11 === 0) R(bx + 3, by + 4, 5, 2, a.moss);
+      }
+    }
+  }
+
+  function ancientBackdrop(th, night) {
+    const a = AN(th);
+    R(10, -34, 400, 30, a.stone);
+    R(10, -34, 400, 3, a.mortar);
+    for (let q = 20; q < 400; q += 40) {
+      R(q, -32, 8, 30, a.wood);
+      R(q - 2, -34, 12, 3, a.dark);
+      R(q + 1, -30, 6, 24, 'rgba(255,220,160,.10)');
+      R(q + 12, -29, 26, 19, night ? '#8a6a3a' : '#3b4a44');
+      for (let g = 0; g < 4; g++) L(q + 12 + g * 6.5, -29, q + 12 + g * 6.5, -10, a.gold, .6);
+      L(q + 12, -19.5, q + 38, -19.5, a.gold, .6);
+      R(q + 10, -31, 30, 2, a.gold);
+    }
+    R(10, -40, 400, 7, a.dark);
+    R(10, -40, 400, 2, a.gold);
+    for (let q = 18; q < 400; q += 40) { R(q, -46, 14, 6, a.wood); R(q + 3, -48, 8, 3, a.gold); }
+    R(2, -56, 416, 9, a.roof);
+    R(-4, -60, 424, 5, a.roofEdge);
+    R(8, -64, 404, 4, a.roofLight);
+    for (let q = 10; q < 412; q += 9) { L(q, -64, q, -51, 'rgba(220,214,196,.28)', 1); C(q, -51, 2, a.roofEdge); }
+    L(2, -56, -8, -66, a.roofEdge, 2); L(418, -56, 428, -66, a.roofEdge, 2);
+    for (let q = 44; q < 390; q += 54) {
+      R(q - 1, -42, 2, 6, a.dark);
+      if (night) { glow(true, a.lanternGlow, 14); O(q, -33, 10, 11, a.lanternGlow); glow(false); }
+      O(q, -33, 5, 7, a.lantern);
+      R(q - 5, -37, 10, 2, a.gold); R(q - 5, -29, 10, 2, a.gold);
+      L(q, -40, q, -26, 'rgba(255,220,150,.35)', 1);
+      R(q - 1, -26, 2, 4, a.gold);
+      L(q - 2, -25, q - 2, -21, a.gold, 1); L(q + 2, -25, q + 2, -21, a.gold, 1);
+    }
+    R(178, -62, 84, 14, a.dark);
+    R(178, -62, 84, 2, a.gold); R(178, -50, 84, 2, a.gold);
+    R(178, -62, 2, 14, a.gold); R(260, -62, 2, 14, a.gold);
+    txt('汾陽中學 · 體育', 220, -59, 7, '#fff0c8', 'center', true);
+  }
+
+  function ancientRailing(th, night) {
+    const a = AN(th), { y0 } = COURT;
+    for (let q = 0; q < 22; q++) {
+      const fx = 8 + q * 21;
+      R(fx, y0 - 12, 2, 12, a.dark);
+      R(fx, y0 - 14, 3, 2, a.gold);
+    }
+    R(4, y0 - 15, 412, 3, a.wood);
+    R(4, y0 - 15, 412, 1, a.gold);
+    R(4, y0 - 6, 412, 2, a.dark);
+    [46, 374].forEach(sx => {
+      R(sx - 6, y0 - 2, 12, 3, a.stone);
+      R(sx - 2, y0 - 12, 4, 10, a.stone);
+      R(sx - 6, y0 - 16, 12, 4, a.stoneDark);
+      R(sx - 4, y0 - 15, 8, 2, night ? '#ffd25a' : '#e8c98a');
+      R(sx - 4, y0 - 20, 8, 4, a.stoneDark);
+    });
+  }
+
+  function ancientBrick(th) {
+    const a = AN(th), { x0, x1, y0, y1 } = COURT;
+    R(x0 - 10, y0 - 2, x1 - x0 + 20, y1 - y0 + 12, th.skirt);
+    R(x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8, a.stoneDark);
+    R(x0, y0, x1 - x0, y1 - y0, a.brickDark);
+    const bw = 22, bh = 11;
+    for (let row = 0; row * bh < y1 - y0; row++) {
+      const yy = y0 + row * bh, off = row % 2 ? bw / 2 : 0;
+      for (let col = -1; col * bw + off < x1 - x0 + bw; col++) {
+        const xx = x0 + col * bw + off;
+        const cx0 = Math.max(xx, x0), cx1 = Math.min(xx + bw - 1, x1);
+        if (cx1 <= cx0) continue;
+        const shade = (row * 3 + col * 7) % 9 === 0 ? th.floor2 : th.floor;
+        R(cx0, yy + 1, cx1 - cx0, bh - 2, shade);
+        L(cx0 + 1, yy + 1, cx1 - 1, yy + 1, 'rgba(255,255,255,.10)', 1);
+        if ((row * 5 + col * 11) % 13 === 0) R(cx0 + 3, yy + 3, 5, 2, a.moss);
+      }
+      L(x0, yy, x1, yy, a.mortar, .6);
+    }
+    R(HOOP.x - 14, y0, 28, y1 - y0, 'rgba(214,208,190,.08)');
+    [[x0 + 6, y0 + 6], [x1 - 20, y0 + 6], [x0 + 6, y1 - 20], [x1 - 20, y1 - 20]].forEach(c => {
+      ctx.strokeStyle = a.gold; ctx.lineWidth = 1;
+      ctx.strokeRect(c[0], c[1], 14, 14);
+      ctx.strokeRect(c[0] + 3, c[1] + 3, 8, 8);
+    });
+  }
+
+  function ancientOrnaments(th, night) {
+    const a = AN(th), { x0, x1, y0, y1 } = COURT;
+    C(HOOP.x, 102, 30, 'rgba(244,236,216,.055)');
+    strokeO(HOOP.x, 102, 30, 30, 'rgba(217,180,91,.35)', 1, 0, Math.PI * 2);
+    strokeO(HOOP.x, 102, 23, 23, 'rgba(217,180,91,.22)', 1, 0, Math.PI * 2);
+    C(HOOP.x, 102, 12, 'rgba(138,59,47,.28)');
+    C(HOOP.x, 102, 12, 'rgba(244,236,216,.14)');
+    C(HOOP.x - 6, 102, 6, 'rgba(244,236,216,.22)');
+    C(HOOP.x + 6, 102, 6, 'rgba(138,59,47,.22)');
+    C(HOOP.x - 6, 102, 2, 'rgba(138,59,47,.5)');
+    C(HOOP.x + 6, 102, 2, 'rgba(244,236,216,.5)');
+    [x0 + 10, x1 - 20].forEach((sx, si) => {
+      R(sx, 70, 10, 92, si ? a.wood : a.dark);
+      R(sx, 70, 10, 2, a.gold); R(sx, 160, 10, 2, a.gold);
+      for (let k = 0; k < 4; k++) C(sx + 5, 82 + k * 22, 2, k % 2 ? a.gold : '#fff0c8');
+      R(sx - 1, 66, 12, 4, a.dark);
+    });
+    const mx = x0 + 16, my = 44;
+    L(mx, my + 18, mx + 26, my - 18, a.dark, 2);
+    L(mx + 10, my + 4, mx + 30, my + 2, a.dark, 1);
+    for (let k = 0; k < 11; k++) {
+      const px = mx + 2 + (k * 13) % 32, py = my - 16 + (k * 17) % 34;
+      C(px, py, 2.2, k % 3 ? a.plum : '#f4b3c8');
+    }
+    [0, 1, 2].forEach(k => {
+      const bx = x1 - 34 + k * 8, by = 196;
+      R(bx, by - 30, 2, 36, a.bamboo);
+      for (let j = 0; j < 3; j++) {
+        L(bx, by - 26 + j * 10, bx + 7, by - 29 + j * 10, a.bamboo, 1);
+        L(bx, by - 24 + j * 10, bx - 6, by - 27 + j * 10, a.bamboo, 1);
+      }
+    });
+    [[x0 + 16, y0 + 16], [x1 - 16, y0 + 16]].forEach(c => {
+      if (night) { glow(true, a.lanternGlow, 12); O(c[0], c[1], 9, 9, a.lanternGlow); glow(false); }
+      R(c[0] - 1, c[1] - 10, 2, 6, a.dark);
+      O(c[0], c[1] - 3, 4, 5, a.lantern);
+      R(c[0] - 4, c[1] - 6, 8, 1, a.gold);
+      R(c[0] - 1, c[1] + 2, 2, 3, a.gold);
+    });
+  }
+
+  function ancientHoop(th, hy) {
+    const a = AN(th);
+    R(HOOP.x - 32, hy - 20, 5, 30, a.wood);
+    R(HOOP.x + 27, hy - 20, 5, 30, a.wood);
+    R(HOOP.x - 34, hy + 8, 9, 3, a.dark); R(HOOP.x + 25, hy + 8, 9, 3, a.dark);
+    R(HOOP.x - 36, hy - 24, 72, 5, a.dark);
+    R(HOOP.x - 36, hy - 24, 72, 2, a.gold);
+    for (let q = -30; q <= 30; q += 15) { R(HOOP.x + q, hy - 28, 8, 5, a.wood); R(HOOP.x + q + 2, hy - 29, 4, 2, a.gold); }
+    R(HOOP.x - 42, hy - 34, 84, 6, a.roof);
+    R(HOOP.x - 46, hy - 37, 92, 4, a.roofEdge);
+    for (let q = -40; q <= 40; q += 8) { L(HOOP.x + q, hy - 37, HOOP.x + q, hy - 28, 'rgba(220,214,196,.25)', 1); C(HOOP.x + q, hy - 28, 1.6, a.roofEdge); }
+    L(HOOP.x - 42, hy - 34, HOOP.x - 50, hy - 40, a.roofEdge, 2);
+    L(HOOP.x + 42, hy - 34, HOOP.x + 50, hy - 40, a.roofEdge, 2);
+    R(HOOP.x - 28, hy - 10, 56, 13, a.dark);
+    R(HOOP.x - 26, hy - 8, 52, 10, '#c9a97e');
+    for (let q = -24; q <= 24; q += 6) L(HOOP.x + q, hy - 8, HOOP.x + q, hy + 2, 'rgba(93,42,34,.18)', 1);
+    ctx.strokeStyle = a.gold; ctx.lineWidth = 1.5; ctx.strokeRect(HOOP.x - 26, hy - 8, 52, 10);
+    R(HOOP.x - 11, hy - 6, 22, 8, 'rgba(244,236,216,.85)');
+    txt('汾陽', HOOP.x, hy - 7, 5, a.dark, 'center', true);
+    [-34, 34].forEach(dx => {
+      R(HOOP.x + dx - 1, hy - 22, 2, 5, a.dark);
+      O(HOOP.x + dx, hy - 15, 3, 4, a.lantern);
+      R(HOOP.x + dx - 3, hy - 18, 6, 1, a.gold);
+    });
+  }
+
   function drawCourt() {
     const { x0, x1, y0, y1 } = COURT;
     const th = theme();
@@ -973,6 +1150,9 @@
     const glowOn = th.glow || night;
 
     /* 场外底色 + 皮肤专属纹理 */
+    if (th.deco === 'lantern') {
+      ancientApron(th, night);
+    } else {
     R(-60, -80, 540, 400, night && !th.glow ? '#16263a' : th.apron);
     for (let i = 0; i < 150; i++) {
       const gx = -50 + ((i * 67) % 520), gy = -60 + ((i * 43) % 360);
@@ -987,7 +1167,11 @@
         R(gx, gy, 3, 2, i % 3 ? th.apron2 : 'rgba(0,0,0,.10)');
       }
     }
+    }
     /* 远处教学楼 / 回廊 */
+    if (th.deco === 'lantern') {
+      ancientBackdrop(th, night);
+    } else {
     R(20, -50, 380, 42, th.building);
     R(20, -50, 380, 4, th.line); R(20, -22, 380, 4, th.line);
     for (let q = 30; q < 392; q += 27) {
@@ -1002,7 +1186,11 @@
         R(q - 3, -18, 6, 1, '#e8c98a'); R(q - 1, -11, 2, 4, '#e8c98a');
       }
     }
+    }
     /* 场边护栏 */
+    if (th.deco === 'lantern') {
+      ancientRailing(th, night);
+    } else {
     for (let q = 0; q < 22; q++) {
       const fx = 8 + q * 21;
       L(fx, y0 - 20, fx + 10, y0 - 6, th.lineSoft, 1);
@@ -1011,6 +1199,7 @@
     R(4, y0 - 22, 412, 1, th.lineSoft);
     if (th.glow) { glow(true, th.line, 6); R(4, y0 - 22, 412, 2, th.line); glow(false); }
 
+    }
     /* 广告板 */
     const ads = th.deco === 'ancient' || th.deco === 'lantern'
       ? ['汾陽中學', '激發潛能', '籃球 · 四片', '秦磷 · 體育課', '洪果 · 校長']
@@ -1021,12 +1210,25 @@
       : ['FENYANG  HS', '921  ·  SAFE LINE', 'INFINITE LIVES', 'SPALDING', '秦磷 · 体育课'];
     for (let q = 0; q < 5; q++) {
       const ax = x0 + q * 76;
-      R(ax, y1 + 6, 72, 12, th.ads[q % 2]);
-      R(ax, y1 + 6, 72, 2, th.line);
-      txt(ads[q], ax + 36, y1 + 8, 5.5, th.text, 'center', true);
+      if (th.deco === 'lantern') {
+        const a = AN(th);
+        R(ax - 1, y1 + 5, 74, 14, a.dark);
+        R(ax, y1 + 6, 72, 12, q % 2 ? a.wood : '#5d4632');
+        R(ax, y1 + 6, 72, 1.5, a.gold); R(ax, y1 + 16, 72, 1.5, a.gold);
+        R(ax, y1 + 6, 1.5, 12, a.gold); R(ax + 70, y1 + 6, 1.5, 12, a.gold);
+        C(ax + 4, y1 + 12, 2, a.gold); C(ax + 68, y1 + 12, 2, a.gold);
+        txt(ads[q], ax + 36, y1 + 8, 5.5, '#fff0c8', 'center', true);
+      } else {
+        R(ax, y1 + 6, 72, 12, th.ads[q % 2]);
+        R(ax, y1 + 6, 72, 2, th.line);
+        txt(ads[q], ax + 36, y1 + 8, 5.5, th.text, 'center', true);
+      }
     }
 
     /* 场地底色 + 皮肤纹理 */
+    if (th.deco === 'lantern') {
+      ancientBrick(th);
+    } else {
     R(x0 - 10, y0 - 2, x1 - x0 + 20, y1 - y0 + 12, th.skirt);
     R(x0, y0, x1 - x0, y1 - y0, th.floor);
     R(x0 + 4, y0 + 4, x1 - x0 - 8, y1 - y0 - 8, th.floor2);
@@ -1045,6 +1247,7 @@
     }
     R(x0, y0, x1 - x0, 3, 'rgba(255,255,255,.06)');
 
+    }
     /* 线条 */
     const W = th.line;
     if (th.glow) glow(true, W, 7);
@@ -1067,14 +1270,7 @@
 
     /* 皮肤专属场边装饰 */
     if (th.deco === 'lantern') {
-      for (let q = 0; q < 9; q++) {
-        const tx = 6 + q * 52;
-        R(tx - 1, y0 - 9, 2, 9, '#5d4632');
-        O(tx, y0 - 13, 6, 4, '#6d3f38');            // 瓦檐
-        O(tx, y0 - 6, 4, 5, '#b23b32');            // 灯笼
-        R(tx - 3, y0 - 8, 6, 1, '#e8c98a');
-      }
-      for (let q = 0; q < 4; q++) { R(x1 + 8, 58 + q * 44, 18, 4, '#6d3f38'); R(x1 + 8, 54 + q * 44, 18, 3, '#8a6540'); }
+      ancientOrnaments(th, night);
     } else if (th.deco === 'grid') {
       for (let q = 0; q < 9; q++) {
         const tx = 6 + q * 52;
@@ -1119,19 +1315,23 @@
 
   function drawHoop() {
     const th = theme(), hy = HOOP.y - HOOP.z * .55;
-    // 支架
-    R(HOOP.x - 2, hy - 15, 4, 13, th.accent);
-    R(HOOP.x - 9, hy - 16, 18, 2, th.line);
-    // 背板
-    R(HOOP.x - 28, hy - 10, 56, 4, th.line);
-    R(HOOP.x - 26, hy - 8, 52, 10, th.board);
-    R(HOOP.x - 26, hy - 8, 52, 2, th.line);
-    L(HOOP.x - 26, hy + 2, HOOP.x + 26, hy + 2, th.lineSoft, 1);
-    L(HOOP.x - 26, hy - 8, HOOP.x - 26, hy + 2, th.lineSoft, 1);
-    L(HOOP.x + 26, hy - 8, HOOP.x + 26, hy + 2, th.lineSoft, 1);
-    ctx.strokeStyle = th.rim; ctx.lineWidth = 2;
-    ctx.strokeRect(HOOP.x - 11, hy - 6, 22, 8);
-    R(HOOP.x - 1, hy, 2, 3, th.accent);
+    if (th.deco === 'lantern') {
+      ancientHoop(th, hy);
+    } else {
+      // 支架
+      R(HOOP.x - 2, hy - 15, 4, 13, th.accent);
+      R(HOOP.x - 9, hy - 16, 18, 2, th.line);
+      // 背板
+      R(HOOP.x - 28, hy - 10, 56, 4, th.line);
+      R(HOOP.x - 26, hy - 8, 52, 10, th.board);
+      R(HOOP.x - 26, hy - 8, 52, 2, th.line);
+      L(HOOP.x - 26, hy + 2, HOOP.x + 26, hy + 2, th.lineSoft, 1);
+      L(HOOP.x - 26, hy - 8, HOOP.x - 26, hy + 2, th.lineSoft, 1);
+      L(HOOP.x + 26, hy - 8, HOOP.x + 26, hy + 2, th.lineSoft, 1);
+      ctx.strokeStyle = th.rim; ctx.lineWidth = 2;
+      ctx.strokeRect(HOOP.x - 11, hy - 6, 22, 8);
+      R(HOOP.x - 1, hy, 2, 3, th.accent);
+    }
     // 篮圈
     if (th.glow) glow(true, th.rim, 9);
     O(HOOP.x, hy + 3, HOOP.r + 2.5, 5, th.rim);
