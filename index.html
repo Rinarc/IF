@@ -15,6 +15,8 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/job-games.css">
 <link rel="stylesheet" href="css/story.css">
+  <link rel="stylesheet" href="css/match.css">
+  <link rel="stylesheet" href="css/kof.css">
 </head>
 <body>
 <div id="app" class="intro-hide opening-active">
@@ -146,6 +148,101 @@
     <div id="bbHint">左摇杆移动 · 右摇杆过人/背运/胯下 · 按住投篮键蓄力，绿区松手</div>
   </div>
 
+  <!-- 渊迂市青少年篮球联赛（初中组）· 决赛：学生上场，主角与秦磷坐场下 -->
+  <div id="matchOverlay" class="hidden" aria-hidden="true">
+    <div class="mt-wrap">
+      <div class="mt-top">
+        <span class="mt-title">🏆 渊迂市青少年篮球联赛（初中组）· 决赛</span>
+        <span class="mt-side"><b>场下 · 技术台</b>　|　你（体育教师）· 秦磷（篮球教练）不登场 · 场上是校队学生</span>
+        <button id="mtExit" type="button">⏹ 退出观战</button>
+      </div>
+      <canvas id="matchCanvas" width="960" height="440"></canvas>
+      <div class="mt-cast">
+        <div class="mt-who">🎙 实况</div>
+        <div id="mtText"></div><div id="mtCursor">▍</div>
+      </div>
+      <div class="mt-actions">
+        <div id="mtOpts"></div>
+        <div id="mtTip"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🥊 拳皇吴铭玄 · 在线对战客户端 -->
+  <div id="kofOverlay" class="hidden" aria-hidden="true">
+    <div class="kf-wrap">
+      <div class="kf-bar">
+        <span class="t">🥊 拳皇吴铭玄 <em>KOF 'WMX · ONLINE</em></span>
+        <span class="s">横版 2D 格斗 · 在线匹配 / 约战房间 / 赛季天梯 / 角色养成</span>
+        <span class="season">赛季 S1</span>
+        <button id="kfExit" type="button">← 返回街区</button>
+      </div>
+
+      <div id="kfMenu" class="kf-menu">
+        <div class="kf-ticker"><span class="kf-ticker-tag">赛季 S1</span>
+          <div class="kf-ticker-view"><div class="kf-ticker-track" id="kfTickerTrack">
+            欢迎来到拳皇吴铭玄 · 排位匹配已开放　◆　名人堂难度新增读起手闪避与受身反打　◆
+            剧情挑战「天梯霸主篇」全五章上线，通关可得称号「九七终结者」　◆
+            每日任务 00:00 重置　◆　后退就是后退，格挡请按 E　◆
+          </div></div></div>
+        <div class="kf-logo"><span class="cn">拳皇吴铭玄</span><span class="en">KOF 'WMX</span></div>
+        <div class="kf-hero">
+          <div class="kf-hero-art">
+            <canvas id="kfHeroArt" width="220" height="250"></canvas>
+            <div class="kf-hero-glow"></div>
+            <div class="kf-hero-scan"></div>
+            <div class="kf-hero-badge" id="kfHeroBadge">Lv.1</div>
+            <div class="kf-hero-title">吴 铭 玄</div>
+            <div class="kf-hero-sub">KOF 'WMX　·　ID 10086</div>
+          </div>
+          <div class="kf-pcard">
+            <div class="kf-avatar"><canvas id="kfPortrait" width="120" height="140"></canvas>
+              <div class="ring"></div><div class="lv" id="kfLv">Lv.1</div></div>
+            <div class="kf-pinfo" id="kfPlayerCard"></div>
+          </div>
+          <div class="kf-sidecard" id="kfSideCard"></div>
+        </div>
+        <div class="kf-quick" id="kfQuickBar"></div>
+        <div class="kf-tabs" id="kfTabs"></div>
+        <div class="kf-panel" id="kfPanel"></div>
+        <div id="kfToast"></div>
+      </div>
+
+      <div id="kfFight" class="kf-fight hidden">
+        <canvas id="kfCanvas" width="640" height="360"></canvas>
+        <div class="kf-fight-hint" id="kfFightInfo"></div>
+        <div class="kf-pad">
+          <div class="kf-stick">
+            <div class="kf-knob" id="kfKnob"></div>
+            <div class="kf-dir u" id="kfUp">↑</div><div class="kf-dir l" id="kfLeft">←</div>
+            <div class="kf-dir r" id="kfRight">→</div><div class="kf-dir d" id="kfDown">↓</div>
+            <div class="cap">MOVE</div>
+          </div>
+          <div class="kf-mini">
+            <div class="kf-fkey" id="kfJump">↑<small>JUMP 空格</small></div>
+            <div class="kf-fkey" id="kfDash">≫<small>DASH Q</small></div>
+            <div class="kf-fkey guard" id="kfGuard">◇<small>GUARD E</small></div>
+          </div>
+          <div class="kf-skills">
+            <div class="kf-skill" id="kfA"><span class="key">A</span><span class="ic">拳</span><small>轻拳</small><i class="cd"></i></div>
+            <div class="kf-skill b" id="kB"><span class="key">B</span><span class="ic">崩</span><small>重拳</small><i class="cd"></i></div>
+            <div class="kf-skill c" id="kfC"><span class="key">C</span><span class="ic">腿</span><small>轻脚</small><i class="cd"></i></div>
+            <div class="kf-skill d" id="kfD"><span class="key">D</span><span class="ic">蹴</span><small>重脚</small><i class="cd"></i></div>
+            <div class="kf-skill sp" id="kfSP"><span class="key">G</span><span class="ic">奥</span><small>必杀</small><i class="cd"></i></div>
+            <div class="kf-skill gd" id="kfGCR"><span class="key">G+E</span><span class="ic">盾</span><small>防反</small><i class="cd"></i></div>
+          </div>
+          <div class="kf-maxwrap" id="kfMaxWrap">
+            <div class="kf-max" id="kfMAX">MAX<small>汾阳乱舞</small></div>
+          </div>
+        </div>
+        <div class="kf-cmd"><span>搓招 <b>↓→+A</b> 螺旋气功波　<b>→↓→+B</b> 火焰升龙拳　<b>↓←+C</b> 旋风腿</span>
+          <span><b>后退 = 纯后退</b>　·　格挡需按 E / ◇　·　防反需 50 气　·　空中可追击</span></div>
+      </div>
+
+      <div id="kfResult" class="kf-result hidden"></div>
+    </div>
+  </div>
+
   <div id="help">
     <div class="title-card">
       <div class="title-topbar">
@@ -176,6 +273,7 @@
       <div class="title-foot">
         <span><b>WASD / 摇杆</b> 移动　<b>A/E</b> 交互　<b>B</b> 背包　<b>C</b> 蓝图　<b>N</b> 配乐　<b>P</b> 手机桌面　<b>T</b> 目标</span>
         <span>9°C SUNNY · 进度自动保存本机 · 纯前端离线可玩</span>
+        <span class="title-health">🛡 健康游戏提醒：适度游戏益脑，沉迷游戏伤身。请合理安排游戏时间，注意休息与用眼卫生，享受健康生活。</span>
       </div>
     </div>
   </div>
@@ -203,6 +301,7 @@
 <script src="js/data.js"></script>
 <script src="js/art.js"></script>
 <script src="js/world.js"></script>
+<script src="js/beach.js"></script>
 <script src="js/entities.js"></script>
 <script src="js/systems.js"></script>
 <script src="js/estate.js"></script>
@@ -224,6 +323,10 @@
 <script src="js/opening.js"></script>
 <script src="js/pwa.js"></script>
 <script src="js/basketball.js"></script>
+  <script src="js/match.js"></script>
+  <script src="js/kof-sprite.js"></script>
+  <script src="js/kof-fx.js"></script>
+  <script src="js/kof.js"></script>
 <script src="js/orientation.js"></script>
 <script src="js/job-games.js"></script>
 </body>

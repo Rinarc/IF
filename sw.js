@@ -7,7 +7,7 @@
  *  · 视频 Range 请求直接放行，保证 iOS / Chrome 能正常播片头
  *  · 只缓存同源 GET；用户贴的外链音乐不拦截
  */
-const VERSION = 'v3.6.2';
+const VERSION = 'v3.12.0';
 const CACHE = 'infinite-lives-' + VERSION;
 
 const PRECACHE = [
@@ -17,6 +17,8 @@ const PRECACHE = [
   './css/style.css',
   './css/job-games.css',
   './css/story.css',
+  './css/match.css',
+  './css/kof.css',
   './icons/icon-192.jpeg',
   './icons/icon-512.jpeg',
   './icons/icon-maskable-512.jpeg',
@@ -26,6 +28,7 @@ const PRECACHE = [
   './js/data.js',
   './js/art.js',
   './js/world.js',
+  './js/beach.js',
   './js/entities.js',
   './js/systems.js',
   './js/estate.js',
@@ -48,6 +51,10 @@ const PRECACHE = [
   './js/pwa.js',
   './js/orientation.js',
   './js/basketball.js',
+  './js/match.js',
+  './js/kof.js',
+  './js/kof-sprite.js',
+  './js/kof-fx.js',
   './js/job-games.js'
 ];
 
