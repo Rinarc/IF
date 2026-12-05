@@ -151,6 +151,9 @@ button{font-family:inherit;cursor:pointer}
 .bigbtn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #2a2a5e}
 .title-foot{display:flex;flex-direction:column;gap:.15em;text-align:center;padding:.25em .7em .7em;
   font-size:.64em;color:#8b87c0;line-height:1.5;border-top:1px dashed #3b3b8f;margin-top:.35em}
+  .title-health{display:block;margin-top:.55em;padding:.45em .7em;border-radius:6px;
+    background:rgba(127,224,200,.07);border:1px solid rgba(127,224,200,.28);
+    color:#9fdfc9;font-size:.82em;line-height:1.5;letter-spacing:.02em}
 .title-foot b{color:#c3bfff;font-weight:normal}
 
 /* ---------- 入场时隐藏 HUD ---------- */

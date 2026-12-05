@@ -74,6 +74,10 @@
 .stq-btn{background:#2a2a5e;color:#fff;border:1px solid #7fe0c8;padding:.22em .55em;
   font-size:.94em;margin:.25em .3em 0 0}
 .stq-btn:hover{border-color:#ffd25a;color:#ffd25a}
+  /* 📍 前往任务地点：最显眼的一颗按钮 */
+  .stq-goto{background:linear-gradient(90deg,#2a2a5e,#3b3b8f);color:#e8e3ff;
+    border-color:#c3bfff;font-weight:bold;box-shadow:0 0 0 1px rgba(195,191,255,.25) inset}
+  .stq-goto:hover{background:#3b3b8f;color:#fff}
 
 /* 考试 / 蓝图小窗 */
 .st-extra{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);z-index:5;
