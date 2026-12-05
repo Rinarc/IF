@@ -7,7 +7,7 @@
  *  · 视频 Range 请求直接放行，保证 iOS / Chrome 能正常播片头
  *  · 只缓存同源 GET；用户贴的外链音乐不拦截
  */
-const VERSION = 'v3.12.0';
+const VERSION = 'v3.15.3';
 const CACHE = 'infinite-lives-' + VERSION;
 
 const PRECACHE = [
@@ -28,6 +28,8 @@ const PRECACHE = [
   './js/data.js',
   './js/art.js',
   './js/world.js',
+  './js/yulong-acw.js',
+  './js/yulong-v315.js',
   './js/beach.js',
   './js/entities.js',
   './js/systems.js',
