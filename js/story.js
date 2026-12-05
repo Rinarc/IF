@@ -19,7 +19,7 @@
   const WHO = {
     hong:  { name: '洪果', role: '汾阳中学校长', col: '#7fe0c8', hair: '#c9c6b4', skin: '#e8c39a', suit: '#233a6b', tie: '#b5503c', glass: 1, speed: 32 },
     qin:   { name: '秦磷', role: '体育组 · 篮球教练', col: '#ffd25a', hair: '#191922', skin: '#4a2c1c', suit: '#c9a227', tie: '#e9e0cc', whistle: 1, speed: 23 },
-    me:    { name: '你', role: '曙光路来的旁听生', col: '#4fb8a8', hair: '#2a2a3e', skin: '#f2c39a', suit: '#3f8f86', tie: '#ffd25a', speed: 25 },
+    me:    { name: '你', role: '汾阳中学校友', col: '#4fb8a8', hair: '#2a2a3e', skin: '#f2c39a', suit: '#3f8f86', tie: '#ffd25a', speed: 25 },
     stu:   { name: '校队的同学', role: '初一 · 校篮球队', col: '#c05b86', hair: '#3b3b8f', skin: '#f2c39a', suit: '#e9e0cc', tie: '#3b3b8f', badge: 1, speed: 20 },
     stuB:  { name: '另一个同学', role: '初一 · 校篮球队', col: '#4fb8a8', hair: '#7a3b52', skin: '#f2c39a', suit: '#e9e0cc', tie: '#c05b86', badge: 1, speed: 20 },
     clerk: { name: '窗口工作人员', role: '渊迂市高级人民法院 · 招标办', col: '#8f92b5', hair: '#2b2b3a', skin: '#e8c39a', suit: '#3b4a68', tie: '#b5503c', glass: 1, speed: 29 },
@@ -32,9 +32,9 @@
     const f = S();
     if (who === 'me') return f.done ? '汾阳中学 · 体育校长'
       : f.teacher ? '汾阳中学 · 体育教师'
-      : (f.stage === 'exam_wait' || f.stage === 'exam_ready') ? '备考中的旁听生'
+      : (f.stage === 'exam_wait' || f.stage === 'exam_ready') ? '回母校备考的校友'
       : (f.stage === 'cert') ? '刚拿到证的准老师'
-      : '曙光路来的旁听生';
+      : '汾阳中学校友';
     if (who === 'qin') return f.teacher ? '体育组 · 同事' : '体育组 · 篮球教练';
     if (who === 'bao') return f.teacher ? '曙光路 · 老面馒头（老主顾）' : '曙光路 · 老面馒头';
     return (WHO[who] || WHO.narr).role;
@@ -47,6 +47,7 @@
     train: 0, trainDay: 0, leagueWin: false,
     bidDay: 0, bidDone: false, resultDay: 0, resultShown: false,
     buildStart: 0, buildDays: 30, done: false, lastCfg: null, hinted: {},
+    leagueRematch: false,
     /* cue：被「稍后再看」搁下的必看段落；chat：日常片段按天去重 */
     cue: '', cuePlayed: false, chat: {}
   };
@@ -329,38 +330,38 @@
     const left = n => Math.max(0, n - day);
     switch (f.stage) {
       case 'locked': return null;
-      case 'intro': return { chapter: '序章', goal: '回汾阳中学篮球场，看看谁在那儿', where: '校园 · 四片球场边',
+      case 'intro': return { goto: { scene: 'campus', act: 'storyEntry' }, chapter: '序章', goal: '回汾阳中学篮球场，看看谁在那儿', where: '校园 · 四片球场边',
         eta: '解锁第一套球场后', pulse: true,
         hint: '刚打完一局，退出半场回到校园就会触发。不想看也能先去忙别的，他不会走。' };
-      case 'offer': return { chapter: '阶段一 · 一把钥匙', goal: '和洪果校长再谈谈', where: '校园 · 四片球场边',
+      case 'offer': return { goto: { scene: 'campus', act: 'storyEntry' }, chapter: '阶段一 · 一把钥匙', goal: '和洪果校长再谈谈', where: '校园 · 四片球场边',
         eta: '校长会一直等', pulse: true,
         hint: '他还在那条边线外，位置几乎没挪。回去按 A，开口的不是原来那句了。' };
       case 'exam_wait': return { chapter: '阶段一 · 考一张证', goal: 'D' + f.examDay + ' · 1F 教室 · 教师资格证考试',
         where: '汾阳中学 1F 西头', eta: '还有 ' + left(f.examDay) + ' 天',
         hint: '六道题答对四道（>60%）就发证。这两天去包子铺、校门口都能碰见人聊两句；睡觉、打工、作息钟都会推日子。' };
-      case 'exam_ready': return { chapter: '阶段一 · 考一张证', goal: '今天去 1F 教室参加考试', where: '汾阳中学 1F · 临时考场',
+      case 'exam_ready': return { goto: { scene: 'floor:1', act: 'exam' }, chapter: '阶段一 · 考一张证', goal: '今天去 1F 教室参加考试', where: '汾阳中学 1F · 临时考场',
         eta: '就是今天 D' + day, pulse: true,
         hint: '进教学楼 → 1F 西头那间，门口有张秦磷手写纸条。门卫说东头在修灯，别走错。' };
-      case 'cert': return { chapter: '阶段一 · 一把钥匙', goal: '拿资格证回篮球场找洪果校长', where: '校园 · 四片球场边',
+      case 'cert': return { goto: { scene: 'campus', act: 'hong' }, chapter: '阶段一 · 一把钥匙', goal: '拿资格证回篮球场找洪果校长', where: '校园 · 四片球场边',
         eta: '证已到手', pulse: true, hint: '那串带蓝牌的钥匙他一直揣着。配一把要跑三趟总务，别弄丢。' };
       case 's2_wait': return { chapter: '阶段二 · 一栋楼', goal: 'D' + f.classDay + ' 回学校上第一节篮球课', where: '校园 · 操场',
         eta: '还有 ' + left(f.classDay) + ' 天',
         hint: '这几天照常过：打工、逛街、去 2F 听雨亭坐一会儿都行。学校不会催，但学生们已经开始打听新老师了。' };
-      case 's2_class': return { chapter: '阶段二 · 太挤了', goal: '去操场上一节篮球课', where: '校园 · 左后侧操场',
+      case 's2_class': return { goto: { scene: 'campus', act: 'class' }, chapter: '阶段二 · 太挤了', goal: '去操场上一节篮球课', where: '校园 · 左后侧操场',
         eta: '就是今天', pulse: true, hint: '四个班挤一块场地。操场左侧有剧情标记，按 A。' };
-      case 's2_proposal': return { chapter: '阶段二 · 不拨经费', goal: '找洪果校长提「体育综合楼」', where: '校长办公室外的走廊',
+      case 's2_proposal': return { goto: { scene: 'campus', act: 'hong' }, chapter: '阶段二 · 不拨经费', goal: '找洪果校长提「体育综合楼」', where: '校长办公室外的走廊',
         eta: '想到就去做', pulse: true,
         hint: '他抽屉里那份图纸比你的钥匙还旧。答案会是「早有此意」，和一个市级奖项。' };
-      case 's2_train': return { chapter: '阶段二 · 带队', goal: '带篮球队训练 ' + f.train + ' / 3 次', where: '校园 · 操场',
+      case 's2_train': return { goto: { scene: 'campus', act: 'train' }, chapter: '阶段二 · 带队', goal: '带篮球队训练 ' + f.train + ' / 3 次', where: '校园 · 操场',
         eta: f.trainDay === day ? '今天已练过，明天再来' : '每天一次',
         hint: '三次各不一样：基本功、联防、模拟赛。每次推进两小时，换一天再来，练满就打决赛。' };
-      case 's2_league': return { chapter: '阶段二 · 决赛', goal: '打赢渊迂市青少年篮球联赛（初中组）决赛', where: '校园 · 篮球场',
+      case 's2_league': return { goto: { scene: 'campus', act: 'league' }, chapter: '阶段二 · 决赛', goal: '打赢渊迂市青少年篮球联赛（初中组）决赛', where: '校园 · 篮球场',
         eta: '决赛日', pulse: true,
-        hint: '真要打一场半场赛：赢了才是一等奖，输了可以重约。对面去年第二，中锋高半个头。' };
+        hint: '决赛由校队学生上场，你和秦磷坐场下技术台喊战术（1/2/3）。四次指挥呼应三次训练与赛前那句「往左一次」；赢了一等奖，输了可以重约。对面去年第二，中锋高半个头。' };
       case 's2_bid_wait': return { chapter: '阶段二 · 图纸', goal: 'D' + f.bidDay + ' 带设计图纸去迂龙路法院招标', where: '迂龙路 · 法院',
         eta: '还有 ' + left(f.bidDay) + ' 天',
         hint: '奖状要先备案，图纸要重描。这几天去曙光路坐坐也行，纸筒上那道橡皮筋印还没消。' };
-      case 's2_bid': return { chapter: '阶段二 · 招标', goal: '去法院招标办交图纸', where: '迂龙路 · 渊迂市高级人民法院',
+      case 's2_bid': return { goto: { scene: 'yulong', act: 'bid' }, chapter: '阶段二 · 招标', goal: '去法院招标办交图纸', where: '迂龙路 · 渊迂市高级人民法院',
         eta: '就是今天', pulse: true,
         hint: '台阶很高，门厅挂着「为人民服务」。带上备案回执，窗口在立案厅右手边。' };
       case 's2_bid_result': return f.cue === 's2_bid_result'
@@ -372,23 +373,57 @@
             hint: '初审、复核、公示，一样跳不过。窗口员说别天天去问，问了也只回这句。' };
       case 's2_build': {
         const done = Math.max(1, Math.min(f.buildDays, day - f.buildStart));
-        return { chapter: '阶段二 · 施工', goal: '体育综合楼施工中 ' + done + ' / 30 天',
+        return { goto: { scene: 'campus', act: 'site' }, chapter: '阶段二 · 施工', goal: '体育综合楼施工中 ' + done + ' / 30 天',
           where: '校园 · 操场封闭', eta: '还剩 ' + Math.max(0, 30 - done) + ' 天',
           hint: done < 8 ? '刚围起来，塔吊吊钩还空着。秦磷带队在十分钟路程外的临时场地。'
                : done < 22 ? '楼冒到三层了。有学生趴在围挡外数楼层，被秦磷拦回去半步。'
                : '玻璃幕墙一块块装上去。门房已经有人来问球馆几点开门。' };
       }
       case 's2_ready_done': return f.cue === 's2_build_done'
-        ? { chapter: '阶段二 · 落成', goal: '新楼落成了 · 有段剧情还没看完', where: '任意地点 · 任务索引',
+        ? { goto: { scene: 'campus', act: 'hall' }, chapter: '阶段二 · 落成', goal: '新楼落成了 · 有段剧情还没看完', where: '任意地点 · 任务索引',
             eta: '就是今天', pulse: true,
             hint: '点「继续剧情」看落成那天。围挡已经拆了，回校园也会自动接上。' }
-        : { chapter: '阶段二 · 竣工', goal: '回汾阳中学看看落成的新楼', where: '校园 · 原四片球场原址',
+        : { goto: { scene: 'campus', act: 'hall' }, chapter: '阶段二 · 竣工', goal: '回汾阳中学看看落成的新楼', where: '校园 · 原四片球场原址',
             eta: '就是今天', pulse: true, hint: '围挡拆了，塔吊开走了。老周把校门又开大一格。' };
       case 's2_done': return { chapter: '汾阳中学线 · 完', goal: '已完结 · 你是汾阳中学体育校长', where: '—',
         eta: '全部完成',
         hint: '第二天早上有段可选的尾声；新楼门口还能再逛逛。所有段落都在「剧情回想」里。' };
       default: return null;
     }
+  }
+
+  /* 任务索引「📍 前往任务地点」：动态查当前场景里真实的剧情点坐标，
+     不写死 tile，避免安全避让挪过位置后按钮指错地方 */
+  function gotoTarget(f) {
+    const q = quest(f);
+    if (!q || !q.goto) return null;
+    const g = q.goto;
+    try {
+      const sc = PC.World.build(g.scene);
+      const p = (sc.points || []).find(x => x.type === 'story' && (
+        (g.act === 'storyEntry' && x.entry) || x.act === g.act));
+      if (!p) return null;
+      return { scene: g.scene, x: p.x, y: p.y, label: p.label };
+    } catch (e) { return null; }
+  }
+
+  function goToQuest() {
+    const g = gotoTarget(S());
+    if (!g) { try { PC.UI.toast('这一步没有固定地点，看任务索引里的提示'); } catch (e) {} return; }
+    const T = PC.CFG.TILE;
+    let sx = g.x - T, sy = g.y + T;
+    try {
+      const sc = PC.World.build(g.scene);
+      const tx = Math.floor(sx / T), ty = Math.floor(sy / T);
+      if (sc.solid[ty] && sc.solid[ty][tx]) { sx = g.x + T; sy = g.y + T; }
+    } catch (e) {}
+    try {
+      /* 一律走 setScene：PC.Main 上挂的 player/scene 是导出时的快照，
+         setScene 内部会重建 player，直接改快照不会作用到真正的主角。 */
+      PC.Main.setScene(g.scene, { spawn: { x: sx, y: sy } });
+      try { PC.UI.toast('📍 已带到任务点旁 · 按 A 交互'); } catch (e) {}
+      try { PC.Audio.sfx('ok'); } catch (e) {}
+    } catch (e) {}
   }
 
   function renderQuest() {
@@ -415,6 +450,7 @@
     det.innerHTML = '<p><b>地点</b>　' + esc(q.where) + '</p>' +
       '<p><b>进度</b>　' + esc(q.eta) + '</p>' +
       '<p class="stq-hint">💡 ' + esc(q.hint) + '</p>' +
+      (gotoTarget(f) ? '<button class="stq-btn stq-goto" data-act="goto">📍 前往任务地点</button>' : '') +
       '<button class="stq-btn" data-act="replay">' + (f.cue ? '▸ 继续剧情' : '▸ 回看上一段剧情') + '</button>' +
       '<button class="stq-btn" data-act="recap">▸ 剧情回想（' + f.seen.length + '）</button>' +
       '<button class="stq-btn" data-act="hide">隐藏索引</button>';
@@ -533,16 +569,16 @@
     intro() {
       return { id: 's1_intro', chapter: '阶段一 · 一把钥匙', place: D() + ' · 汾阳中学 · 四片篮球场',
         lines: [
-          { who: 'narr', text: '第一套新球场亮起来的那个傍晚，风把漆味吹得很淡。\n四片场子的边线刚画完，白得有点晃眼。' },
+          { who: 'narr', text: '毕业以后头一回回母校，第一套新球场亮起来的那个傍晚，风把漆味吹得很淡。\n四片场子的边线刚画完，白得有点晃眼。' },
           { who: 'narr', text: '作息钟指向六点，人潮从教学楼那头散下去，前庭一下子空了。\n只有球场这边的灯还亮着。' },
           { who: 'hong', expr: 'smile', text: '（背着手站在边线外，看了很久）……真漂亮。' },
           { who: 'qin', text: '（把球在指尖转了一圈，收住）是啊。' },
           { who: 'qin', expr: 'smile', text: '这孩子一局一局打下来的。你数数那道三分线，磨掉的那层漆，全是他的脚印。' },
           { who: 'hong', text: '我看了半小时，他一次都没看记分牌。' },
           { who: 'qin', text: '他不看那个。他看球进没进。' },
-          { who: 'hong', expr: 'think', text: '（转过身）同学，我们见过。\n上学潮那回你站在校门外，18:00 放学那回你还在。你不是汾阳中学的人，倒比本校学生还熟这块地。' },
-          { who: 'me', expr: 'sweat', text: '（擦了把汗）……曙光路过来，顺路。' },
-          { who: 'hong', text: '顺路顺了十二局，是吧。秦磷跟我报过数。' },
+          { who: 'hong', expr: 'think', text: '（转过身）你是这届毕业的吧。\n上学潮那回你站在校门外，18:00 放学那回你还在。毕业好几年了，倒比本校学生还熟这块地。' },
+          { who: 'me', expr: 'sweat', text: '（擦了把汗）……球架还是那副球架，篮网换过三回。' },
+          { who: 'hong', text: '一局一局打了十二场，是吧。秦磷跟我报过数。' },
           { who: 'qin', expr: 'wink', text: '我记性好。' },
           { who: 'hong', expr: 'smile', text: '那我问一句正经的——' },
           { who: 'hong', text: '愿不愿意加入汾阳中学，成为体育组的一员？\n秦磷一个人带四片场子、两支校队，哨子都吹薄了，早该有个帮手。' },
@@ -557,7 +593,7 @@
     introAgain() {
       return { id: 's1_intro_again', chapter: '阶段一 · 一把钥匙', place: D() + ' · 汾阳中学 · 四片篮球场',
         lines: [
-          { who: 'narr', text: '他又站在那条边线外，位置几乎没挪。\n手里多了一杯凉透的茶。' },
+          { who: 'narr', text: '他又站在那条边线外，位置几乎没挪。\n门房老周说，校友回来看球，不用登记。\n手里多了一杯凉透的茶。' },
           { who: 'hong', expr: 'smile', text: '来了。' },
           { who: 'hong', text: '我说过球场不会跑，你看，它也没跑。' },
           { who: 'qin', text: '（从场那头抬了抬下巴）他今天问了我三回「那孩子还来吗」。' },
@@ -703,9 +739,9 @@
           { who: 'hong', text: '要是汾阳能拿回一个市级体育奖项——比如渊迂市青少年篮球联赛（初中组）的一等奖——议案就能重新过会。' },
           { who: 'hong', text: '有奖状压在封面上的申报表，财务那边不好再写「暂缓」。' },
           { who: 'me', text: '要拿，就得有人带。' },
-          { who: 'qin', text: '校队我带得动。基本功、折返、联防，我都能磨。\n缺的是个能在场上压住阵、输了也不让大家散掉的人。' },
-          { who: 'qin', expr: 'smile', text: '……最好还打得过我。' },
-          { who: 'me', expr: 'smile', text: '我来。' },
+          { who: 'qin', text: '校队我带得动。基本功、折返、联防，我都能磨。\n缺的是个能站在场边压住阵、输了也不让大家散掉的人。' },
+          { who: 'qin', expr: 'smile', text: '……最好还顶得住我这套练法。' },
+          { who: 'me', expr: 'smile', text: '我来。比赛我不上场，场边归我。' },
           { who: 'hong', expr: 'smile', text: '（站起来，把那卷旧图纸从抽屉里抽出来，掸了掸灰）' },
           { who: 'hong', text: '那就别只拿嘴说。\n练三次，打一场，把一等奖拿回来。图纸我先替你收着。' },
           { who: 'narr', text: '窗外的哨声又响了一遍。这次是别的班在抢场地。' }
@@ -782,7 +818,10 @@
           { who: 'me', expr: 'think', text: '（看了一圈：五张脸，全都记得第二次训练那条「缝」在哪）' },
           { who: 'me', text: '往左一次。\n剩下的，按练的打。' },
           { who: 'narr', text: '手叠在一起，喊了一声。声音不大，但很齐。' },
-          { who: 'hong', text: '（把图纸往膝盖上按了按）我等这场，等了两年。' },
+          { who: 'narr', text: '五个人跑上场。你没跟着过去——体育教师的位置在技术台那排椅子上，\n秦磷把哨子挂好坐下来，膝盖上摊着一张写满箭头的纸。' },
+          { who: 'qin', expr: 'think', text: '（侧过头）场上归他们。咱们俩只管该喊的时候喊一句。' },
+          { who: 'me', text: '（把战术板翻到第一页）知道了。' },
+          { who: 'hong', text: '（第一排，把图纸往膝盖上按了按）我等这场，等了两年。' },
           { who: 'qin', text: '（吹哨）上场。' }
         ],
         onEnd: () => startLeague() };
@@ -798,8 +837,8 @@
           { who: 'narr', text: '有个学生直接坐地上了，被队友拽起来，又坐下去。\n老周在门口朝里张望，忘了关门。' },
           { who: 'hong', text: '（站起来鼓掌，鼓得很慢，一下一下）' },
           { who: 'hong', expr: 'smile', text: '我这就让人把图纸调出来。' },
-          { who: 'hong', text: '同学，这回你替学校把经费挣回来了。\n三次「暂缓」，今天总算能换一张别的文件。' },
-          { who: 'me', expr: 'sweat', text: '（接过谁递来的水，没拧开）……是大家一起赢的。' },
+          { who: 'hong', text: '老师，这回你替学校把经费挣回来了。\n三次「暂缓」，今天总算能换一张别的文件。' },
+          { who: 'me', expr: 'sweat', text: '（接过谁递来的水，没拧开）……是他们自己上场赢的，我一句没替他们打。' },
           { who: 'qin', text: '这话我记下了，回头写进总结。' },
           { who: 'qin', expr: 'wink', text: '不过校长那句也别推，他等了两年。' },
           { who: 'narr', text: '奖状是硬纸壳的，边角有点割手。\n五个人轮流举了一遍，最后塞进秦磷的器材包。' },
@@ -827,7 +866,7 @@
           { who: 'me', text: '（把队伍拢起来）明天照常练。' },
           { who: 'narr', text: '回去的路上没人说话，但也没人先走。' }
         ],
-        onEnd: () => { const f = S(); f.stage = 's2_league'; save(); } };
+        onEnd: () => { const f = S(); f.stage = 's2_league'; f.leagueRematch = true; save(); } };
     },
     bid() {
       return { id: 's2_bid', chapter: '阶段二 · 招标', place: D() + ' · 迂龙路 · 渊迂市高级人民法院',
@@ -909,7 +948,7 @@
           { who: 'hong', expr: 'smile', text: '「汾阳中学 · 体育校长」。校务会全票通过。' },
           { who: 'hong', text: '有人提议写「筹建有功」，我说不行——\n那听着像给一件已经办完的事发奖。这牌子是给往后用的。' },
           { who: 'me', expr: 'sweat', text: '（接过牌子，比想象中沉一点）' },
-          { who: 'hong', text: '从「顺路来打球」，到这栋楼，一共也没多少天。\n倒是把该等的都等完了：两天考试、几天备课、一场决赛、一轮评审、三十天工期。' },
+          { who: 'hong', text: '从「毕业了还回来打球」，到这栋楼，一共也没多少天。\n倒是把该等的都等完了：两天考试、几天备课、一场决赛、一轮评审、三十天工期。' },
           { who: 'qin', expr: 'wink', text: '还有十二局球。别忘了开头那十二局。' },
           { who: 'narr', text: '风从新楼和旧教学楼之间穿过去，前庭那排白玉兰响了一下。' },
           { who: 'narr', text: '汾阳中学线 · 完' }
@@ -1091,22 +1130,26 @@
 
   function d_flags() { const d = St.d(); d.flags = d.flags || {}; d.flags.sportsPrincipal = true; }
 
-  /* ---------------- 联赛决赛：真的打一场 ---------------- */
+  /* ---------------- 联赛决赛：学生队上场，主角与秦磷坐场下 ----------------
+     以前这里错用了「主角 vs 秦磷」的课余 1v1 半场模块（PC.Basketball）：
+     那是平时在篮球场找秦磷陪练的玩法，不是市级联赛的决赛。
+     现在改走 PC.Match：5v5 学生队实况 + 场下四次战术指挥。            */
   function startLeague() {
+    try { close(); } catch (e) {}          // 收掉赛前动员的对话框
     try {
       PC.Main.fadeTo(() => {
-        PC.Basketball.setOnExit(() => {
-          const s = PC.Basketball.state;
-          const win = !!(s && s.score && s.score[0] > s.score[1]);
-          setTimeout(() => play(win ? SC.leagueWin() : SC.leagueLose()), 320);
-        });
-        PC.Basketball.start('medium');
-        try { PC.UI.toast('🏆 渊迂市青少年篮球联赛（初中组）· 决赛'); } catch (e) {}
+        if (PC.Match && PC.Match.start) {
+          PC.Match.start({
+            onWin:  () => { const f = S(); f.leagueRematch = false; save(); play(SC.leagueWin()); },
+            onLose: () => { const f = S(); f.leagueRematch = false; save(); play(SC.leagueLose()); },
+            onExit: () => { const f = S(); f.stage = 's2_league'; f.leagueRematch = true; save();
+              renderQuest(); try { PC.UI.toast('回到决赛日 · 再点任务标记可重约一场'); } catch (e) {} }
+          });
+        } else {
+          play(SC.leagueWin());           // 模块缺失时剧情照常推进
+        }
       });
-    } catch (e) {
-      // 环境里没有半场模块时，剧情照常推进
-      play(SC.leagueWin());
-    }
+    } catch (e) { play(SC.leagueWin()); }
   }
 
   /* ---------------- 触发 / 推进 ---------------- */
@@ -1148,10 +1191,20 @@
   function beginIntro() {
     const f = S();
     if (!f.pendingIntro) return;
+    /* 老存档自动补开会把 pendingIntro 置起来；若剧情后来已经推进到
+       施工 / 落成 / 完结，这个标志就过期了，绝不能再播一遍序章。 */
+    if (f.stage !== 'intro' && f.stage !== 'offer') {
+      f.pendingIntro = false; save(); return;
+    }
     f.pendingIntro = false; save();
     try {
       PC.Main.fadeTo(() => {
-        try { PC.Main.setScene('campus', { spawn: { x: 12 * PC.CFG.TILE, y: 21 * PC.CFG.TILE } }); } catch (e) {}
+        /* 人已经在校园就别再把他拽回默认出生点：否则点「前往任务地点」
+           刚走到球场边，又会被 beginIntro 重置位置、显得像瞬移。 */
+        try {
+          const sc = PC.Main.scene;
+          if (!sc || sc.id !== 'campus') PC.Main.setScene('campus');
+        } catch (e) {}
         setTimeout(() => play(SC.intro()), 260);
       });
     } catch (e) { play(SC.intro()); }
@@ -1160,6 +1213,7 @@
   function onEnterScene(id) {
     const f = S();
     /* 一次性引导：告诉玩家紫色「开始剧情」标记就在篮球场旁，按 A 即可 */
+    if (id === 'beach' && PC.Beach && PC.Beach.onEnter) PC.Beach.onEnter();
     if (id === 'campus' && (f.stage === 'locked' || f.stage === 'intro' || f.stage === 'offer') && !f.hinted.entry) {
       f.hinted.entry = 1; save();
       setTimeout(() => { try { PC.UI.toast('📖 篮球场旁有紫色「开始剧情」标记，走过去按 A'); } catch (e) {} }, 1100);
@@ -1182,13 +1236,13 @@
     const f = S(d), day = d.day;
     if (f.stage === 'exam_wait' && day >= f.examDay) {
       f.stage = 'exam_ready'; notify('📝 今天考试', '汾阳中学 1F 西头 · 临时考场，按 A 进场。');
-      refreshDecor();
+      rebuildCurrent();
     } else if (f.stage === 's2_wait' && day >= f.classDay) {
       f.stage = 's2_class'; notify('🏫 今天有第一节篮球课', '去汾阳中学操场，四个班正挤在一块场地上。');
-      refreshDecor();
+      rebuildCurrent();
     } else if (f.stage === 's2_bid_wait' && day >= f.bidDay) {
       f.stage = 's2_bid'; notify('📐 今天去法院招标', '迂龙路 · 渊迂市高级人民法院，带好图纸和备案回执。');
-      refreshDecor();
+      rebuildCurrent();
     } else if (f.stage === 's2_bid_result' && day >= f.resultDay && !f.resultShown && !f.buildStart) {
       f.resultShown = true;
       setCue('s2_bid_result'); f.cuePlayed = true; St.save();
@@ -1199,10 +1253,9 @@
       save();
     } else if (f.stage === 's2_build' && day - f.buildStart >= f.buildDays && !f.done) {
       f.stage = 's2_ready_done';
-      rebuildCurrent();
       setCue('s2_build_done'); f.cuePlayed = false; St.save();
       notify('🏗 体育综合楼竣工', '围挡拆了，回汾阳中学看看落成，或在索引里点「继续剧情」。');
-      refreshDecor();
+      rebuildCurrent();   // 一次即可：setScene 触发 onEnterScene 播落成剧情
     }
     save();
   }
@@ -1222,6 +1275,7 @@
   function tick() {
     migrateLegacy();                 // 老存档进游戏即补开，不打断既有玩法
     const f = S();
+    if (f.pendingIntro && f.stage !== 'intro' && f.stage !== 'offer') { f.pendingIntro = false; St.save(); }
     if (f.pendingIntro && !isOpen() && !(PC.Basketball && PC.Basketball.active) && !PC.UI.isOpen()) {
       const sc = PC.Main && PC.Main.scene;
       if (sc && sc.id === 'campus') beginIntro();
@@ -1286,12 +1340,10 @@
       return;
     }
     if (f.stage === 'cert') { play(SC.cert()); return; }
-    if (f.stage !== 'locked') {          // 已经开线并走过序章 → 继续 / 回想
+    if (f.stage !== 'locked') {          // 已经开线 → 直接带去当前任务点
       if (f.done) { openRecap(); return; }
       if (f.cue) { replay(); return; }
-      const cfg = sceneById(f.lastCfg);
-      if (cfg) play(Object.assign(cfg, { readonly: true }));
-      else openRecap();
+      goToQuest();                       // 不再重播阶段一旧剧情，也不改动进度
       return;
     }
     const e = storyEligible();
@@ -1344,7 +1396,11 @@
         if (f.trainDay === St.d().day) { PC.UI.toast('今天已经练过了，明天再来'); break; }
         play(SC.train(Math.min(3, f.train + 1)));
         break;
-      case 'league': play(SC.leagueIntro()); break;
+      case 'league':
+        /* 输过一场后重约：跳过整段赛前动员，直接进场，像真的再打一场 */
+        if (f.leagueRematch) { f.leagueRematch = false; save(); startLeague(); }
+        else play(SC.leagueIntro());
+        break;
       case 'bid': play(SC.bid()); break;
       case 'site': {
         const done = Math.max(1, Math.min(30, St.d().day - f.buildStart));
@@ -1474,10 +1530,31 @@
     const f = S(), T = PC.CFG.TILE, day = St.d().day;
     s.points = s.points.filter(p => !(p.id && p.id.indexOf('story_') === 0));
     s.npcs = s.npcs.filter(n => !(n.id && n.id.indexOf('story_') === 0));
-    const add = (pid, act, x, y, label, npc) => {
-      s.points.push({ id: 'story_' + pid, type: 'story', act: act, x: x, y: y, label: label });
+    /* 剧情点自动避让：以前 story_class(12,6) 和操场看板、story_hong(11,20)
+       和秦磷半场点坐标完全重合，nearest() 永远先抓到原有点，按 A 打不开剧情。
+       这里对每个点做螺旋避让，保证与任何已有点至少隔 2.4 格且不落在墙里。 */
+    const safe = (x, y) => {
+      const MIN = T * 2.4;
+      const cand = [[0,0],[2,0],[-2,0],[0,2],[0,-2],[3,0],[-3,0],[2,2],[-2,2],[2,-2],[-2,-2],
+                    [0,3],[0,-3],[4,0],[-4,0],[3,2],[-3,2],[3,-2],[-3,-2],[0,4],[0,-4],[5,0],[-5,0]];
+      for (const c of cand) {
+        const nx = x + c[0] * T, ny = y + c[1] * T;
+        const tx = Math.floor(nx / T), ty = Math.floor(ny / T);
+        if (nx < T * 1.5 || ny < T * 1.5 || nx > (s.w - 2) * T || ny > (s.h - 2) * T) continue;
+        if (s.solid[ty] && s.solid[ty][tx]) continue;
+        if (s.points.some(p => Math.abs(p.x - nx) < MIN && Math.abs(p.y - ny) < MIN)) continue;
+        return { x: nx, y: ny };
+      }
+      return { x: x, y: y };
+    };
+    const add = (pid, act, x, y, label, npc, opts) => {
+      const q = safe(x, y);
+      const pt = { id: 'story_' + pid, type: 'story', act: act, x: q.x, y: q.y, label: label };
+      if (opts) Object.keys(opts).forEach(k => { pt[k] = opts[k]; });
+      s.points.push(pt);
       if (npc) s.npcs.push({ name: '洪果校长', color: '#3b3b8f', skin: '#e8c39a', hair: '#c9c6b4',
-        x: x, y: y, stationary: true, dir: 1, frame: 0, id: 'story_hong_npc' });
+        x: q.x, y: q.y, stationary: true, dir: 1, frame: 0, id: 'story_hong_npc' });
+      return q;
     };
     /* 挂在一个必定可达的已有交互点旁边，避免落在墙里 */
     const near = (pid, dx, dy, fx, fy) => {
@@ -1499,8 +1576,7 @@
             if (s.solid[ty] && s.solid[ty][tx] !== undefined) s.solid[ty][tx] = 1;
           s.points = s.points.filter(p => ['bballGame', 'basketball', 'track'].indexOf(p.id) < 0);
         }
-        s.points.push({ id: 'story_site', type: 'story', act: 'site',
-          x: 22 * T, y: 14 * T, label: '🏗 看看体育综合楼工地进度' });
+        add('site', 'site', 22 * T, 14 * T, '🏗 看看体育综合楼工地进度');
       }
       /* 竣工后：四片球场 / 足球场原址立起五层体育综合楼，不再恢复球场 */
       const built = f.stage === 's2_ready_done' || f.stage === 's2_done';
@@ -1512,11 +1588,13 @@
           if (s.solid[ty] && s.solid[ty][tx] !== undefined) s.solid[ty][tx] = 1;
         s.points = s.points.filter(p => ['bballGame', 'basketball', 'track'].indexOf(p.id) < 0);
       }
-      if (built) s.points.push({ id: 'story_hall', type: 'story', act: 'hall',
-        x: 22 * T, y: 14 * T, label: '🏛 汾阳中学 · 体育综合楼' });
+      if (built) add('hall', 'hall', 22 * T, 14 * T, '🏛 汾阳中学 · 体育综合楼');
       if (needHong) {
         const q = near('bballGame', 0, 0, 15, 21);
-        add('hong', 'hong', q.x, q.y, '🎓 洪果校长 · 聊聊加入体育组的事', true);
+        const lbl = f.stage === 's2_proposal' ? '🎓 洪果校长 · 聊聊体育综合楼'
+                  : f.stage === 'cert' ? '🎓 洪果校长 · 把资格证交给他'
+                  : '🎓 洪果校长 · 聊聊加入体育组的事';
+        add('hong', 'hong', q.x, q.y, lbl, true);
       }
       if (f.stage === 's2_class') add('class', 'class', 12 * T, 6 * T, '🏀 上一节篮球课', false);
       if (f.stage === 's2_train') add('train', 'train', 12 * T, 6 * T, '🏃 带篮球队训练（' + f.train + '/3）', false);
@@ -1526,18 +1604,20 @@
       const ep = storyEntry(f);
       const blocked = f.stage === 's2_build' || built;   // 围挡/新楼占住 x=2..22，换到场边空地
       const eq = blocked ? { x: 23 * T + 8, y: 18 * T + 8 } : near('bballGame', 4 * T, 3 * T, 15, 23);
-      s.points.push({ id: 'story_start', type: 'story', act: 'storyEntry',
-        x: eq.x, y: eq.y, label: ep.label, entry: true, ready: ep.ready });
+      add('start', 'storyEntry', eq.x, eq.y, ep.label, false,
+        { entry: true, ready: ep.ready });
     } else if (id === 'floor:1') {
       if (f.stage === 'exam_ready') {
-        s.points.push({ id: 'story_exam', type: 'story', act: 'exam',
-          x: 25 * T, y: 7 * T + 8, label: '📝 中学教师资格证考试 · 1F 临时考场' });
+        add('exam', 'exam', 25 * T, 7 * T + 8, '📝 中学教师资格证考试 · 1F 临时考场');
       }
     } else if (id === 'yulong') {
       if (f.stage === 's2_bid') {
-        s.points.push({ id: 'story_bid', type: 'story', act: 'bid',
-          x: 84 * T, y: 28 * T, label: '📐 法院招标办 · 递交体育综合楼设计图' });
+        add('bid', 'bid', 84 * T, 28 * T, '📐 法院招标办 · 递交体育综合楼设计图');
       }
+    } else if (id === 'beach') {
+      /* 海滩线预留：本版不注入任何剧情点，先把场景交还给玩家自由逛。
+         后续只要在这里 add('...', 'act', PC.Beach.ANCHORS.xxx.x, ..., '...')，
+         锚点坐标与 id 都固定，decorate 每次进场景都会幂等重建。 */
     }
 
     /* ---- 日常片段：只在「断开的那几天」里出现，路过想聊才按 A ---- */
@@ -1572,7 +1652,7 @@
     }
     chats.forEach(c => {
       const q = near(c[1], c[2], c[3], 20, 30);
-      s.points.push({ id: 'story_' + c[0], type: 'story', act: c[5], x: q.x, y: q.y, label: c[4] });
+      add(c[0], c[5], q.x, q.y, c[4], false, { chat: true });
     });
   }
 
@@ -1592,6 +1672,7 @@
         const a = b.dataset.act;
         if (a === 'fold') { f.hidden = true; save(); }
         else if (a === 'show' || a === 'hide') { f.hidden = (a === 'hide'); save(); }
+        else if (a === 'goto') { goToQuest(); }
         else if (a === 'replay') { replay(); }
         else if (a === 'recap') { openRecap(); }
         return;
@@ -1623,7 +1704,7 @@
   PC.Story = {
     init, S, play, close, isOpen, tick, onNewDay, onEnterScene, onFirstUnlock, migrateLegacy,
     decorate, handle, quest, renderQuest, replay, openRecap, sceneById, playChat,
-    storyEligible, storyEntry, startFromPoint,
+    storyEligible, storyEntry, startFromPoint, gotoTarget, goToQuest,
     SC, CHAT, RECAP, QUIZ,
     get stage() { return S().stage; },
     /* 调试 / 回看用 */

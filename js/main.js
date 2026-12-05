@@ -126,6 +126,8 @@
     districtFrom = id;
     t.night = St.isNight();
     savePos();
+    /* 坐有轨电车到站走的是 goDistrict，到达旗标与剧情入场也得在这里触发 */
+    if (id === 'beach' && PC.Beach && PC.Beach.onEnter) PC.Beach.onEnter();
     PC.Music.update(musicKey(id), t.night, St.weather().id);
   }
   function goStreet(pos) { goDistrict('street', pos); }
@@ -142,6 +144,7 @@
     PC.Audio.sfx(id.indexOf('shop:') === 0 ? 'doorBell' : 'scene');
     savePos();
     PC.Music.update(musicKey(scene.id), t.night, St.weather().id);
+    if (id === 'beach' && PC.Beach && PC.Beach.onEnter) PC.Beach.onEnter();
     if (PC.Story && PC.Story.onEnterScene) PC.Story.onEnterScene(id);
   }
   function enterShop(shopId) {
@@ -167,8 +170,42 @@
   let rideFrom = 'street', arriveAt = 0, rideSecs = 3.2, arriveHinted = false;
   const STATION_EXIT = {
     street: { x: 7 * C.TILE, y: 18 * C.TILE },
-    yulong: { x: 12 * C.TILE, y: 47 * C.TILE }
+    yulong: { x: 12 * C.TILE, y: 47 * C.TILE },
+    beach:  { x: 84 * C.TILE + 8, y: 28 * C.TILE + 8 }
   };
+  /* 海滩线：只在「迂龙路有轨电车站台」和「海滩站」出现，不进地铁选线表，
+     所以去海滩必须真的坐这班地面有轨电车。 */
+  const BEACH_LINE = {
+    id: 'tramBeach', en: 'YLoong AIR 1L / BEACH', car: '#e2564d', mins: 11,
+    note: '地面线 · 终点 海滩站 · 左边是海，右边是滩'
+  };
+  function rideTram(to) {
+    const d = St.d();
+    if (!d.flags.metroTicket) {
+      if (d.money < 2) { UI.toast('票价 ¥2，口袋里不够，先去赚两块钱'); PC.Audio.sfx('error'); return; }
+      d.money -= 2;
+      UI.toast('刷了 ¥2 单程票 · 上有轨电车');
+    } else {
+      d.flags.metroTicket = false;
+      UI.toast('刷了刚买的单程票 · 上有轨电车');
+    }
+    d.minute += 11;
+    while (d.minute >= 1440) St.newDay();
+    St.change('mood', 3);
+    St.logMsg('搭乘 迂龙有轨电车 1 号线　→ ' + (to === 'beach' ? '海滩站 HAITAN' : '迂龙路 YULONG ROAD'));
+    PC.Audio.sfx('doorBell');
+    UI.closeDialog();
+    setScene('train', {
+      name: to === 'beach' ? '迂龙有轨电车 1 号线 · 海滩方向' : '迂龙有轨电车 1 号线 · 迂龙路方向',
+      en: BEACH_LINE.en, car: BEACH_LINE.car, to, mins: BEACH_LINE.mins, note: BEACH_LINE.note
+    });
+    districtFrom = to;
+    rideSecs = 4.6;
+    arriveAt = performance.now() + rideSecs * 1000;
+    arriveHinted = false;
+    d.flags.rodeBeachTram = true;
+    St.save(); UI.updateHUD();
+  }
   function enterMetro() {
     rideFrom = (scene.id === 'street' || scene.id === 'yulong') ? scene.id : districtFrom;
     setScene('metro');
@@ -244,9 +281,12 @@
     const d = St.d();
     d.flags.rodeMetro = true;
     St.change('knowledge', 1);
-    St.logMsg('列车到站：' + (to === 'yulong' ? '迂龙路 · YULONG ROAD' : '曙光路 · SHUGUANG LU'));
+    St.logMsg('列车到站：' + (to === 'yulong' ? '迂龙路 · YULONG ROAD'
+      : to === 'beach' ? '海滩站 · HAITAN BEACH' : '曙光路 · SHUGUANG LU'));
     PC.Audio.sfx('scene');
-    UI.toast(to === 'yulong' ? '🚉 迂龙路到了 · 17°C 晴，比曙光路暖 8 度' : '🚉 曙光路站到了 · 9°C 的风还在');
+    UI.toast(to === 'yulong' ? '🚉 迂龙路到了 · 17°C 晴，比曙光路暖 8 度'
+      : to === 'beach' ? '🚉 海滩站到了 · 左边是海，右边是滩，最右边是电车站'
+      : '🚉 曙光路站到了 · 9°C 的风还在');
     St.save(); UI.updateHUD();
   }
   function screenYDialog(pt) {
@@ -374,8 +414,10 @@
       title: '🚉 有轨电车 · 站台',
       text: '两条钢轨竖着穿过街区，夹在游趣和法院中间。\n' +
         '站台有雨棚、长椅、黄线和站牌，轨道尽头是 XXXXX 的道口护栏。\n' +
-        '下一站 中华门 ZHONGHUA　·　票价 2 元。',
+        '下一站 中华门 ZHONGHUA　·　票价 2 元。\n' +
+        '◆ 新增终点：海滩站 HAITAN（左边是海，右边是滩，最右边是本站）。只有这班地面线能到。',
       options: [
+        { label: '🚋 坐 1 号线去 海滩站（¥2 · 11 分钟）', onPick: () => { rideTram('beach'); return null; } },
         { label: '买票坐一圈（¥2）', onPick: () => {
           if (d.money < 2) return '差两块钱，车已经叮当开过去了。';
           d.money -= 2; d.minute += 11;
@@ -386,6 +428,22 @@
         } },
         { label: '看看钢轨和枕木', onPick: () => { St.change('knowledge', 2); return '是真的有轨，不是画着玩的。学识 +2'; } },
         { label: '去道口拍张照', onPick: () => { St.addItem('postcard'); St.change('mood', 3); return '明信片 +1，心情 +3'; } }
+      ]
+    });
+  }
+  /* 海滩站（终点）：只能坐这班有轨电车回去 */
+  function beachTramDialog() {
+    const d = St.d();
+    UI.showDialog({
+      title: '🚋 海滩站 · 迂龙有轨电车 1 号线',
+      text: '两条钢轨顺着海岸竖着铺过来，红色电车停在雨棚下。\n' +
+        '站牌：海滩站 HAITAN · LINE 1　下一站 迂龙路　票价 ¥2　末班 22:40。\n' +
+        '左边是海，右边是滩，最右边就是这里。这站是终点，往回只能坐这班车。\n' +
+        '现金 ' + U.money(d.money) + (d.flags.rodeBeachTram ? '　✓ 已坐过海滩线' : ''),
+      options: [
+        { label: '🚋 坐回 迂龙路（¥2 · 11 分钟）', onPick: () => { rideTram('yulong'); return null; } },
+        { label: '看看时刻表与钢轨', onPick: () => { St.change('knowledge', 2); return '迂龙路 11 min / 中华门 18 min / 末班 22:40。钢轨是真的有轨。学识 +2'; } },
+        { label: '拍下站名牌', onPick: () => { St.addItem('postcard'); St.change('mood', 3); return '明信片 +1，心情 +3'; } }
       ]
     });
   }
@@ -403,7 +461,9 @@
     if (intro.phase !== 'play') { UI.toast('先点「开始游戏」瞬移进街区'); return; }
     if (scene.id === 'home' || scene.id.indexOf('villa:') === 0) { UI.toast('已经在家了，床在左边，冰箱在右下'); return; }
     const E2 = PC.Estate, unit = E2.homeUnit();
-    homeFrom = (scene.id === 'street' || scene.id === 'park' || scene.id === 'yulong') ? scene.id : districtFrom;
+    /* 海滩只能坐有轨电车到：从海滩一键回家后，出门不许再被普通店铺出口传回去 */
+    homeFrom = (scene.id === 'street' || scene.id === 'park' || scene.id === 'yulong') ? scene.id
+      : (districtFrom === 'beach' ? 'street' : districtFrom);
     const back = (scene.id === 'street' || scene.id === 'park' || scene.id === 'yulong')
       ? { x: player.x, y: player.y }
       : (STATION_EXIT[districtFrom] || { x: 47 * C.TILE + 8, y: 34 * C.TILE + 8 });
@@ -428,6 +488,8 @@
     t.night = St.isNight(); savePos();
     PC.Audio.sfx('exit');
     PC.Music.update('park', t.night, St.weather().id);
+    /* 出门后所属街区回到地面：避免留着 'beach' 让 exitScene 绕过电车 */
+    districtFrom = homeFrom === 'yulong' ? 'yulong' : 'street';
     UI.toast('出了家门，回到林景园小区');
     St.save();
   }
@@ -812,6 +874,7 @@
         const r = PC.Play.gacha(); UI.toast(r.msg); PC.Audio.sfx(r.ok ? 'coin' : 'error'); break;
       }
       case 'arcadeGame': if (PC.Play) { UI.openPlay(); PC.Play.startGame('coins'); } break;
+      case 'kofGame': if (PC.KOF) { PC.KOF.open(); } else UI.toast('拳皇吴铭玄客户端未加载'); break;
       case 'fishGame': if (PC.Play) { UI.openPlay(); PC.Play.startGame('fish'); } break;
       case 'photo': {
         const r = PC.Play.photo(pt.spot); UI.toast(r.msg); PC.Audio.sfx(r.ok ? 'use' : 'error'); break;
@@ -825,6 +888,7 @@
       case 'yuanyu': setScene('yuanyu'); UI.toast('🏫 顺着地上的大箭头，走进 渊迂市渊迂中学'); break;
       case 'tramGate': tramGateDialog(); break;
       case 'tramPlatform': tramPlatformDialog(); break;
+      case 'beachTram': beachTramDialog(); break;
       case 'screenY': screenYDialog(pt); break;
       case 'home': goHome(); break;
       case 'homeAction': homeAction(pt); break;
@@ -1029,7 +1093,8 @@
       t.arrived = scene.id === 'train' && !!arriveAt && performance.now() >= arriveAt;
       if (t.arrived && !arriveHinted) {
         arriveHinted = true;
-        const to = (scene.ride && scene.ride.to) === 'yulong' ? '迂龙路' : '曙光路站';
+        const to = (scene.ride && scene.ride.to) === 'yulong' ? '迂龙路'
+                 : (scene.ride && scene.ride.to) === 'beach' ? '海滩站' : '曙光路站';
         UI.toast('🚉 ' + to + ' 到了 · 车门已开，走到车门按 A 下车');
         PC.Audio.sfx('ok');
         St.logMsg('列车进站：' + to + ' · 请先下后上');
@@ -1108,13 +1173,13 @@
   let startId = 'street';
   if (saved && saved.scene) {
     const sid = saved.scene;
-    if (['street', 'yulong', 'park', 'home', 'campus', 'metro', 'underground', 'yuanyu'].indexOf(sid) >= 0) startId = sid;
+    if (['street', 'yulong', 'park', 'home', 'campus', 'metro', 'underground', 'yuanyu', 'beach'].indexOf(sid) >= 0) startId = sid;
     else if (sid.indexOf('floor:') === 0 || sid.indexOf('sroom:') === 0) startId = sid;
     else if (sid.indexOf('villa:') === 0 && E0.owned(sid.slice(6))) startId = sid;
   }
   scene = W.build(startId);
   player = E.createPlayer(scene);
-  districtFrom = startId === 'yulong' ? 'yulong' : 'street';
+  districtFrom = startId === 'yulong' ? 'yulong' : startId === 'beach' ? 'beach' : 'street';
   homeFrom = 'park';
   if (saved && saved.scene === startId && saved.x && saved.y) { player.x = saved.x; player.y = saved.y; }
   const f0 = followCam(); cam.x = f0.x; cam.y = f0.y;
@@ -1130,7 +1195,7 @@
     get scene() { return scene; }, get player() { return player; },
     teleport, goStreet, goDistrict, setScene, enterShop, exitScene, interact, goHome, leaveHome,
     enterMetro, chooseLine, board, alight, forceArrive, ticketDialog, underpassTeleport,
-    tramGateDialog, tramPlatformDialog, screenYDialog,
+    rideTram, beachTramDialog, tramGateDialog, tramPlatformDialog, screenYDialog,
     estateDialog, estateGymDialog, estatePondDialog, aptDoorDialog, villaDoorDialog,
     get districtFrom() { return districtFrom; }, get rideFrom() { return rideFrom; },
     get started() { return started; }, get intro() { return intro; }, fadeTo, syncSchoolRush, schoolPhase, basketballDialog, skinDialog

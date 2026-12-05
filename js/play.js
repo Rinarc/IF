@@ -41,7 +41,9 @@
     fenyang_gate: '汾阳中学 · 新校门',
     bus921: '迂龙路 · 921 路站牌', road_slogan: '迂龙路 · 道路千万条',
     tram: '迂龙路 · 有轨电车站台', linjing_pond: '林景园 · 中央水池',
-    underground: '地下小吃一条街'
+    underground: '地下小吃一条街',
+    beach_shore: '海滩 · 浪打到脚边', beach_station: '海滩 · 有轨电车终点站',
+    beach_dusk: '海滩 · 木栈道看海'
   };
 
   const BOND_LINES = {

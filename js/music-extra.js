@@ -22,6 +22,9 @@
     { key: 'underground',  name: '地下小吃一条街',    group: '场景', src: '', hint: '下沉街 · 留空则静默' },
     { key: 'yuanyu',       name: '渊迂市渊迂中学',    group: '场景', src: '', hint: '第二张稿的校门 · 留空则静默' },
     { key: 'tram',         name: '有轨电车 · 站台',   group: '场景', src: '', hint: '留空则静默' },
+    { key: 'beach',        name: '海滩 · 浪声',       group: '街区', src: 'music/beach.mp3', hint: '留空则静默 · 可放海浪环境音' },
+    { key: 'beach.night',  name: '海滩 · 夜晚',       group: '街区', src: '', hint: '留空沿用 beach' },
+    { key: 'beach.rain',   name: '海滩 · 雨天',       group: '街区', src: '', hint: '留空沿用 beach' },
     { key: 'basketball.1', name: '半场篮球 · 曲 1',   group: '小游戏', src: 'music/streetbattle-1.mp3', hint: 'streetbattle-1.mp3 · 进场与曲 2 随机轮换' },
     { key: 'basketball.2', name: '半场篮球 · 曲 2',   group: '小游戏', src: 'music/streetbattle-2.mp3', hint: 'streetbattle-2.mp3 · 播完自动随机切歌' }
   ];
@@ -32,6 +35,11 @@
     if (sceneId === 'yulong') {
       if (weatherId === 'rain' && this.srcFor('yulong.rain')) return 'yulong.rain';
       return night ? 'yulong.night' : 'yulong.day';
+    }
+    if (sceneId === 'beach') {
+      if (weatherId === 'rain' && this.srcFor('beach.rain')) return 'beach.rain';
+      if (night && this.srcFor('beach.night')) return 'beach.night';
+      return 'beach';
     }
     if (sceneId === 'train') return 'train';
     if (sceneId === 'metro' && this.srcFor('metro.hall')) return 'metro.hall';

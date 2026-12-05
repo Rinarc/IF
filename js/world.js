@@ -64,30 +64,31 @@
   }
   function street() {
     const s = district(PC.LAYOUT, 'street', '曙光路 · 中心街');
-    // 林景园 · 西洋风小区大门（罗马柱 + 三角山花 + 铁艺门 + 门卫亭 + 门前喷泉）
-    s.props.push({ kind: 'estateGate', x: 72, y: 49, w: 14, h: 7 });
-    s.props.push({ kind: 'estateGateLamp', x: 70, y: 52, w: 2, h: 4 });
-    s.props.push({ kind: 'estateGateLamp', x: 86, y: 52, w: 2, h: 4 });
+    // 林景园 · 西洋风小区大门：移到右下角横路的尽头，不再随便杵在路口
+    s.props.push({ kind: 'estateGate', x: 80, y: 51, w: 14, h: 6 });
+    s.props.push({ kind: 'estateGateLamp', x: 78, y: 52, w: 2, h: 4 });
+    s.props.push({ kind: 'estateGateLamp', x: 94, y: 52, w: 2, h: 4 });
     // 街面细节：井盖 / 路灯 / 鸽子 / 飘叶 / 树影 / 磨损
     [[18, 26], [44, 40], [70, 20], [30, 50], [84, 44]].forEach(q => s.props.push({ kind: 'manhole', x: q[0], y: q[1], w: 1, h: 1 }));
     [[12, 30], [38, 30], [64, 30], [88, 30]].forEach(q => s.props.push({ kind: 'streetLampY', x: q[0], y: q[1], w: 1, h: 3 }));
     s.props.push({ kind: 'roadWear', x: 8, y: 28, w: 82, h: 22 });
-    s.props.push({ kind: 'pigeons', x: 20, y: 36, w: 30, h: 8 });
+    s.props.push({ kind: 'pigeons', x: 54, y: 16, w: 20, h: 6 });   // 从地面大屏挪到北侧广场
     s.props.push({ kind: 'leafFall', x: 4, y: 4, w: 90, h: 56 });
     s.props.push({ kind: 'treeShade', x: 26, y: 44, w: 3, h: 3 });
-    // 玩法终端
-    s.props.push({ kind: 'questBoard', x: 26, y: 33, w: 4, h: 3 });
-    s.props.push({ kind: 'gachaMachine', x: 34, y: 33, w: 2, h: 3 });
-    s.props.push({ kind: 'arcadeCab', x: 38, y: 33, w: 2, h: 3 });
-    s.props.push({ kind: 'photoSpot', x: 46, y: 33, w: 2, h: 2 });
-    s.props.push({ kind: 'photoSpot', x: 76, y: 50, w: 2, h: 2 });
+    /* 🎡 街角游乐角：原先 4 台终端全压在中央地面 LED 屏上，画面很乱。
+       整体搬到大屏北侧的广场，一字排开、每台隔 5 格，互不抢交互。 */
+    s.props.push({ kind: 'questBoard', x: 28, y: 17, w: 4, h: 3 });
+    s.props.push({ kind: 'gachaMachine', x: 34, y: 17, w: 2, h: 3 });
+    s.props.push({ kind: 'arcadeCab', x: 39, y: 17, w: 2, h: 3 });
+    s.props.push({ kind: 'photoSpot', x: 44, y: 17, w: 2, h: 2 });
+    s.props.push({ kind: 'photoSpot', x: 86, y: 53, w: 2, h: 2 });   // 林景园新大门前
     // 广场零工（街口派传单 / 卖艺 / 问卷）
     s.points.push({ id: 'job_street', type: 'jobs', x: px(24), y: px(35), label: '街口打零工 · 派传单 / 卖艺', ctx: 'street' });
-    s.points.push({ id: 'questBoardS', type: 'questboard', x: px(28), y: px(35), label: '🎯 人生目标板 · 每日挑战 / 等级 / 图鉴' });
-    s.points.push({ id: 'gachaS', type: 'gacha', x: px(35), y: px(35), label: '🎰 扭蛋机 · ¥20 抽一次' });
-    s.points.push({ id: 'arcadeS', type: 'arcadeGame', x: px(39), y: px(35), label: '🎮 街机 · 抢金币小游戏' });
-    s.points.push({ id: 'photoS1', type: 'photo', x: px(47), y: px(34), label: '📸 打卡 · 曙光路口', spot: 'shuguang_cross' });
-    s.points.push({ id: 'photoS2', type: 'photo', x: px(77), y: px(51), label: '📸 打卡 · 林景园大门', spot: 'linjing_gate' });
+    s.points.push({ id: 'questBoardS', type: 'questboard', x: px(29), y: px(20), label: '🎯 人生目标板 · 每日挑战 / 等级 / 图鉴' });
+    s.points.push({ id: 'gachaS', type: 'gacha', x: px(34), y: px(20), label: '🎰 扭蛋机 · ¥20 抽一次' });
+    s.points.push({ id: 'arcadeS', type: 'arcadeGame', x: px(39), y: px(20), label: '🎮 街机 · 抢金币小游戏' });
+    s.points.push({ id: 'photoS1', type: 'photo', x: px(44), y: px(20), label: '📸 打卡 · 街角游乐角', spot: 'shuguang_cross' });
+    s.points.push({ id: 'photoS2', type: 'photo', x: px(86), y: px(55), label: '📸 打卡 · 林景园大门', spot: 'linjing_gate' });
     return s;
   }
   /* ---------------- 第二张设计稿：迂龙路 ---------------- */
@@ -159,6 +160,10 @@
     s.points.push({ id: 'photoY1', type: 'photo', x: px(51), y: px(23), label: '📸 打卡 · 921 路站牌', spot: 'bus921' });
     s.points.push({ id: 'photoY2', type: 'photo', x: px(56), y: px(45), label: '📸 打卡 · 道路千万条', spot: 'road_slogan' });
     s.points.push({ id: 'photoY3', type: 'photo', x: px(79), y: px(35), label: '📸 打卡 · 有轨电车', spot: 'tram' });
+    /* 海滩线开通：站台北端立一块时刻表，按 A 直接从这里上 1 号线 */
+    s.props.push({ kind: 'beachLineSign', x: 80, y: 25, w: 5, h: 5 });
+    s.points.push({ id: 'yBeachLine', type: 'tramPlatform', x: px(81), y: px(31),
+      label: '🚋 海滩线 · 迂龙有轨电车 1 号线（终点 海滩站）' });
     return s;
   }
 
@@ -544,7 +549,7 @@
       props: [
         { kind: 'arcadeRow', x: 14, y: 6, w: 13, h: 5 }, { kind: 'tokenDesk', x: 4, y: 10, w: 6, h: 4 },
         { kind: 'neon', x: 5, y: 1, w: 20, text: 'INFINITY LIVES' }, { kind: 'neon', x: 8, y: 15, w: 14, text: '无限起程' },
-        { kind: 'priceTag', x: 20, y: 12, text: '一枚币 一条命' }
+        { kind: 'priceTag', x: 20, y: 12, text: 'ONLINE / 赛季 S1' }
       ]
     },
     game: {
@@ -611,6 +616,21 @@
     s.points.push({ id: 'counter', type: 'counter', x: cx, y: (c.y + c.h) * T + 18, label: '打开 ' + shop.name + ' 货架' });
     s.points.push({ id: 'job_' + shopId, type: 'jobs', x: cx + (c.w > 12 ? -46 : 40), y: (c.y + c.h) * T + 18, label: '💼 在 ' + shop.name + ' 打个工', ctx: shopId });
     s.points.push({ id: 'exit', type: 'exit', x: 15 * T, y: 17 * T + 10, label: '离开 ' + shop.name });
+    /* 🥊 拳皇吴铭玄：无限起程电玩 / 像素电玩 / 游趣电玩 各摆一台红黑机台。
+       在候选空格里挑一个不与柜台、兼职、出口、家具重叠的位置。 */
+    if (shop.type === 'arcade' || shop.type === 'game') {
+      let gx = 21, gy = 12;
+      const cand = [[21, 12], [20, 13], [12, 12], [9, 13], [26, 13], [7, 12]];
+      for (const c of cand) {
+        const [cx2, cy2] = c;
+        const blocked = s.solid[cy2] && s.solid[cy2][cx2];
+        const near = s.points.some(q => Math.hypot(q.x / T - cx2, q.y / T - cy2) < 2.6);
+        if (!blocked && !near) { gx = cx2; gy = cy2; break; }
+      }
+      s.props.push({ kind: 'kofCab', x: gx - 1, y: gy - 2, w: 3, h: 3 });
+      s.points.push({ id: 'kofGame', type: 'kofGame', x: gx * T, y: (gy + 1) * T,
+        label: '🥊 拳皇吴铭玄 · 在线对战终端（排位 / 约战 / 剧情 / 天梯 / 养成）' });
+    }
     s.spawn = { x: 15 * T, y: 15 * T };
     return s;
   }
@@ -931,7 +951,8 @@
     s.npcs.push({ name: '打瞌睡的乘客', color: '#5b4fb3', x: 4 * T, y: 8 * T, stationary: true, dir: 1, frame: 0, id: 'p1' });
     s.npcs.push({ name: '看手机的乘客', color: '#e2564d', x: 23 * T, y: 8 * T, stationary: true, dir: 3, frame: 0, id: 'p2' });
     s.spawn = { x: 15 * T, y: 7 * T };
-    s.label = s.ride.name + ' · 行驶中 → ' + (s.ride.to === 'yulong' ? '迂龙路' : '曙光路');
+    s.label = s.ride.name + ' · 行驶中 → ' +
+      (s.ride.to === 'yulong' ? '迂龙路' : s.ride.to === 'beach' ? '海滩站' : '曙光路');
     return s;
   }
 
@@ -1149,6 +1170,10 @@
 
   /* ---------------- 地面瓦片 ---------------- */
   function tile(ctx, kind, x, y, tx, ty, t) {
+    /* 海滩街区：逐格解算的潮汐 / 浪头由 PC.Beach 独立绘制 */
+    if (PC.Beach && typeof kind === 'string' && kind.indexOf('beach') === 0) {
+      PC.Beach.tile(ctx, kind, x, y, tx, ty, t); return;
+    }
     switch (kind) {
       case 'road':
         D.rect(ctx, x, y, T, T, P.road);
@@ -1201,6 +1226,10 @@
 
   /* ---------------- 道具绘制 ---------------- */
   function prop(ctx, p, t) {
+    /* 海滩街区专属道具（站台 / 电车 / 浪拍礁石 …）交给 PC.Beach */
+    if (PC.Beach && typeof p.kind === 'string' && p.kind.indexOf('beach') === 0) {
+      PC.Beach.prop(ctx, p, t); return;
+    }
     const x = p.x * T, y = p.y * T, w = (p.w || 1) * T, h = (p.h || 1) * T;
     const K = P.ink;
     switch (p.kind) {
@@ -1537,6 +1566,18 @@
           D.rect(ctx, cx2 + 5, y + 26, w / n - 10, 8, '#2b2b66');
           D.circle(ctx, cx2 + 10, y + 30, 2, '#e2564d'); D.circle(ctx, cx2 + 18, y + 30, 2, '#ffd25a');
         }
+        break;
+      }
+      case 'kofCab': {
+        D.rect(ctx, x, y, w, h, '#20101c'); D.rect(ctx, x + 2, y + 2, w - 4, h - 5, '#a8302e');
+        D.rect(ctx, x + 4, y + 5, w - 8, 13, '#141028');
+        const blink = Math.sin((t.time || 0) * 4) > 0;
+        D.rect(ctx, x + 5, y + 6, w - 10, 11, blink ? '#b03a3a' : '#5b1e26');
+        D.text(ctx, "KOF 'WMX", x + w / 2, y + 14, 6, '#ffd25a', 'center', true);
+        D.rect(ctx, x + 4, y + 19, w - 8, 5, '#2a1020');
+        D.circle(ctx, x + 8, y + 21, 1.6, '#ffd25a'); D.circle(ctx, x + 14, y + 21, 1.6, '#7fe0c8');
+        D.rect(ctx, x + 1, y + h - 2, w - 2, 3, '#e2564d');
+        D.text(ctx, '拳皇吴铭玄', x + w / 2, y - 3, 6, '#ffd25a', 'center', true);
         break;
       }
       case 'tokenDesk':
@@ -4435,6 +4476,19 @@
         D.rect(ctx, p.x + 6, yy - 6, 3, 6, p.ready === false ? '#8f92b5' : '#ffd25a');  // 感叹号
         D.rect(ctx, p.x + 6, yy + 2, 3, 2, p.ready === false ? '#8f92b5' : '#ffd25a');
         D.rect(ctx, p.x - 7, yy + 14, 14, 2, 'rgba(195,191,255,' + pulse.toFixed(2) + ')');
+      } else if (p.type === 'story') {        // 📖 剧情任务点：会呼吸的紫金小旗，普通金点会淹没在街景里
+        const pulse = .5 + Math.sin((t.time || 0) * 3.1 + i) * .3;
+        const yy = p.y - 18 + bob * 1.4;
+        const isChat = !!p.chat;
+        const fc = isChat ? '#8f92b5' : '#ffd25a';
+        const pc = isChat ? '#7b7ea8' : '#c3bfff';
+        D.circle(ctx, p.x, p.y - 7 + bob, 9, 'rgba(195,191,255,' + (pulse * .22).toFixed(2) + ')');
+        D.rect(ctx, p.x - 1, yy, 2, 14, pc);                    // 旗杆
+        D.rect(ctx, p.x + 1, yy, 9, 7, fc);                     // 旗面
+        D.rect(ctx, p.x + 2, yy + 1, 7, 5, isChat ? '#3a3c60' : '#2a2a5e');
+        D.rect(ctx, p.x + 3, yy + 2, 5, 1, pc);
+        D.rect(ctx, p.x + 3, yy + 4, 3, 1, pc);
+        D.rect(ctx, p.x - 4, p.y - 4 + bob, 8, 2, 'rgba(195,191,255,' + pulse.toFixed(2) + ')');
       } else if (p.type === 'pickup') {
         const it = PC.RECYCLE[p.item];
         D.circle(ctx, p.x, p.y - 2, 3, it ? it.color : '#fff');
@@ -4455,6 +4509,7 @@
     else if (id === 'underground') s = cache.underground || (cache.underground = underground());
     else if (id === 'yuanyu') s = cache.yuanyu || (cache.yuanyu = yuanyu());
     else if (id === 'park') s = cache.park || (cache.park = park());
+    else if (id === 'beach') s = cache.beach || (cache.beach = PC.Beach.build());
     else if (id === 'metro') s = cache.metro || (cache.metro = metro());
     else if (id === 'campus') s = cache.campus || (cache.campus = campus());
     else if (id.indexOf('floor:') === 0) { const k = id; s = cache[k] || (cache[k] = schoolFloor(Number(id.slice(6)), opts)); }
@@ -4483,7 +4538,7 @@
   /* 买房 / 搬家后丢掉旧缓存，让公寓与别墅重新生成 */
   function refresh(id) {
     if (id === 'home' || id.indexOf('villa:') === 0 || id === 'campus' ||
-        id.indexOf('floor:') === 0 || id === 'yulong') delete cache[id];
+        id.indexOf('floor:') === 0 || id === 'yulong' || id === 'beach') delete cache[id];
     else if (id === 'park') { delete cache.park; }
     return build(id);
   }

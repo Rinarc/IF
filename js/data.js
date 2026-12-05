@@ -140,8 +140,8 @@
       { id: 'vending', type: 'vending', tx: 82, ty: 43, label: '自助售卖机 · 买饮料' },
       { id: 'bus', type: 'bus', tx: 77, ty: 26, label: '92 路公交站 · 上车' },
       { id: 'atm', type: 'atm', tx: 68, ty: 26, label: '沁银行 ATM · 100m' },
-      { id: 'parkIn', type: 'park', tx: 79, ty: 55, label: '🏛 进入 林景园小区 · 西洋风大门' },
-      { id: 'homeIn', type: 'home', tx: 74, ty: 56, label: '🏠 一键回家 · 林景园 3 栋 502' },
+      { id: 'parkIn', type: 'park', tx: 87, ty: 55, label: '🏛 进入 林景园小区 · 西洋风大门' },
+      { id: 'homeIn', type: 'home', tx: 80, ty: 55, label: '🏠 一键回家 · 林景园 3 栋 502' },
       { id: 'schoolSign', type: 'sign', tx: 53, ty: 21, label: '路牌：汾阳中学 · 新校门 50m' },
       { id: 'bankSign', type: 'sign', tx: 62, ty: 21, label: '路牌：沁银行 100m' },
       { id: 'distSign', type: 'sign', tx: 22, ty: 42, label: '距离标：120m' },
@@ -603,6 +603,14 @@
     '小区保安': ['「3 栋 502？进门直走，第二排那栋。」', '「A/B/C 座在南边，看房先去售楼处。」'],
     '看房的情侣': ['「两居朝南，顶层复式能看见整条曙光路。」', '「别墅还带泳池和车库。」'],
     '修剪蔷薇的园丁': ['「B 座那圈蔷薇是我种的，别踩。」', '「健身区往西，水池在中间。」']
+  });
+
+  Object.assign(PC.SIGNS, {
+    beachTideSign: { t: '🌊 潮汐表 / TIDE TABLE', body: '浪头约每 7 秒拍一次岸，打进湿沙再退回去，退去后留一道亮亮的水痕。\n注意离岸流 · 请勿越过浮标线 · 末班电车 22:40。' },
+    beach_hook_arrival: { t: '📖 海滩线 · 到达锚点', body: '剧情预留位：下电车的第一格，站台边。后续剧情会在这里接上。' },
+    beach_hook_shore: { t: '📖 海滩线 · 潮线锚点', body: '剧情预留位：浪刚好能打到脚边的湿沙。' },
+    beach_hook_hut: { t: '📖 海滩线 · 小卖部锚点', body: '剧情预留位：冷饮 / 租伞 / 冲淋的窗口前。' },
+    beach_hook_west: { t: '📖 海滩线 · 西滩锚点', body: '剧情预留位：排球网旁的空滩。' }
   });
 
   /* 地铁线路表：从任一街区进站都能选，票价 ¥2 */

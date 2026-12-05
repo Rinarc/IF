@@ -194,9 +194,11 @@
         else if (s.id === 'yulong') place = '迂龙路 · YULONG ROAD';
         else if (s.id === 'metro') place = '地铁站 · 1号线站台';
         else if (s.id === 'train') place = (s.ride ? s.ride.name : '列车') + ' · 行驶中';
+        else if (s.id === 'beach') place = '海滩 · HAITAN BEACH · 1号线终点';
         else place = s.label;
       }
-      const route = isY ? '921 路 / S1 · S2 线经停' : '92 路经停 · 1号线 ⇄ 迂龙路';
+      const route = (s && s.id === 'beach') ? '迂龙有轨电车 1 号线 · 海滩 ⇄ 迂龙路'
+        : isY ? '921 路 / S1 · S2 线经停' : '92 路经停 · 1号线 ⇄ 迂龙路';
       const text = place + '　·　无限極人生 INFINITY LIVES　·　' +
         w.name + ' ' + St.tempAt() + '°C　·　' + route +
         (this._tickerGreet ? '　·　' + this._tickerGreet : '');

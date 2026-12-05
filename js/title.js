@@ -9,8 +9,8 @@
   const $ = id => document.getElementById(id);
 
   const VER = PC.VERSION = {
-    v: 'v3.6.2',
-    build: 'BUILD 2026.11.29 · STORY ENTRY POINT',
+    v: 'v3.12.0',
+    build: 'BUILD 2026.11.29 · REAL LEAGUE FINAL',
     engine: 'HTML5 / CANVAS 2D',
     title: '无限極人生'
   };
@@ -32,15 +32,12 @@
 
   /* ---------- 轮播页数据 ---------- */
   const UPDATES = [
-    '◆ 篮球场旁新增常驻紫色 📖「开始剧情」交互点',
-    '◆ 点击当场判定：球场解锁就直接开线播序章，不用等自动触发',
-    '◆ 没打够局数也保留标记，明说还差几局（当前 / 需要）',
-    '◆ 已开线变「继续剧情」，完结后变「剧情回想」',
-    '◆ 不再依赖 tick、首次解锁瞬间或旧存档迁移',
-    '◆ 老存档仍自动补开；SW 缓存号升级，打开即清旧缓存',
-    '◆ 汾阳中学线全篇 328 句详细对话、表情差分、回想目录',
-    '◆ 等待期 11 段日常片段；「稍后再看」不丢剧情',
-    '◆ 电子球场：球拖尾 / 脚下全息光圈 / 篮圈能量脉冲'
+    '◆ 新场景「海滩」：左海右滩，最右边是迂龙有轨电车 1 号线终点站',
+    '◆ 海浪逐格解算：7.6 秒一涨一退，打进湿沙 6 格再带泡沫退回去',
+    '◆ 只有坐迂龙有轨电车才能到，海滩站可坐回迂龙路，无一键直达',
+    '◆ 精细街景：电车 / 钢轨 / 雨棚 / 灯塔 / 木栈道 / 遮阳伞 / 救生塔 / 海鸥',
+    '◆ 昼夜与雨天的海面配色、湿沙水痕、礁石拍浪、夜里灯塔光束',
+    '◆ 后续剧情接口已留：场景 id、6 个固定锚点与 visitedBeach 旗标'
   ];
 
   function playerRows() {
@@ -75,7 +72,7 @@
 
   const PAGES = [
     { key: 'VERSION', tag: 'SYSTEM', title: '无限極人生', en: 'INFINITY LIVES / TITLE SCREEN' },
-    { key: 'UPDATE', tag: 'PATCH', title: '本次更新', en: 'WHAT IS NEW IN v3.6.2' },
+    { key: 'UPDATE', tag: 'PATCH', title: '本次更新', en: 'WHAT IS NEW IN v3.12.0' },
     { key: 'STATUS', tag: 'SAVE', title: '主角状态', en: 'PLAYER STATUS / LOCAL SAVE' }
   ];
 

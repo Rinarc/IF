@@ -24,7 +24,7 @@
     { key: 'campus',       name: '渊迂市汾阳中学',  group: '场景', src: 'music/fenyang_school.mp3', hint: '进校园自动播放' },
     { key: 'metro',        name: '曙光路站 · 地下街', group: '场景', src: 'music/metro.mp3', hint: '地铁与站台' },
     { key: 'park',         name: '林景园',          group: '场景', src: '', hint: '公园' },
-    { key: 'shop.default', name: '店铺 · 通用',     group: '店铺', src: '', hint: '未单独配乐的店都用它' }
+    { key: 'shop.default', name: '店铺 · 通用',     group: '店铺', src: 'music/shop.default.mp3', hint: '未单独配乐的店都用它' }
   ];
   // 每家店自动生成独立槽位（电玩店、咖啡店、学校文具店都可单独放歌）
   Object.keys(PC.SHOP_BY_ID || {}).forEach(id => {

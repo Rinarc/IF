@@ -12,7 +12,9 @@
   const COL = {
     road: '#464760', pave: '#8e8b7b', plaza: '#aaa68e', grass: '#4e7c4c',
     water: '#2f6188', metroFloor: '#33365f', platform: '#5b607e',
-    floor: '#b9a888', roomFloor: '#b9a888'
+    floor: '#b9a888', roomFloor: '#b9a888',
+    beachDeep: '#1b4f7a', beachSea: '#2b86a8', beachShallow: '#4fb6bf',
+    beachWet: '#c3a878', beachSand: '#e9d4a2', beachStation: '#c5bfae'
   };
   const cache = Object.create(null);
   let store = {};
