@@ -95,44 +95,84 @@
   function yulong() {
     const s = district(PC.LAYOUT_YULONG, 'yulong', '迂龙路 · YULONG ROAD');
     s.spawn = { x: 12 * T, y: 47 * T };   // 从地铁口出来
-    /* ===== 第二张手绘稿的地面大件，逐处照着复刻 ===== */
-    // 左上角：地下小吃一条街的下沉大入口（一组斜线 = 往下去的楼梯）
-    s.props.push({ kind: 'undergroundGate', x: 1, y: 1, w: 13, h: 13 });
+    /* ===== 第二张手绘稿：地面大件（v3.15 重做） ===== */
+    // 左上角：迂龙地下通道 —— 装饰性大门，斜线是精细的透视台阶
+    s.props.push({ kind: 'yl2UnderpassGate', x: 1, y: 1, w: 13, h: 13 });
     s.props.push({ kind: 'underpassMouth', x: 3, y: 16, w: 5, h: 2 });
-    // 印在地上的大空心箭头 + 渊迂市渊迂中学
+    // 地上的大空心箭头：只是指引导向，不设校门、没有学校
     s.props.push({ kind: 'bigArrow', x: 20, y: 38, w: 14, text: '渊迂市渊迂中学', sub: 'YUANYU HIGH SCHOOL' });
-    // 「道路千万条」是直接漆在车道地面上的白字，不是立牌
-    s.props.push({ kind: 'roadSlogan', x: 46, y: 30, w: 22, h: 6 });
+    // 「行车不规范 亲人两行泪」缩小，漆在斑马线正下方
+    s.props.push({ kind: 'yl2Slogan', x: 40, y: 27, w: 24, h: 3 });
     s.props.push({ kind: 'groundArrow', x: 52, y: 40, w: 5, h: 6 });
-    // 竖直有轨电车：轨道、车、站台、进站口（房顶带信息屏）、道口
-    s.props.push({ kind: 'tramRails', x: 71, y: 0, w: 9, h: 64 });
-    s.props.push({ kind: 'tramGateHouse', x: 71, y: 0, w: 9, h: 15 });
-    s.props.push({ kind: 'tramCarV', x: 72, y: 19, w: 5, h: 14 });
-    s.props.push({ kind: 'tramPlatform', x: 77, y: 24, w: 5, h: 22 });
-    s.props.push({ kind: 'tramCrossing', x: 70, y: 47, w: 12, h: 3 });
-    // 法院 / 保安亭 / 底部一排招牌
-    s.props.push({ kind: 'courtGate', x: 84, y: 14, w: 10 });
-    s.props.push({ kind: 'policeBox', x: 90, y: 33, w: 5, h: 4 });
-    s.props.push({ kind: 'arrivalBoard', x: 2, y: 52, w: 10 });
-    s.props.push({ kind: 'routeMap', x: 43, y: 52, w: 10 });
-    s.props.push({ kind: 'hiring', x: 64, y: 52, w: 9 });
-    s.props.push({ kind: 'metroStairY', x: 6, y: 44, w: 6 });
+    /* 右侧竖向长条：迂龙有轨电车轨道 + 左右站台 + 道口停车杆 + 进站离站
+       （只画到 y57，最底下仍是 ACW 高架车站） */
+    s.props.push({ kind: 'yl2TramCorridor', x: 66, y: 0, w: 15, h: 57 });
+    /* 轨道右边的长条：上半庄严法院 / 下半迂广地铁商务总部（只做外观） */
+    s.props.push({ kind: 'yl2Court', x: 80, y: 0, w: 16, h: 20 });
+    s.props.push({ kind: 'yl2MetroHq', x: 80, y: 50, w: 16, h: 7 });
+    s.props.push({ kind: 'yl2PlazaSmall', x: 67, y: 50, w: 13, h: 7 });
+    /* 上排门面：霍尔德比（两层玻璃）/ 游趣（实体游戏店） */
+    s.props.push({ kind: 'yl2FacadeWardrobe', x: 23, y: 3, w: 18, h: 11 });
+    s.props.push({ kind: 'yl2FacadePaynow', x: 52, y: 3, w: 9, h: 11 });
+    /* v3.15.1：设计稿上「MN 柳 SALE!」「迂龙交通 1L」只是墙上手写字，不是店铺。
+       保留原字做涂鸦墙，不设门点、不做室内、不放商品，墙体不可穿行。 */
+    s.props.push({ kind: 'yl2Graffiti', x: 42, y: 3, w: 9, h: 11,
+      a: 'MN 柳 SALE!', b: '600FF / EMPIRE →', c: 'PAY NOW! · 划掉的价签' });
+    s.props.push({ kind: 'yl2Graffiti', x: 62, y: 3, w: 8, h: 11,
+      a: '迂龙交通 1L', b: 'AB 1号线 · 票价 2元', c: '1 / 2 号线 线路图（涂鸦）' });
+    [[42, 3, 9, 11], [62, 3, 8, 11]].forEach(r => {
+      for (let yy = r[1]; yy < r[1] + r[3]; yy++)
+        for (let xx = r[0]; xx < r[0] + r[2]; xx++) s.solid[yy][xx] = 1;
+    });
+    /* v3.14 底排五家门面：整排上移到 y50，最底下 y57~63 是 ACW 高架车站 */
+    s.props.push({ kind: 'acwFacadeMetro',   x: 2,  y: 50, w: 10, h: 7 });
+    s.props.push({ kind: 'acwFacadeBiz',     x: 13, y: 50, w: 10, h: 7 });
+    s.props.push({ kind: 'acwFacadeDang',    x: 24, y: 50, w: 13, h: 7 });
+    s.props.push({ kind: 'acwFacadeTelecom', x: 38, y: 50, w: 8,  h: 7 });
+    s.props.push({ kind: 'acwFacadeGate',    x: 47, y: 50, w: 20, h: 7 });
+    /* 最底下：高架桥、双线轨道、岛式站台、屏蔽门、列车进站停靠离去 */
+    s.props.push({ kind: 'acwViaduct', x: 0, y: 57, w: 96, h: 7 });
+    /* 高架桥体不可走，站前留一条可走的护栏步道 */
+    for (let yy = 58; yy < 64; yy++) for (let xx = 0; xx < 96; xx++) s.solid[yy][xx] = 1;
+    /* 门点改派：商务公司开面板、星降电信不可进、ACW 进一层站厅 */
+    s.points.slice().forEach(pt => {
+      if (pt.id === 'door_y_metrooffice') {
+        pt.type = 'metroBiz'; pt.label = '🏢 迂广地铁商务公司 · 投放广告 / 承租地铁商铺';
+      } else if (pt.id === 'door_y_telecom') {
+        s.points.splice(s.points.indexOf(pt), 1);      // 纯装饰，不能进入
+      } else if (pt.id === 'door_y_airport') {
+        pt.type = 'acwGate'; pt.label = '🛫 进入 ACW 机场联络线 · 迂龙路站 1F 站厅';
+      } else if (pt.id === 'door_y_dapaidang') {
+        pt.label = '🥢 进入 迂龙大排档 · 金龙红柱中华老字号';
+      } else if (pt.id === 'door_y_court') {
+        pt.label = '🏛 进入 渊迂市高级人民法院 · 立案 / 判决查询';
+      } else if (pt.id === 'door_y_wardrobe') {
+        pt.label = '👗 进入 霍尔德比 Honor Wardrobe · 两层 / 扶梯 / 试衣间';
+      } else if (pt.id === 'door_y_paynow') {
+        pt.label = '🎮 进入 PAY NOW 游趣 · 拳皇实体光碟 / ES5 主机';
+      }
+    });
+    s.points.push({ id: 'yTelecomShow', type: 'sign', x: px(42), y: px(49),
+      label: '星降电信 · 仅作街景展示，不受理业务、不能进入' });
+    /* 左右两座有轨电车站台：买票上车 */
+    s.points.push({ id: 'yTramLeft', type: 'yl2Tram', x: px(68), y: px(38),
+      label: '🚋 ① 左侧站台 · 买票上迂龙有轨电车 1 号线', side: 'left' });
+    s.points.push({ id: 'yTramRight', type: 'yl2Tram', x: px(78), y: px(38),
+      label: '🚋 ② 右侧站台 · 买票上迂龙有轨电车 1 号线', side: 'right' });
+    /* 大排档迎宾 / 门口食客 */
+    s.npcs.push({ name: '大排档迎宾', color: '#e2564d', x: 28 * T, y: 48 * T, stationary: true, dir: 3, frame: 0, id: 'yl_dang1' });
+    s.npcs.push({ name: '等位的食客', color: '#d99b1f', x: 33 * T, y: 48 * T, stationary: true, dir: 3, frame: 0, id: 'yl_dang2' });
     /* ===== 精修层：让 17°C 的街面真的在呼吸 ===== */
     // 井盖 / 路缘石 / 护栏 / 树影 / 磨损
     [[16, 24], [38, 24], [58, 20], [28, 44], [62, 40], [10, 34], [46, 48]].forEach(q =>
       s.props.push({ kind: 'manhole', x: q[0], y: q[1], w: 1, h: 1 }));
-    s.props.push({ kind: 'bollard', x: 68, y: 24, w: 3, h: 2 });
-    s.props.push({ kind: 'bollard', x: 68, y: 44, w: 3, h: 2 });
+    s.props.push({ kind: 'bollard', x: 62, y: 24, w: 3, h: 2 });
+    s.props.push({ kind: 'bollard', x: 62, y: 44, w: 3, h: 2 });
     s.props.push({ kind: 'roadWear', x: 4, y: 18, w: 64, h: 32 });
     s.props.push({ kind: 'treeShade', x: 14, y: 24, w: 4, h: 3 });
     s.props.push({ kind: 'treeShade', x: 58, y: 34, w: 4, h: 3 });
     s.props.push({ kind: 'awningShadow', x: 20, y: 50, w: 3, h: 2 });
-    // 架空线 / 接触网火花 / 信号灯 / 站台钟
-    s.props.push({ kind: 'wire', x: 69, y: 6, w: 12, h: 2 });
-    s.props.push({ kind: 'wire', x: 69, y: 30, w: 12, h: 2 });
-    s.props.push({ kind: 'tramSpark', x: 74, y: 12, w: 1, h: 4 });
-    s.props.push({ kind: 'tramSignal', x: 80, y: 22, w: 1, h: 2 });
-    s.props.push({ kind: 'stationClock', x: 78, y: 27, w: 2, h: 2 });
+    // 架空线 / 接触网 / 道口信号灯 / 时刻表已由 v3.15 走廊统一绘制
     // 路灯（夜里一圈光晕）
     [[8, 22], [34, 22], [58, 22], [16, 46], [44, 46], [64, 46]].forEach(q =>
       s.props.push({ kind: 'streetLampY', x: q[0], y: q[1], w: 1, h: 3 }));
@@ -204,29 +244,8 @@
     return s;
   }
 
-  /* ---------------- 渊迂市渊迂中学：地上大箭头指向的校门 ---------------- */
-  function yuanyu() {
-    const s = baseScene('yuanyu', 40, 24, 'grass');
-    border(s);
-    fill(s.ground, { x: 0, y: 0, w: 40, h: 24 }, 'pave');
-    fill(s.ground, { x: 4, y: 14, w: 32, h: 9 }, 'grass');
-    s.props.push({ kind: 'yuanyuGate', x: 10, y: 2, w: 20, h: 5 });
-    s.props.push({ kind: 'yuanyuBuilding', x: 6, y: 8, w: 28, h: 5 });
-    s.props.push({ kind: 'flagPole', x: 20, y: 15, w: 1, h: 7 });
-    s.props.push({ kind: 'trackOval', x: 5, y: 17, w: 30, h: 6 });
-    s.props.push({ kind: 'banner', x: 9, y: 7, text: 'YUANYU HIGH SCHOOL  ·  渊迂市渊迂中学' });
-    fill(s.solid, { x: 6, y: 8, w: 28, h: 5 }, 1);
-    s.points.push({ id: 'exit', type: 'exit', x: 20 * T, y: 21 * T, label: '出了校门，回到 迂龙路' });
-    s.points.push({ id: 'schoolNotice', type: 'sign', x: 12 * T, y: 6 * T, label: '校门公告 · 市交巡体中心往南中' });
-    s.points.push({ id: 'job_yuanyu', type: 'jobs', x: 28 * T, y: 15 * T, label: '💼 渊迂中学 · 值日 / 抄笔记', ctx: 'yuanyu' });
-    s.points.push({ id: 'track', type: 'sign', x: 20 * T, y: 19 * T, label: '操场 · 跑一圈' });
-    s.npcs.push({ name: '渊迂中学值日生', color: '#4caf7d', x: 16 * T, y: 15 * T, stationary: true, dir: 0, frame: 0, id: 'y1' });
-    s.npcs.push({ name: '渊迂中学的同学', color: '#4fb8a8', x: 26 * T, y: 15 * T, stationary: true, dir: 3, frame: 0, id: 'y2' });
-    s.spawn = { x: 20 * T, y: 20 * T };
-    s.label = '渊迂市渊迂中学 · 校门';
-    return s;
-  }
-
+  /* ---------------- v3.15：渊迂中学已移除 ----------------
+     地上那支大空心箭头只是图纸上的指引导向，不设校门、不做学校场景。 */
   /* ---------------- 街面拾荒物 ---------------- */
   function respawnPickups(s) {
     if (!s) {
@@ -295,21 +314,9 @@
         { kind: 'banner', x: 12, y: 1, text: '霍尔德比 · 2F 楼上还有一排' }, { kind: 'rug', x: 13, y: 10, w: 8, h: 3, color: '#c05b86' }
       ]
     },
-    sale: {
-      floor: '#e8dcc0', wall: '#b5503c', trim: '#d99b1f',
-      title: 'MN 柳 / PAY NOW', sign: 'SALE! 600FF · EMPIRE →', poster: ['SALE!', '600FF'], lamp: '#fff3c4',
-      counter: { x: 4, y: 3, w: 12, h: 2 }, clerk: { x: 8, y: 2, name: '收银员' },
-      solids: [[4, 3, 12, 2], [20, 8, 5, 4], [10, 12, 5, 2]],
-      props: [
-        { kind: 'promoFlag', x: 2, y: 1 }, { kind: 'snackPile', x: 20, y: 8 },
-        { kind: 'priceTag', x: 10, y: 9, text: 'SALE 600FF' }, { kind: 'priceTag', x: 18, y: 13, text: 'PAY NOW!' },
-        { kind: 'poster', x: 19, y: 2, w: 8, h: 3, text: 'SALE!', color: '#e2564d' },
-        { kind: 'banner', x: 6, y: 1, text: 'MN 柳 · PAY NOW 游趣' }
-      ]
-    },
     ticket: {
       floor: '#c9c6b4', wall: '#3b3b8f', trim: '#4fb8a8',
-      title: '迂龙交通 1L', sign: 'AB 1号线 / 2号线 · 票价 2元', poster: ['LINE 1', '票价 2元'], lamp: '#eaf4ff',
+      title: '列车到站 · 售票处 ARRIVAL', sign: 'AB 1号线 / 2号线 · 票价 2元', poster: ['LINE 1', '票价 2元'], lamp: '#eaf4ff',
       counter: { x: 12, y: 3, w: 10, h: 2 }, clerk: { x: 15, y: 2, name: '站务员' },
       solids: [[12, 3, 10, 2], [3, 8, 5, 4], [22, 8, 5, 4]],
       props: [
@@ -759,6 +766,8 @@
     s.props.push({ kind: 'banner', x: 5, y: 1, text: '林景园 LINJING GARDEN · ' + unit.name + ' · 欢迎回家' });
     s.props.push({ kind: 'balconyDoor', x: W - 8, y: H - 6, w: 5, h: 4 });
     s.props.push({ kind: 'unitPlate', x: W - 4, y: H - 3, text: unit.name.split(' · ')[0] });
+    /* v3.15：游趣买回的 ES5 主机，最后绘制，保证立在电视柜上看得见 */
+    s.props.push({ kind: 'yl2Es5Unit', x: W - 5, y: 10, w: 4, h: 5 });
     if (big || pent) {
       // 两居 / 复式：多一间书房 + 第二间卧室 + 书架
       fill(s.solid, { x: 29, y: 4, w: 5, h: 3 }, 1);
@@ -778,6 +787,8 @@
     s.points.push({ id: 'hFridge', type: 'homeAction', act: 'fridge', x: 13 * T, y: 8 * T, label: '🧊 冰箱找点吃的 · 体力 +12' });
     s.points.push({ id: 'hPiggy', type: 'homeAction', act: 'piggy', x: 23 * T, y: 10 * T, label: '🐷 存钱罐 · 存 / 取 ¥50' });
     s.points.push({ id: 'hPhone', type: 'homeAction', act: 'phone', x: 22 * T, y: 6 * T, label: '📱 窝着刷手机' });
+    s.points.push({ id: 'hEs5', type: 'homeEs5', x: 27 * T, y: 13 * T,
+      label: '🎮 ES5 游戏机 · 拆箱安装 / 在家打拳皇吴铭玄' });
     s.points.push({ id: 'hAlbum', type: 'homeAction', act: 'album', x: 9 * T, y: 13 * T, label: '📷 看看相册 / 成就' });
     s.points.push({ id: 'hEstate', type: 'homeAction', act: 'estate', x: (W - 3) * T, y: (H - 3) * T, label: '🏛 翻翻林景园房产手册' });
     s.points.push({ id: 'exit', type: 'exit', x: Math.floor(W / 2) * T, y: (H - 1) * T - 8, label: '出门 · 回林景园小区' });
@@ -858,6 +869,10 @@
     s.props.push({ kind: 'lightbox', x: 29, y: 5, w: 8, h: 3, text: 'LINE 1 ⇄ 2' });
     s.props.push({ kind: 'lightbox', x: 39, y: 5, w: 6, h: 3, text: 'S1 / S2' });
     s.props.push({ kind: 'adLightbox', x: 19, y: 2, w: 12, h: 2 });
+    /* v3.14：商务公司投放的广告 / 玩家承租的地铁商铺，真的出现在地铁站里 */
+    s.props.push({ kind: 'acwAdPanel', x: 19, y: 2, w: 12, h: 2 });
+    s.props.push({ kind: 'acwPlayerShop', x: 33, y: 5, w: 11, h: 3 });
+    s.props.push({ kind: 'acwAdPanel', x: 18, y: 20, w: 10, h: 2 });
     s.props.push({ kind: 'arrivalDisplay', x: 33, y: 2, w: 11, h: 2 });
     s.props.push({ kind: 'banner', x: 2, y: 4, text: 'ENTRANCE ①②  ·  下一站 中华门 ZHONGHUA' });
     // 两台售票机、安检机、三组闸机、扶梯
@@ -1229,6 +1244,14 @@
     /* 海滩街区专属道具（站台 / 电车 / 浪拍礁石 …）交给 PC.Beach */
     if (PC.Beach && typeof p.kind === 'string' && p.kind.indexOf('beach') === 0) {
       PC.Beach.prop(ctx, p, t); return;
+    }
+    /* v3.14 迂龙路 ACW 高架站 / 底排门面 / 机场联络线室内 */
+    if (PC.YulongACW && typeof p.kind === 'string' && p.kind.indexOf('acw') === 0) {
+      PC.YulongACW.prop(ctx, p, t); return;
+    }
+    /* v3.15 有轨电车走廊 / 法院 / 总部 / 上排店铺 / 霍尔德比两层 / 家里 ES5 */
+    if (PC.YulongV315 && typeof p.kind === 'string' && p.kind.indexOf('yl2') === 0) {
+      PC.YulongV315.prop(ctx, p, t); return;
     }
     const x = p.x * T, y = p.y * T, w = (p.w || 1) * T, h = (p.h || 1) * T;
     const K = P.ink;
@@ -2305,7 +2328,7 @@
         ctx.moveTo(ax + 8, ay + T); ctx.lineTo(ax + 2 * T, ay); ctx.lineTo(ax + 8, ay - T); ctx.stroke();
         D.text(ctx, p.text || '', x + 6 * T + 10, y + 8, 13, P.ink, 'left', true);
         D.text(ctx, p.sub || '', x + 6 * T + 10, y + 27, 9, '#5b4fb3');
-        D.text(ctx, '（市交巡体中心往南中）', x + 6 * T + 10, y + 41, 8, '#7f7bc0');
+        D.text(ctx, '（仅指路 · 不设校门）', x + 6 * T + 10, y + 41, 8, '#7f7bc0');
         // 地面磨损
         for (let k = 0; k < 18; k++) D.rect(ctx,
           x + 6 * T + 10 + U.noise2(k, 2, 3) * 120, y + 6 + U.noise2(k, 5, 4) * 48, 3, 1, 'rgba(201,198,180,.55)');
@@ -4092,7 +4115,8 @@
         break;
       case 'carStrip':
         D.rect(ctx, x, y, w, 12, '#0b1636');
-        const strip = '◆ 下一站　迂龙路 YULONG ROAD　◆　曙光路站 → 迂龙南路 → 迂龙路 → 中华门 ZHONGHUA　◆　';
+        const myAd = PC.YulongACW && PC.YulongACW.ad() ? '◆ ' + PC.YulongACW.ad() + '　◆　' : '';
+        const strip = myAd + '◆ 下一站　迂龙路 YULONG ROAD　◆　曙光路站 → 迂龙南路 → 迂龙路 → 中华门 ZHONGHUA　◆　';
         ctx.save(); ctx.beginPath(); ctx.rect(x + 2, y + 2, w - 4, 9); ctx.clip();
         ctx.font = '7px "Courier New","WenQuanYi Micro Hei",monospace';
         const sw = Math.max(160, ctx.measureText(strip).width);
@@ -4438,6 +4462,7 @@
 
   /* ---------------- 渲染 ---------------- */
   function render(ctx, s, cam, t) {
+    if (PC.YulongV315) PC.YulongV315._t = t.time || 0;   // 站台时刻表与列车动画共用一台钟
     activeFloor = s.floorColor || '#ded6b8';
     ctx.save();
     ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
@@ -4507,7 +4532,6 @@
     if (id === 'street') s = cache.street || (cache.street = street());
     else if (id === 'yulong') s = cache.yulong || (cache.yulong = yulong());
     else if (id === 'underground') s = cache.underground || (cache.underground = underground());
-    else if (id === 'yuanyu') s = cache.yuanyu || (cache.yuanyu = yuanyu());
     else if (id === 'park') s = cache.park || (cache.park = park());
     else if (id === 'beach') s = cache.beach || (cache.beach = PC.Beach.build());
     else if (id === 'metro') s = cache.metro || (cache.metro = metro());
@@ -4525,9 +4549,14 @@
       // 车厢按线路重建（不缓存），每次上车都是新车
       s = train(opts);
     }
+    else if (id === 'shop:y_wardrobe' || id === 'shop:y_paynow' || id.indexOf('wardrobe:') === 0) {
+      const k = id; s = cache[k] || (cache[k] = PC.YulongV315.build(id));
+    }
     else if (id.indexOf('shop:') === 0) {
       const k = id; s = cache[k] || (cache[k] = interior(id.slice(5), opts));
-    } else s = cache.street || (cache.street = street());
+    }
+    else if (id.indexOf('acw:') === 0) { const k = id; s = cache[k] || (cache[k] = PC.YulongACW.build(id)); }
+    else s = cache.street || (cache.street = street());
     /* 剧情层按当前进度注入 NPC / 交互点 / 施工围挡（幂等，缓存场景也安全） */
     if (PC.Story && PC.Story.decorate) {
       try { PC.Story.decorate(id, s); } catch (e) {}

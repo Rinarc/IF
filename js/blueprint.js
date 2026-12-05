@@ -287,19 +287,21 @@
     for (let i = 0; i < 6; i++) ln(118 + i * 20, 70, 118 + i * 20, 92, PALE, 1);
     ln(112, 92, 240, 92, INK, 1.4);
     tx('⬇ 在地下', 176, 76, 9, RED, 'left', true);
-    /* 店带：星辰网吧 → 霍尔德比（两格连起来、两层）→ MN柳 → 游趣 → 迂龙交通 */
+    /* 店带：星晨网吧 → 霍尔德比（两格连铺、两层）→ 游趣；
+       中间两格是设计稿上的手写字，原样复刻但标注「涂鸦 · 非店铺」 */
     const shops = [
       { x: 252, w: 148, a: '星晨网吧', b: '未满18禁止上网 / VIP 80%' },
       { x: 400, w: 300, a: '霍尔德比 HONER WARDROBE', b: 'UPSTAIRS HONOR! · 两层连铺' },
-      { x: 700, w: 148, a: 'MN 柳 SALE!', b: '600FF / EMPIRE →' },
+      { x: 700, w: 148, a: 'MN 柳 SALE!', b: '600FF / EMPIRE →', ghost: true },
       { x: 848, w: 148, a: 'PAY NOW! 游趣', b: '无限極人生' },
-      { x: 996, w: 148, a: '迂龙交通 1L', b: 'AB 1号线 · 票价 2元' }
+      { x: 996, w: 148, a: '迂龙交通 1L', b: 'AB 1号线 · 票价 2元', ghost: true }
     ];
     shops.forEach(s => {
-      bx(s.x, 8, s.w - 6, 88, VIO, 1.3);
-      tx(s.a, s.x + 6, 20, s.w > 200 ? 13 : 12, INK, 'left', true);
+      bx(s.x, 8, s.w - 6, 88, s.ghost ? PALE : VIO, s.ghost ? 1 : 1.3);
+      tx(s.a, s.x + 6, 20, s.w > 200 ? 13 : 12, s.ghost ? PALE : INK, 'left', true);
       tx(s.b, s.x + 6, 48, 10, PALE);
       ln(s.x + 6, 78, s.x + s.w - 14, 78, PALE, 1);
+      if (s.ghost) tx('原稿涂鸦 · 非店铺', s.x + 6, 62, 8, RED, 'left', true);
     });
     // 两层连铺：中间不封口，用虚线腰线 + 2F 标表示上下两层
     ln(400, 56, 694, 56, RED, 1.2);

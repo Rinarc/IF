@@ -22,6 +22,21 @@
   let ui = { screen: 'menu', tab: 'match' }, G = null;
   let keys = {}, buf = [], hist = [], padsBound = false, queueT = null;
   const onDown = e => onKey(e, true), onUp = e => onKey(e, false);
+  /* 街机式选单：方向键换模式、Enter / A 确认、Esc 退出（只在菜单屏生效） */
+  const onMenuKey = e => {
+    if (!active || ui.screen !== 'menu') return;
+    const i = Math.max(0, MODES.findIndex(m => m.id === ui.tab));
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'w' || e.key === 's') {
+      e.preventDefault();
+      const step = (e.key === 'ArrowDown' || e.key === 's') ? 1 : MODES.length - 1;
+      ui.tab = MODES[(i + step) % MODES.length].id; sfx('click'); renderMenu(); return;
+    }
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'a') {
+      const cta = document.querySelector('#kfPanel [data-cta]');
+      if (cta) { e.preventDefault(); sfx('coin'); cta.click(); }
+    }
+  };
 
   /* ================= 存档 ================= */
   const DEF = {
@@ -262,47 +277,48 @@
     el._t = setTimeout(() => el.style.opacity = '0', 1600);
   }
 
-  /* ================= 大厅 ================= */
+  /* ================= 大厅：街机 MODE SELECT ================= */
+  const MODES = [
+    { id: 'match',     no: '01', name: '排位匹配', en: 'RANKED MATCH' },
+    { id: 'challenge', no: '02', name: '约战房间', en: 'FREE BATTLE' },
+    { id: 'story',     no: '03', name: '剧情挑战', en: 'STORY MODE' },
+    { id: 'rank',      no: '04', name: '赛季天梯', en: 'LEADERBOARD' },
+    { id: 'grow',      no: '05', name: '角色养成', en: 'CHARACTER' }
+  ];
   function renderMenu() {
     const d = load(), ti = tierOf(d.lp), t = TIERS[ti], nxt = TIERS[Math.min(5, ti + 1)];
     const p = power(d), rate = (d.wins + d.losses) ? Math.round(d.wins / (d.wins + d.losses) * 100) : 0;
     const lo = t.lp, hi = nxt.lp > lo ? nxt.lp : lo + 1, prog = clamp((d.lp - lo) / (hi - lo) * 100, 0, 100);
-    $('kfLv').textContent = 'Lv.' + d.level;
-    const titleTag = d.story.s5 ? ' · 九七终结者' : '';
-    $('kfPlayerCard').innerHTML =
-      '<div class="name">吴铭玄 <small>ID 10086 · 汾阳中学' + titleTag + '</small></div>' +
-      '<div>' + tierTag(ti) + '</div>' +
-      '<div class="kf-prow"><span>战力 <b>' + p + '</b></span><span>胜率 <b>' + rate + '%</b></span>' +
-      '<span>战绩 <b>' + d.wins + 'W / ' + d.losses + 'L</b></span></div>' +
-      '<div class="kf-prow"><span>赛季胜点 <b>' + d.lp + '</b></span><span>最高连击 <b>' + d.maxCombo + '</b></span>' +
-      '<span>竞技币 <b>' + d.coins + '</b></span></div>' +
-      '<div class="kf-exp"><i style="width:' + (d.exp % 300) / 3 + '%"></i></div>' +
-      '<div class="kf-prow"><span>经验 ' + (d.exp % 300) + '/300</span><span>距离 ' + (ti >= 5 ? '王者' : nxt.name) + ' ' +
-      Math.max(0, nxt.lp - d.lp) + ' 胜点</span></div>';
-    $('kfSideCard').innerHTML =
-      '<div class="lbl">SEASON S1 · RANKED</div>' +
-      '<div class="big">' + d.lp + ' <span style="font-size:11px;color:#8b9bc0">LP</span></div>' +
-      '<div class="kv"><span>当前段位</span><b style="color:' + t.col + '">' + t.name + '</b></div>' +
-      '<div class="kv"><span>连胜</span><b>' + d.streak + '</b></div>' +
-      '<div class="kv"><span>最佳连胜</span><b>' + d.bestStreak + '</b></div>' +
-      '<div class="kv"><span>竞技币</span><b>' + d.coins + '</b></div>';
+    const M = MODES.find(m => m.id === ui.tab) || MODES[0];
 
-    const tabs = [['match', '排位匹配'], ['challenge', '约战房间'], ['story', '剧情挑战'],
-                  ['rank', '赛季天梯'], ['grow', '角色养成']];
-    $('kfTabs').innerHTML = tabs.map(x => '<button class="kf-tab' + (ui.tab === x[0] ? ' on' : '') +
-      '" data-tab="' + x[0] + '">' + x[1] + '</button>').join('');
-    $('kfTabs').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+    /* ① 左侧模式选择（↑↓ 可选、点按可切） */
+    $('kfModes').innerHTML = MODES.map(m =>
+      '<button class="kf-mode' + (ui.tab === m.id ? ' on' : '') + '" data-tab="' + m.id + '">' +
+      '<span class="no">' + m.no + '</span><span class="nm">' + m.name + '</span>' +
+      '<span class="en">' + m.en + '</span><span class="ar">▶</span></button>').join('');
+    $('kfModes').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
       ui.tab = b.dataset.tab; sfx('click'); renderMenu();
     });
+
+    /* ② 右侧情报头 */
+    $('kfModeNo').textContent = M.no;
+    $('kfModeTitle').textContent = M.name;
+    $('kfModeEn').textContent = M.en;
+
+    /* ③ 底部机台状态条：所有数值压成一行 */
+    $('kfLv').textContent = 'Lv.' + d.level;
+    $('kfHudStats').innerHTML = [
+      ['RANK', '<em>' + t.name + '</em>'], ['LP', d.lp], ['POWER', p],
+      ['W/L', d.wins + 'W ' + d.losses + 'L'], ['WIN', rate + '%'],
+      ['COIN', d.coins], ['STREAK', d.streak]
+    ].map(x => '<span class="hs"><i>' + x[0] + '</i><b>' + x[1] + '</b></span>').join('');
+
     const box = $('kfPanel');
 
     if (ui.tab === 'match') {
       const diff = Math.min(4, Math.floor(d.streak / 2));
       box.innerHTML = '<h3>排位匹配 <span>按段位与连胜匹配对手 · 胜负影响赛季胜点</span></h3>' +
         '<p>系统按你的连胜数匹配同段位对手，越赢越难。竞技币只在本客户端使用，不影响街区物价。</p>' +
-        '<div class="kf-stat"><div class="kf-chip">段位 <b style="color:' + t.col + '">' + t.name + '</b></div>' +
-        '<div class="kf-chip">胜点 <b>' + d.lp + '</b></div><div class="kf-chip">战力 <b>' + p + '</b></div>' +
-        '<div class="kf-chip">预计难度 <b style="color:' + DIFFS[diff].col + '">' + DIFFS[diff].name + '</b></div></div>' +
         '<div class="kf-diffbox"><div class="kf-diffhead" style="color:' + DIFFS[diff].col + '">' +
           DIFFS[diff].en + ' · ' + DIFFS[diff].name + '</div>' +
         '<div class="kf-diffdesc">' + DIFFS[diff].desc + '</div>' +
@@ -313,15 +329,14 @@
         '<div class="g">胜利 +' + (22 + Math.min(20, d.maxCombo * 2)) + ' 胜点　·　预计 +' + Math.round(60 + d.streak * 14) + ' 竞技币</div></button>' +
         '<button class="kf-card" id="kfTrain"><div class="n">◇ 训练场（不计战绩）</div>' +
         '<div class="d">最弱对手、不掉胜点，练习搓招 / 取消链 / 受身</div><div class="g">无奖励 · 随便打</div></button></div>' +
-        '<div class="kf-foot"><b>操作</b>：方向键移动（<b>后退就是后退，不会自动格挡</b>）　空格跳　↓ 蹲　' +
-        '<b>E / ◇</b> 格挡（蹲+E 为蹲防）　<b>Q / ≫</b> 冲刺　双击方向也可冲刺<br>' +
-        '<b>A S D F</b> 轻拳/重拳/轻脚/重脚　<b>G</b> 必杀 / 格挡中 G = 防御反击（50 气）　<b>H</b> MAX 奥义　<b>Esc</b> 退出<br>' +
-        '<b>搓招</b>：↓→+A 螺旋气功波　→↓→+B 火焰升龙拳　↓←+C 旋风腿　<b>空中也能出招追击</b></div>';
+        '<div class="kf-foot"><b>KEYS</b>　A S D F 拳脚　/　E 格挡　/　Q 冲刺　/　G 必杀　/　H MAX　·　' +
+        '<b>COMMAND</b>　↓→+A　→↓→+B　↓←+C</div>';
+      $('kfQuick').setAttribute('data-cta', '1');
       $('kfQuick').onclick = startQueue;
       $('kfTrain').onclick = () => startFight(RIVALS[0], 'practice');
     } else if (ui.tab === 'challenge') {
       box.innerHTML = '<h3>约战房间 <span>挑一个街区对手，直接开房</span></h3>' +
-        '<p>每位对手都有专属奥义与固定难度；首次击败有额外竞技币，输了不掉排位胜点。</p><div class="kf-row">' +
+        '<p>六位街区对手覆盖五档难度，点一下直接开打；首次击败有额外竞技币，输了不掉排位胜点。</p><div class="kf-row">' +
         RIVALS.map((r, i) => '<button class="kf-card" data-r="' + i + '"><div class="n">' +
           (d.beaten[r.id] ? '✓ ' : '▶ ') + r.name + '</div>' +
           '<div class="d">' + r.tag + '<br>「' + r.line + '」<br>奥义 <b style="color:' + r.special.color + '">' + r.special.name + '</b></div>' +
@@ -399,25 +414,15 @@
         '<div class="kf-foot">竞技币只从对战结算与每日任务获得；所有强化立即写入本机存档。</div>';
       box.querySelectorAll('[data-up]').forEach(el => el.onclick = () => upgrade(el.dataset.up.slice(2), el.dataset.up[0]));
     }
-    renderQuickBar();
+    /* 情报区每次切模式都回到顶部；街机式 Enter 确认落在第一个 CTA 上 */
+    box.scrollTop = 0;
+    const cands = Array.prototype.slice.call(box.querySelectorAll('.kf-card,[data-r],[data-s],[data-up],[data-q]'));
+    const first = cands.find(el => !el.disabled) || cands[0];
+    if (first && !box.querySelector('[data-cta]')) first.setAttribute('data-cta', '1');
   }
 
-  /* 难度阶梯：五档一眼看得出差别，点一下直接开打对应对手 */
-  function renderQuickBar() {
-    const el = $('kfQuickBar'); if (!el) return;
-    el.innerHTML = '<div class="kf-quick-title">难度阶梯 <span>DIFFICULTY LADDER · 点击直接挑战</span></div>' +
-      '<div class="kf-ladder">' + DIFFS.map((D, i) => {
-        const r = RIVALS.find(x => x.diff === i) || RIVALS[Math.min(5, i)];
-        return '<button class="kf-rung" data-d="' + i + '" style="--rc:' + D.col + '">' +
-          '<span class="rn">' + D.en + '</span><span class="rt">' + D.name + '</span>' +
-          '<span class="rd">' + r.name.split(' · ').pop().slice(0, 5) + '</span>' +
-          '<span class="rb"><i style="width:' + (18 + i * 20) + '%"></i></span></button>';
-      }).join('') + '</div>';
-    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
-      const i = +b.dataset.d, r = RIVALS.find(x => x.diff === i) || RIVALS[Math.min(5, i)];
-      sfx('click'); startFight(r, 'challenge');
-    });
-  }
+  /* 旧「难度阶梯」条已移除：五档难度并入 02 约战房间的对手列表，主界面不再堆卡片 */
+  function renderQuickBar() { /* 保留导出兼容，不再渲染 */ }
   function upgrade(id, kind) {
     const d = load(); let cost = 0;
     if (kind === 's') { if (d.stats[id] >= 8) return; cost = costStat(d.stats[id]); }
@@ -1281,56 +1286,64 @@
     const c = portrait.getContext('2d'); c.imageSmoothingEnabled = false;
     const w = portrait.width, h = portrait.height;
     c.clearRect(0, 0, w, h);
-    const img = SP().get('idle', 2, SP().WMX), k = .95;
+    const img = SP().get('idle', 2, SP().WMX), k = Math.min(w / SP().W, h / SP().H) * .98;
     c.drawImage(img, (w - SP().W * k) / 2, h - SP().H * k, SP().W * k, SP().H * k);
   }
-  /* 大厅主视觉：正面大立绘 + 光柱 + 速度线 + 查克拉粒子 */
+  /* 街机选人画面的大立绘：红色径向光 + 斜向速度线 + 火焰光柱 + 挥拳帧 + 火星 */
   function drawHeroArt() {
     const c0 = $('kfHeroArt'); if (!c0 || !SP()) return;
     const c = c0.getContext('2d'), w = c0.width, h = c0.height;
     c.imageSmoothingEnabled = false; c.clearRect(0, 0, w, h);
-    /* 背景：径向光 + 斜向速度线 */
-    const gr = c.createRadialGradient(w * .52, h * .52, 8, w * .52, h * .52, w * .78);
-    gr.addColorStop(0, 'rgba(120,170,255,.34)'); gr.addColorStop(.45, 'rgba(90,80,200,.16)');
-    gr.addColorStop(1, 'rgba(8,12,30,0)');
+    const t = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+
+    /* 红色径向光 */
+    const gr = c.createRadialGradient(w * .5, h * .56, 6, w * .5, h * .56, w * .78);
+    gr.addColorStop(0, 'rgba(255,74,52,.40)'); gr.addColorStop(.42, 'rgba(180,24,28,.18)');
+    gr.addColorStop(1, 'rgba(8,8,12,0)');
     c.fillStyle = gr; c.fillRect(0, 0, w, h);
-    c.save(); c.translate(w / 2, h / 2); c.rotate(-.22);
-    for (let i = -9; i <= 9; i++) {
-      const y = i * 15, a = .05 + (i % 3 === 0 ? .07 : 0);
-      c.fillStyle = 'rgba(160,205,255,' + a + ')';
+
+    /* 斜向速度线（街机标题画面那种冲击线） */
+    c.save(); c.translate(w / 2, h / 2); c.rotate(.34);
+    for (let i = -14; i <= 14; i++) {
+      const y = i * 17, a = .035 + (i % 3 === 0 ? .075 : 0);
+      c.fillStyle = i % 4 === 0 ? 'rgba(255,207,63,' + a + ')' : 'rgba(255,90,69,' + a + ')';
       c.fillRect(-w, y, w * 2, i % 2 ? 1 : 2);
     }
     c.restore();
-    /* 背后光柱 */
-    c.fillStyle = 'rgba(120,180,255,.10)';
-    c.beginPath(); c.moveTo(w * .5, 8); c.lineTo(w * .16, h); c.lineTo(w * .84, h); c.closePath(); c.fill();
-    /* 地面台座 */
-    c.fillStyle = 'rgba(255,210,90,.13)'; c.beginPath();
-    c.ellipse(w / 2, h - 20, 76, 12, 0, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = 'rgba(255,210,90,.45)'; c.lineWidth = 1;
-    c.beginPath(); c.ellipse(w / 2, h - 20, 76, 12, 0, 0, Math.PI * 2); c.stroke();
-    /* 大立绘：挥拳爆发的 super 帧 */
-    const img = SP().get('wave', 5, SP().WMX), k = 1.52;
-    c.save(); c.translate(w / 2, h - 24);
+
+    /* 背后火焰光柱 */
+    c.fillStyle = 'rgba(232,35,42,.13)';
+    c.beginPath(); c.moveTo(w * .5, 4); c.lineTo(w * .14, h); c.lineTo(w * .86, h); c.closePath(); c.fill();
+
+    /* 地面：金色台座环 */
+    c.strokeStyle = 'rgba(255,207,63,.42)'; c.lineWidth = 2;
+    c.beginPath(); c.ellipse(w / 2, h - 26, 84, 13, 0, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = 'rgba(255,207,63,.10)';
+    c.beginPath(); c.ellipse(w / 2, h - 26, 84, 13, 0, 0, Math.PI * 2); c.fill();
+
+    /* 大立绘：挥拳爆发帧 */
+    const img = SP().get('wave', 5, SP().WMX), k = w / SP().W * 1.18;
+    c.save(); c.translate(w / 2, h - 20);
     c.scale(k, k); c.drawImage(img, -SP().CX, -SP().FOOT); c.restore();
-    /* 轮廓光晕 */
-    c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = .16;
-    c.translate(w / 2 + 2, h - 24); c.scale(k, k);
+    /* 轮廓红光 */
+    c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = .18;
+    c.translate(w / 2 + 3, h - 20); c.scale(k, k);
     c.drawImage(img, -SP().CX, -SP().FOOT); c.restore(); c.globalAlpha = 1;
-    /* 查克拉粒子 */
-    const t = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
-    for (let i = 0; i < 26; i++) {
-      const a = i / 26 * Math.PI * 2 + t * .35, rr = 58 + (i % 5) * 13;
-      const x = w / 2 + Math.cos(a) * rr, y = h * .55 + Math.sin(a) * rr * .72;
-      c.globalAlpha = .25 + .35 * Math.abs(Math.sin(t * 2 + i));
-      c.fillStyle = i % 3 ? '#8fd8ff' : '#ffd25a';
+
+    /* 火星粒子 */
+    for (let i = 0; i < 30; i++) {
+      const a = i / 30 * Math.PI * 2 + t * .42, rr = 62 + (i % 6) * 15;
+      const x = w / 2 + Math.cos(a) * rr, y = h * .58 + Math.sin(a) * rr * .8;
+      c.globalAlpha = .22 + .4 * Math.abs(Math.sin(t * 2.2 + i));
+      c.fillStyle = i % 3 ? '#ff6a45' : '#ffcf3f';
       c.fillRect(Math.round(x), Math.round(y), i % 4 ? 2 : 3, i % 4 ? 2 : 3);
     }
     c.globalAlpha = 1;
-    /* 底部渐隐 */
-    const fade = c.createLinearGradient(0, h - 46, 0, h);
-    fade.addColorStop(0, 'rgba(8,12,30,0)'); fade.addColorStop(1, 'rgba(8,12,30,.85)');
-    c.fillStyle = fade; c.fillRect(0, h - 46, w, 46);
+
+    /* 底部渐隐，融进黑底 */
+    const fade = c.createLinearGradient(0, h - 54, 0, h);
+    fade.addColorStop(0, 'rgba(8,8,12,0)'); fade.addColorStop(1, 'rgba(8,8,12,.92)');
+    c.fillStyle = fade; c.fillRect(0, h - 54, w, 54);
   }
   function open() {
     if (active) return;
@@ -1346,6 +1359,7 @@
     $('kfExit').onclick = close;
     document.addEventListener('keydown', onDown, true);
     document.addEventListener('keyup', onUp, true);
+    document.addEventListener('keydown', onMenuKey);
     if (!padsBound) { bindPads(); padsBound = true; }
     renderMenu(); drawPortrait(); drawHeroArt();
     try { PC.Orientation && PC.Orientation.hide && PC.Orientation.hide(); } catch (e) {}
@@ -1357,6 +1371,7 @@
     clearInterval(queueT); queueT = null;
     document.removeEventListener('keydown', onDown, true);
     document.removeEventListener('keyup', onUp, true);
+    document.removeEventListener('keydown', onMenuKey);
     if (wrap) { wrap.classList.add('hidden'); wrap.setAttribute('aria-hidden', 'true');
       if (wrap._help) { const h = $('help'); h && h.classList.remove('hidden'); } }
     try { PC.Orientation && PC.Orientation.sync && PC.Orientation.sync(); } catch (e) {}

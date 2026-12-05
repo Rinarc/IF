@@ -50,7 +50,10 @@
   }
 
   function musicKey(id) {
-    return (id.indexOf('floor:') === 0 || id.indexOf('sroom:') === 0) ? 'campus' : id;
+    if (id.indexOf('floor:') === 0 || id.indexOf('sroom:') === 0) return 'campus';
+    /* v3.15.2：霍尔德比 1F / 2F 是同一家店的两个室内，统一接到该店专属配乐槽位 */
+    if (id.indexOf('wardrobe:') === 0 || id === 'shop:y_wardrobe') return 'shop:y_wardrobe';
+    return id;
   }
   /* 黑屏转场：淡出 → 切场景 → 淡入（靠近教学楼门洞进楼内用） */
   const fade = { a: 0, dir: 0, t: 0, cb: null };
@@ -604,6 +607,12 @@
       return;
     }
     if (was === 'home' || was.indexOf('villa:') === 0) { leaveHome(); return; }
+    /* v3.15 霍尔德比两层 / 游趣：出店回到迂龙路对应的店门口 */
+    if (was.indexOf('wardrobe:') === 0 || was === 'shop:y_wardrobe' || was === 'shop:y_paynow') {
+      const tx = was === 'shop:y_paynow' ? 56 : 30;
+      goDistrict('yulong', { x: tx * C.TILE, y: 15 * C.TILE });
+      UI.toast('出了店，回到迂龙路'); PC.Audio.sfx('exit'); St.save(); return;
+    }
     if (was === 'train') { alight(); return; }
     if (was === 'metro') {
       goDistrict(rideFrom, STATION_EXIT[rideFrom] || returnPos);
@@ -859,6 +868,22 @@
           [{ label: '记进地图册', onPick: () => { St.change('knowledge', 2); return '学识 +2，这层楼记下了。'; } }]);
         break;
       case 'door': enterShop(pt.shop); break;
+      /* v3.14 迂龙路 ACW 机场联络线 / 地铁商务公司 */
+      case 'metroBiz': PC.YulongACW.metroBiz(); break;
+      case 'acwGate': PC.YulongACW.enterHall(); break;
+      case 'acwTicket': PC.YulongACW.ticket(); break;
+      case 'acwEscL': PC.YulongACW.up('acw:p1'); break;
+      case 'acwEscR': PC.YulongACW.up('acw:p2'); break;
+      case 'acwDown': PC.YulongACW.down(); break;
+      case 'acwExit': PC.YulongACW.exit(); break;
+      case 'acwMap': PC.YulongACW.showMap(pt.map); break;
+      case 'acwRide': PC.YulongACW.ride(pt); break;
+      case 'acwSwitch': PC.YulongACW.switchPlat(pt); break;
+      /* v3.15 有轨电车 / 霍尔德比 / 游趣 / 家里 ES5 */
+      case 'yl2Tram': PC.YulongV315.tramRide(pt); break;
+      case 'wardrobeFloor': PC.YulongV315.wardrobeFloor(pt); break;
+      case 'fittingRoom': PC.YulongV315.fittingRoom(pt); break;
+      case 'homeEs5': PC.YulongV315.homeEs5(); break;
       case 'counter': UI.openShop(scene.shop ? scene.shop.id : 'mart'); break;
       case 'exit': exitScene(); break;
       case 'metro': enterMetro(); break;
@@ -885,7 +910,6 @@
       case 'villaDoor': villaDoorDialog(pt); break;
       case 'park': setScene('park'); UI.toast('🏛 林景园 · LINJING GARDEN 小区'); break;
       case 'underground': setScene('underground'); UI.toast('⬇ 顺着斜线楼梯走下去，来到了地下小吃一条街'); break;
-      case 'yuanyu': setScene('yuanyu'); UI.toast('🏫 顺着地上的大箭头，走进 渊迂市渊迂中学'); break;
       case 'tramGate': tramGateDialog(); break;
       case 'tramPlatform': tramPlatformDialog(); break;
       case 'beachTram': beachTramDialog(); break;

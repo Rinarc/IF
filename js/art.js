@@ -892,8 +892,46 @@
   /* 地面层装饰 */
   function groundDeco(ctx, d, t) {
     const T = PC.CFG.TILE, x = d.tx * T, y = d.ty * T, w = (d.w || 1) * T, h = (d.h || 1) * T;
+    const R2 = (c, rx, ry, rw, rh, col) => D.rect(c, rx, ry, rw, rh, col);
     if (d.kind === 'zebra') {
-      for (let i = 0; i < w; i += 12) D.rect(ctx, x + i + 2, y + 3, 7, h - 6, 'rgba(240,236,210,.72)');
+      /* v3.15 精修：停止线 + 立体条纹（高光/暗边）+ 轮胎磨损 + 夜间反光 + 让行标 */
+      const night = t && t.night;
+      R2(ctx, x - 2, y, w + 4, h, 'rgba(38,42,58,.10)');
+      /* 两端停止线 */
+      R2(ctx, x - 4, y - 3, w + 8, 2, 'rgba(238,244,255,.55)');
+      R2(ctx, x - 4, y + h + 1, w + 8, 2, 'rgba(238,244,255,.45)');
+      const stripeW = 8, gap = 4, step = stripeW + gap;
+      for (let i = 0; i + stripeW <= w; i += step) {
+        const sx = x + i + 1, sy = y + 4, sh = h - 8;
+        /* 阴影：让白条有厚度 */
+        R2(ctx, sx + 2, sy + 2, stripeW, sh, 'rgba(18,22,36,.28)');
+        /* 白条本体 + 高光 + 暗边 */
+        R2(ctx, sx, sy, stripeW, sh, night ? 'rgba(228,238,250,.92)' : 'rgba(246,244,232,.92)');
+        R2(ctx, sx, sy, 2, sh, 'rgba(255,255,255,.75)');
+        R2(ctx, sx + stripeW - 2, sy, 2, sh, 'rgba(150,155,170,.35)');
+        R2(ctx, sx, sy, stripeW, 2, 'rgba(255,255,255,.60)');
+        R2(ctx, sx, sy + sh - 2, stripeW, 2, 'rgba(90,95,110,.22)');
+        /* 被车轮磨掉的点：确定性噪点，不闪烁 */
+        for (let k = 0; k < 7; k++) {
+          const nx = PC.U.noise2(i + k, 3, 17), ny = PC.U.noise2(k, i + 7, 23);
+          if (nx < .55) R2(ctx, sx + nx * stripeW, sy + ny * sh, 2 + (k % 2), 1 + (k % 2), 'rgba(58,62,78,.32)');
+        }
+        /* 夜间反光点 */
+        if (night) for (let k = 0; k < 3; k++)
+          R2(ctx, sx + 2 + k * 2, sy + 6 + k * (sh / 4), 1, 2, 'rgba(255,240,190,.60)');
+      }
+      /* 黄色安全边 + 减速让行菱形 + 礼让行人小字 */
+      R2(ctx, x - 2, y + 2, 2, h - 4, 'rgba(255,207,63,.55)');
+      R2(ctx, x + w, y + 2, 2, h - 4, 'rgba(255,207,63,.55)');
+      if (w >= 5 * T) {
+        const mx = x + w / 2, my = y + h / 2;
+        ctx.save(); ctx.translate(mx, my); ctx.rotate(Math.PI / 4);
+        R2(ctx, -4, -4, 8, 8, 'rgba(255,207,63,.55)');
+        ctx.restore();
+        D.text(ctx, '礼让行人', x + 2, y + h + 4, 6, 'rgba(238,244,255,.60)', 'left', true);
+      }
+      /* 条纹区边缘的沥青缝 */
+      for (let j = 0; j < h; j += 16) R2(ctx, x, y + j, w, 1, 'rgba(38,42,58,.06)');
     } else if (d.kind === 'lane') {
       for (let i = 0; i < w; i += 20) D.rect(ctx, x + i, y + h / 2, 10, 1, P.roadLine);
     } else if (d.kind === 'laneV') {

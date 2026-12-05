@@ -75,7 +75,15 @@
     energy: { name: '自助售卖机 · 能量饮', price: 8, desc: '5G 一样快', eff: { stamina: 25, mood: 3 }, tag: 'food' },
     gameMW: { name: 'CALL OF DUTY: MW', price: 198, desc: '现在预购！BUY NOW!', eff: { mood: 25, knowledge: 3 }, tag: 'game' },
     gameAC: { name: '刺客信条 · UBISOFT', price: 158, desc: '双一赠一 / -20%', eff: { mood: 22, knowledge: 5 }, tag: 'game' },
-    arcadeToken: { name: '无限起程 游戏币', price: 5, desc: 'INFINITY LIVES', eff: { mood: 6, addFlag: 'token' }, tag: 'game' }
+    arcadeToken: { name: '无限起程 游戏币', price: 5, desc: 'INFINITY LIVES', eff: { mood: 6, addFlag: 'token' }, tag: 'game' },
+    /* v3.15 游趣改卖：拳皇吴铭玄实体光碟 + ES5 主机（买回家装好能在家打拳皇） */
+    kofDisc: { name: '拳皇吴铭玄 · 实体光碟版', price: 198, desc: 'KOF WUMINGXUAN DISC EDITION · 需 ES5 主机', eff: { mood: 25, knowledge: 3 }, tag: 'game' },
+    es5: { name: 'EnjoyStation 5 (ES5) 游戏机', price: 2480, desc: '家用主机 · 买回家在电视柜拆箱安装', eff: { mood: 30, fame: 2 }, tag: 'luxury' },
+    /* 霍尔德比：两层卖场里琳琅满目的衣服 */
+    wdTee: { name: 'HONER 基础 T 恤', price: 59, desc: '1F 自助挑选 · 一整排色卡', eff: { mood: 6, fitness: 1 }, tag: 'clothes' },
+    wdCoat: { name: 'HONER 轻型外套', price: 199, desc: '1F 挂衣杆 · 当季新款', eff: { mood: 12, fitness: 3 }, tag: 'clothes' },
+    wdPants: { name: 'HONER 宽松工装裤', price: 129, desc: '1F 叠衣台 · 金字塔一样码着', eff: { mood: 8, fitness: 2 }, tag: 'clothes' },
+    wdDress: { name: 'HONER 2F 限定礼服', price: 268, desc: 'UPSTAIRS HONOR! 二楼才有', eff: { mood: 20, fame: 1 }, tag: 'clothes' }
   };
 
   /* ---------------- 店铺 ---------------- */
@@ -181,7 +189,7 @@
     ],
     /* 装饰物：tx/ty tile，kind 决定画法，solid 会阻挡 */
     decos: [
-      { kind: 'zebra', tx: 44, ty: 22, w: 6, h: 6 }, { kind: 'zebra', tx: 44, ty: 50, w: 6, h: 5 },
+      { kind: 'zebra', tx: 44, ty: 22, w: 6, h: 6 }, { kind: 'zebra', tx: 44, ty: 44, w: 6, h: 5 },
       { kind: 'zebra', tx: 70, ty: 22, w: 6, h: 6 }, { kind: 'zebra', tx: 16, ty: 22, w: 3, h: 6 },
       { kind: 'lane', tx: 0, ty: 24, w: 96, h: 1 }, { kind: 'laneV', tx: 46, ty: 0, w: 1, h: 22 },
       { kind: 'noHorn', tx: 78, ty: 18 }, { kind: 'warn', tx: 78, ty: 24 }, { kind: 'arrowUp', tx: 78, ty: 30 },
@@ -201,13 +209,13 @@
       { kind: 'car', tx: 23, ty: 51 }, { kind: 'car', tx: 71, ty: 51 },
       { kind: 'fence', tx: 56, ty: 17, w: 9, h: 4 }, { kind: 'tower5g', tx: 65, ty: 27 },
       { kind: 'busStop', tx: 76, ty: 25 }, { kind: 'vending', tx: 82, ty: 42, solid: 1 },
-      { kind: 'atm', tx: 68, ty: 25, solid: 1 }, { kind: 'stairs', tx: 45, ty: 46 },
+      { kind: 'atm', tx: 68, ty: 25, solid: 1 }, { kind: 'stairs', tx: 45, ty: 43 },
       { kind: 'signpost', tx: 53, ty: 20 }, { kind: 'signpost', tx: 62, ty: 20 },
       { kind: 'parkGate', tx: 79, ty: 55 }, { kind: 'flower', tx: 84, ty: 56 }, { kind: 'flower', tx: 92, ty: 62 },
       { kind: 'board', tx: 13, ty: 30 }, { kind: 'board', tx: 13, ty: 34 }, { kind: 'board', tx: 13, ty: 38 },
       { kind: 'board', tx: 13, ty: 43 }, { kind: 'board', tx: 13, ty: 47 },
       { kind: 'board', tx: 83, ty: 30 }, { kind: 'board', tx: 83, ty: 34 }, { kind: 'board', tx: 83, ty: 38 },
-      { kind: 'board', tx: 83, ty: 43 }, { kind: 'board', tx: 83, ty: 47 }
+      { kind: 'board', tx: 83, ty: 41 }, { kind: 'board', tx: 83, ty: 47 }
     ],
     npcs: [
       { tx: 25, ty: 19, path: [[25, 19], [38, 19], [38, 17], [25, 17]], name: '遛狗的上班族', color: '#e2564d' },
@@ -433,7 +441,6 @@
     yNetCard: { name: '星晨网吧 上网卡', price: 10, desc: '未满 18 禁止上网！18 LIMITED', eff: { mood: 9, knowledge: 3 }, tag: 'card' },
     yHoner: { name: 'HONER WARDROBE 华服', price: 128, desc: 'UPSTAIRS HONOR! 楼上那排', eff: { mood: 18, fitness: 2 }, tag: 'clothes' },
     yVipCard: { name: 'VIP 80% 贵宾卡', price: 20, desc: '稿子上被框起来的那张', eff: { mood: 7, addFlag: 'yVip' }, tag: 'card' },
-    yMnBag: { name: 'MN 柳 SALE 手提袋', price: 19, desc: 'SALE! 600FF 的找零刚好够', eff: { mood: 8 }, tag: 'gear' },
     ySim: { name: '星降电信 手机号', price: 30, desc: '办理手机号 / 更换电话卡 / 网络办理', eff: { knowledge: 3, addFlag: 'sim' }, tag: 'service' },
     ySimSwap: { name: '更换电话卡', price: 15, desc: '旧卡当场剪掉', eff: { mood: 3 }, tag: 'service' },
     yAirTicket: { name: 'ACMA 机场联络线车票', price: 20, desc: 'T1 / T2 航站楼 · 轨交图', eff: { knowledge: 4, mood: 5 }, tag: 'card' },
@@ -447,16 +454,14 @@
   S.push(
     { id: 'y_snackstreet', name: '小吃一条街', en: 'SNACK STREET', type: 'snackstreet', color: '#d99b1f', icon: 'burger', door: 'bottom', sign: '小吃一条街', blurb: '十几家摊子连成一排，蒸笼的白气把招牌熏得发黄。', counter: '「先吃后付，别跑就行。」', items: ['ySkewer', 'yNoodle', 'onigiri', 'chips'] },
     { id: 'y_netbar', name: '星晨网吧', en: 'MORNING NETBAR', type: 'netbar', color: '#3b3b8f', icon: 'gamepad', door: 'bottom', sign: '未满18禁止上网！18 LIMITED · VIP 80%', blurb: '一排屏幕全亮着，门口贴着「未满 18 禁止上网」，里面却没人查。', counter: '「开机按左边那个键，别按电源。」', items: ['yNetCard', 'yVipCard', 'cola', 'energy'] },
-    { id: 'y_wardrobe', name: '霍尔德比 HONER WARDROBE', en: 'HONER WARDROBE', type: 'wardrobe', color: '#c05b86', icon: 'shirt', door: 'bottom', sign: 'UPSTAIRS HONOR! · 两层', twoFloor: true, blurb: '稿子上星辰网吧旁边两格其实是连起来的一家：一楼门面加 UPSTAIRS 箭头，二楼整排礼服橱窗。', counter: '「楼上还有一排，慢慢看。」', items: ['yHoner', 'iceJacket', 'hoodie', 'yMnBag'] },
-    { id: 'y_mn', name: 'MN 柳 · SALE', en: 'MN SALE!', type: 'sale', color: '#b5503c', icon: 'bag', door: 'bottom', sign: 'PAY NOW! 游趣 · SALE! 600FF · EMPIRE→', blurb: '大红 SALE 贴满玻璃，600FF 的价签被划掉又写了一遍。', counter: '「PAY NOW，不议价。」', items: ['yMnBag', 'postcard', 'chips', 'yVipCard'] },
-    { id: 'y_paynow', name: 'PAY NOW 游趣', en: 'PAY NOW!', type: 'arcade', color: '#5b4fb3', icon: 'gamepad', door: 'bottom', sign: 'PAY NOW! 游趣 · 无限極人生', blurb: '投币口亮着，屏幕停在标题画面。', counter: '「一枚币，一次机会。」', items: ['arcadeToken', 'gameMW', 'chips'] },
-    { id: 'y_traffic', name: '迂龙交通 1L', en: 'YULONG TRANSIT 1L', type: 'ticket', color: '#4fb8a8', icon: 'metro', door: 'bottom', sign: '迂龙交通 1L · AB 1号线 · 票价 2元', blurb: '售票窗口贴着 1 号线 / 2 号线线路图，票价 2 元。', counter: '「去曙光路就坐 1 号线，两站。」', items: ['metroTicket', 'yTramTicket', 'yAtlas', 'busCard'] },
+    { id: 'y_wardrobe', name: '霍尔德比 Honor Wardrobe', en: 'HONER WARDROBE · TWO FLOORS', type: 'wardrobe', color: '#c05b86', icon: 'shirt', door: 'bottom', sign: '两层玻璃外墙 · 自动扶梯 ↑ 2F · 试衣间', twoFloor: true, blurb: '两个店铺宽的两层玻璃卖场，像现实里的优衣库：一排排叠好的衣服、挂衣杆、模特、自助购物篮，乘自动扶梯上二楼还有礼服和试衣间。', counter: '「楼上还有一排，扶梯在右边，试衣间在左边。」', items: ['wdTee', 'wdCoat', 'wdPants', 'yHoner', 'iceJacket', 'hoodie', 'wdDress'] },
+    { id: 'y_paynow', name: 'PAY NOW 游趣', en: 'PAY NOW! GAME SHOP', type: 'arcade', color: '#5b4fb3', icon: 'gamepad', door: 'bottom', sign: '拳皇吴铭玄 实体光碟版 · EnjoyStation 5 (ES5) 主机', blurb: '电子游戏店。柜台上码着一排红色光碟盒，玻璃展柜里立着白色 ES5 主机。买回家装到电视柜上，就能在客厅打拳皇。', counter: '「光碟和主机一起拿？装好就能在家开打。」', items: ['kofDisc', 'es5', 'arcadeToken', 'chips'] },
     { id: 'y_court', name: '渊迂市高级人民法院', en: 'HIGH PEOPLE COURT', type: 'court', color: '#8f92b5', icon: 'book', door: 'bottom', sign: '立案 Register · 判决查询 Judgement · 为人民服务', blurb: '台阶很高，门厅里挂着「为人民服务」。立案和判决查询各一个窗口。', counter: '「材料带齐了吗？表格在左边。」', items: ['yRegForm', 'yJudgement', 'newsPaper', 'pen'] },
     { id: 'y_arrival', name: '迂龙路 北中 · 51', en: 'ARRIVAL / TRAIN', type: 'ticket', color: '#4b8fb5', icon: 'metro', door: 'top', sign: '列车到达 Arrival · Train · 2分钟 · 《谷园 晨楼东》', blurb: '到站屏一直跳着「2 分钟」，旁边贴着《谷园 晨楼东》的旧海报。', counter: '「下一班还是两分钟，别急。」', items: ['metroTicket', 'yAtlas', 'postcard', 'newsPaper'] },
-    { id: 'y_metrooffice', name: '迂龙地铁商务', en: 'METRO BUSINESS', type: 'rent', color: '#a08a5b', icon: 'house', door: 'top', sign: '地铁旺铺 · 请前往总部 或访问网站', blurb: '玻璃门上贴着「地铁旺铺」，里面只有一张桌子和一台饮水机。', counter: '「总部在中华门，网站也行。」', items: ['lease', 'floorplan', 'yAtlas'] },
-    { id: 'y_dapaidang', name: '迂龙大排档', en: 'YULONG FOOD STALL', type: 'dapaidang', color: '#b5503c', icon: 'meat', door: 'top', sign: '客栈里边请 · 今日爆款：迂龙三黄鸡 32元/份', blurb: '塑料凳、圆桌、一口冒烟的炒锅。招牌上「今日爆款」四个字最大。', counter: '「三黄鸡 32，今天刚出的。」', items: ['yChicken', 'yNoodle', 'beer', 'skewer'] },
-    { id: 'y_telecom', name: '星降电信', en: 'STAR TELECOM 1L', type: 'telecom', color: '#3d9a94', icon: 'phone', door: 'top', sign: '办理手机号 · 更换电话卡 · 网络办理', blurb: '墙上贴满号码段，柜台上摆着一排 SIM 卡托。', counter: '「办卡还是换卡？都在这排。」', items: ['ySim', 'ySimSwap', 'phoneCase', 'screenFilm'] },
-    { id: 'y_airport', name: 'ACMA 机场联络线', en: 'ACMA AIRPORT LINK', type: 'travel', color: '#4b8fb5', icon: 'plane', door: 'top', sign: '轨交图 迂龙南路 / 迂龙路 / 龙川路 / 迂龙北 · T1 / T2 航站楼', blurb: '整面墙是轨交图，T1、T2 两个航站楼的箭头分得很清楚。', counter: '「去机场坐这趟，别上反方向。」', items: ['yAirTicket', 'yAtlas', 'travelBook', 'postcard'] },
+    { id: 'y_metrooffice', name: '迂广地铁商务公司', en: 'METRO BUSINESS CO.', type: 'rent', color: '#8a7a4a', icon: 'house', door: 'top', sign: '地铁旺铺招商 · 广告投放 · 商铺经营', blurb: '玻璃门上贴着「地铁旺铺」，里面只有一张桌子和一台饮水机。', counter: '「总部在中华门，网站也行。」', items: ['lease', 'floorplan', 'yAtlas'] },
+    { id: 'y_dapaidang', name: '迂龙大排档', en: 'YULONG GRAND RESTAURANT', type: 'dapaidang', color: '#a51e22', icon: 'meat', door: 'top', sign: '金龙红柱 · 重檐金字匾 · 今日爆款：迂龙三黄鸡 32元/份', blurb: '气派的中华老字号：金色琉璃重檐、两根盘龙红柱、石狮与大红灯笼。招牌上「今日爆款」四个字最大。', counter: '「三黄鸡 32，今天刚出的。」', items: ['yChicken', 'yNoodle', 'beer', 'skewer'] },
+    { id: 'y_telecom', name: '星降电信', en: 'STAR TELECOM · DISPLAY ONLY', type: 'telecom', color: '#1d5b58', icon: 'phone', door: 'top', noEnter: true, sign: '办理手机号 · 更换电话卡 · 网络办理 · 仅展示不受理业务', blurb: '墙上贴满号码段，柜台上摆着一排 SIM 卡托。', counter: '「办卡还是换卡？都在这排。」', items: ['ySim', 'ySimSwap', 'phoneCase', 'screenFilm'] },
+    { id: 'y_airport', name: 'ACW 机场联络线 · 迂龙路站', en: 'ACW AIRPORT CONNECTING LINE', type: 'travel', color: '#214a78', icon: 'plane', door: 'top', sign: 'ACW 机场联络线 · 1F 站厅 / 2F 双岛式站台 · T1 / T2', blurb: '整面墙是轨交图，T1、T2 两个航站楼的箭头分得很清楚。', counter: '「去机场坐这趟，别上反方向。」', items: ['yAirTicket', 'yAtlas', 'travelBook', 'postcard'] },
     { id: 'y_sline', name: 'S1 / S2 线 站台', en: 'LINE S1 / S2', type: 'ticket', color: '#5b4fb3', icon: 'metro', door: 'top', sign: 'SI线 谷园方向列车 · S2线 中华门方向 · 列车进站', blurb: '两块屏并排：左边谷园方向，右边中华门方向，中间夹着「广告招租」。', counter: '「看清方向再上车。」', items: ['metroTicket', 'yTramTicket', 'yAtlas'] },
     { id: 'y_hiring', name: 'We are hiring! 公司招人', en: 'WE ARE HIRING', type: 'rent', color: '#a08a5b', icon: 'house', door: 'top', sign: 'We are hiring! 公司招人！ · <广告招租>', blurb: '半间屋子全是纸箱，墙上用马克笔写着 We are hiring!', counter: '「今天就能上工，日结。」', items: ['yJobAd', 'newsPaper', 'yAtlas'] },
     { id: 'y_police', name: 'POLICE 保安亭', en: 'POLICE BOX', type: 'police', color: '#3f6b8f', icon: 'key', door: 'top', sign: 'POLICE 保安亭 · 为人民服务', blurb: '小亭子只容得下一张桌子和一把椅子，窗上贴着「为人民服务」。', counter: '「问路先敲门。」', items: ['yAtlas', 'newsPaper', 'keyring'] }
@@ -467,30 +472,30 @@
   PC.LAYOUT_YULONG = {
     roads: [
       { x: 0, y: 20, w: 96, h: 7 }, { x: 44, y: 0, w: 8, h: 64 },
-      { x: 70, y: 0, w: 6, h: 64 }, { x: 0, y: 50, w: 96, h: 6 },
-      { x: 16, y: 27, w: 4, h: 23 }, { x: 84, y: 27, w: 4, h: 23 }
+      { x: 70, y: 0, w: 6, h: 64 }, { x: 0, y: 44, w: 96, h: 6 },
+      { x: 16, y: 27, w: 4, h: 17 }, { x: 84, y: 27, w: 4, h: 17 }
     ],
-    plazas: [{ x: 0, y: 0, w: 96, h: 3 }, { x: 0, y: 27, w: 96, h: 2 }, { x: 0, y: 56, w: 96, h: 8 }],
-    grass: [{ x: 82, y: 16, w: 14, h: 4 }, { x: 2, y: 15, w: 12, h: 5 }, { x: 78, y: 56, w: 6, h: 5 }],
+    plazas: [{ x: 0, y: 0, w: 96, h: 3 }, { x: 0, y: 27, w: 96, h: 2 },
+             { x: 0, y: 50, w: 96, h: 7 }, { x: 0, y: 57, w: 96, h: 7 }],
+    grass: [{ x: 82, y: 16, w: 14, h: 4 }, { x: 2, y: 15, w: 12, h: 5 }, { x: 78, y: 56, w: 6, h: 2 }],
     water: [],
     buildings: [
       /* 左上角 x:2~13 不是店面，是「地下小吃一条街」的下沉大入口（斜线楼梯），由 props 绘制 */
       { shop: 'y_netbar', x: 13, y: 3, w: 9, h: 11 },
       /* 稿子上星辰网吧右边两格连在一起，是同一家两层服装店 */
       { shop: 'y_wardrobe', x: 23, y: 3, w: 18, h: 11 },
-      { shop: 'y_mn', x: 42, y: 3, w: 9, h: 11 },
+      /* v3.15.1：x42~51 / x62~70 只是设计稿上的手写字，不是店铺 ——
+         由 yl2Graffiti 涂鸦墙绘制，不设建筑、不生成门点、不做室内。 */
       { shop: 'y_paynow', x: 52, y: 3, w: 9, h: 11 },
-      { shop: 'y_traffic', x: 62, y: 3, w: 8, h: 11 },
       /* x:71~80 是有轨电车竖直轨道 + 站台 + 进站口的空地，不设建筑 */
-      { shop: 'y_court', x: 82, y: 3, w: 12, h: 11 },
-      { shop: 'y_arrival', x: 2, y: 57, w: 9, h: 6 },
-      { shop: 'y_metrooffice', x: 12, y: 57, w: 9, h: 6 },
-      { shop: 'y_dapaidang', x: 22, y: 57, w: 10, h: 6 },
-      { shop: 'y_telecom', x: 33, y: 57, w: 9, h: 6 },
-      { shop: 'y_airport', x: 43, y: 57, w: 10, h: 6 },
-      { shop: 'y_sline', x: 54, y: 57, w: 9, h: 6 },
-      { shop: 'y_hiring', x: 64, y: 57, w: 9, h: 6 },
-      { shop: 'y_police', x: 76, y: 57, w: 8, h: 6 }
+      { shop: 'y_court', x: 80, y: 3, w: 14, h: 14 },   /* v3.15 扩成轨道右侧上半整块庄严法院 */
+      /* v3.14：底排整排上移，最底下 y57~63 留给 ACW 高架车站 */
+      { shop: 'y_arrival',     x: 2,  y: 50, w: 10, h: 7 },
+      { shop: 'y_metrooffice', x: 13, y: 50, w: 10, h: 7 },
+      { shop: 'y_dapaidang',   x: 24, y: 50, w: 13, h: 7 },
+      { shop: 'y_telecom',     x: 38, y: 50, w: 8,  h: 7 },
+      { shop: 'y_airport',     x: 47, y: 50, w: 20, h: 7 }
+      /* x67~95：站前广场，S1/S2 方向牌 / 广告招租 / 保安亭（图纸右下） */
     ],
     /* 稿子中间那块不是大 LED，而是「长矩形公交途径站牌」+ 右下角一小块（班车/天气/路） */
     screens: [{ x: 14, y: 29, w: 32, h: 8, kind: 'yulong' }],
@@ -500,9 +505,8 @@
       { id: 'yBus', type: 'bus', tx: 17, ty: 33, label: '921 路 · 曙光路 ⇆ 景迂路' },
       { id: 'ySafe', type: 'sign', tx: 22, ty: 28, label: 'SAFE LINE · 安全线' },
       { id: 'yInfo', type: 'screenY', tx: 32, ty: 33, label: '站牌 · 921 路途径站 / 下一班车' },
-      { id: 'ySchool', type: 'sign', tx: 24, ty: 41, label: '◀ 渊迂市渊迂中学 YUANYU HIGH SCHOOL' },
-      { id: 'yYuanyuGate', type: 'yuanyu', tx: 17, ty: 43, label: '🏫 渊迂市渊迂中学 · 走进校门' },
-      { id: 'ySlogan', type: 'sign', tx: 50, ty: 36, label: '地面标语 · 道路千万条，安全第一条' },
+      { id: 'ySchool', type: 'sign', tx: 24, ty: 41, label: '◀ 渊迂市渊迂中学 YUANYU HIGH SCHOOL（仅指路）' },
+      { id: 'ySlogan', type: 'sign', tx: 44, ty: 28, label: '地面标语（斑马线下方）· 行车不规范，亲人两行泪' },
       { id: 'yPrice', type: 'sign', tx: 66, ty: 24, label: '票价 2元 · 晴 17°C SUNNY' },
       { id: 'yTramGate', type: 'tramGate', tx: 74, ty: 13, label: '🚋 有轨电车 进站口 · 房顶信息屏' },
       { id: 'yTramPlatform', type: 'tramPlatform', tx: 78, ty: 39, label: '🚉 有轨电车 站台 · 等车 / 上车' },
@@ -524,22 +528,20 @@
       { x: 2, y: 21, w: 12, h: 5 }
     ],
     decos: [
-      { kind: 'lane', tx: 0, ty: 20, w: 96, h: 1 }, { kind: 'lane', tx: 0, ty: 50, w: 96, h: 1 },
-      { kind: 'zebra', tx: 40, ty: 20, w: 5, h: 6 }, { kind: 'zebra', tx: 40, ty: 50, w: 5, h: 6 },
-      { kind: 'zebra', tx: 68, ty: 50, w: 4, h: 6 }, { kind: 'zebra', tx: 14, ty: 20, w: 3, h: 6 },
+      { kind: 'lane', tx: 0, ty: 20, w: 96, h: 1 }, { kind: 'lane', tx: 0, ty: 44, w: 96, h: 1 },
+      { kind: 'zebra', tx: 40, ty: 20, w: 5, h: 6 }, { kind: 'zebra', tx: 40, ty: 44, w: 5, h: 6 },
+      { kind: 'zebra', tx: 68, ty: 44, w: 4, h: 6 }, { kind: 'zebra', tx: 14, ty: 20, w: 3, h: 6 },
       { kind: 'tree', tx: 1, ty: 18, solid: 1 }, { kind: 'tree', tx: 20, ty: 18, solid: 1 },
-      { kind: 'tree', tx: 41, ty: 18, solid: 1 }, { kind: 'tree', tx: 68, ty: 18, solid: 1 },
-      { kind: 'tree', tx: 80, ty: 18, solid: 1 }, { kind: 'tree', tx: 94, ty: 18, solid: 1 },
-      { kind: 'tree', tx: 1, ty: 48 }, { kind: 'tree', tx: 41, ty: 48 }, { kind: 'tree', tx: 68, ty: 48 },
-      { kind: 'lamp', tx: 12, ty: 19 }, { kind: 'lamp', tx: 42, ty: 19 }, { kind: 'lamp', tx: 69, ty: 19 },
-      { kind: 'lamp', tx: 85, ty: 19 }, { kind: 'lamp', tx: 12, ty: 49 }, { kind: 'lamp', tx: 42, ty: 49 },
-      { kind: 'lamp', tx: 69, ty: 49 }, { kind: 'lamp', tx: 85, ty: 49 },
-      { kind: 'bench', tx: 21, ty: 29 }, { kind: 'bench', tx: 58, ty: 29 }, { kind: 'bench', tx: 36, ty: 48 },
+      { kind: 'tree', tx: 41, ty: 18, solid: 1 }, { kind: 'tree', tx: 64, ty: 18, solid: 1 },
+      { kind: 'tree', tx: 1, ty: 42 }, { kind: 'tree', tx: 41, ty: 42 }, { kind: 'tree', tx: 64, ty: 42 },
+      { kind: 'lamp', tx: 12, ty: 19 }, { kind: 'lamp', tx: 42, ty: 19 }, { kind: 'lamp', tx: 65, ty: 19 },
+      { kind: 'lamp', tx: 12, ty: 43 }, { kind: 'lamp', tx: 42, ty: 43 },
+      { kind: 'lamp', tx: 65, ty: 42 }, { kind: 'lamp', tx: 85, ty: 43 },
+      { kind: 'bench', tx: 21, ty: 29 }, { kind: 'bench', tx: 58, ty: 29 }, { kind: 'bench', tx: 36, ty: 42 },
       { kind: 'car', tx: 27, ty: 23 }, { kind: 'car', tx: 58, ty: 24 }, { kind: 'car', tx: 64, ty: 35 },
-      { kind: 'stairs', tx: 6, ty: 46 }, { kind: 'busStop', tx: 17, ty: 31 },
+      { kind: 'stairs', tx: 6, ty: 43 }, { kind: 'busStop', tx: 17, ty: 31 },
       { kind: 'board', tx: 13, ty: 30 }, { kind: 'board', tx: 13, ty: 36 }, { kind: 'board', tx: 13, ty: 42 },
-      { kind: 'board', tx: 83, ty: 30 }, { kind: 'board', tx: 83, ty: 38 }, { kind: 'board', tx: 83, ty: 44 },
-      { kind: 'signpost', tx: 24, ty: 40 }, { kind: 'signpost', tx: 50, ty: 35 }, { kind: 'signpost', tx: 69, ty: 46 }
+      { kind: 'signpost', tx: 24, ty: 40 }, { kind: 'signpost', tx: 50, ty: 35 }, { kind: 'signpost', tx: 65, ty: 42 }
     ],
     npcs: [
       { tx: 30, ty: 29, path: [[30, 29], [40, 29], [40, 34], [30, 34]], name: '赶车的上班族', color: '#e2564d' },
@@ -566,7 +568,7 @@
   ];
   Object.assign(PC.BOARDS, {
     Y1: { t: '921 路 · 曙光路 ⇆ 景迂路', body: 'SAFE LINE　安全线\n曙光路 / 迂龙路 / 为疾路 / 景迂路 四站。' },
-    Y2: { t: 'PAY NOW! 游趣', body: 'SALE! 600FF　MN 柳\nEMPIRE → 楼上 HONER WARDROBE。' },
+    Y2: { t: 'PAY NOW! 游趣', body: 'SALE! 600FF（原稿墙上的涂鸦）\nEMPIRE → 楼上 HONER WARDROBE。' },
     Y3: { t: '迂龙地铁商务', body: '地铁旺铺　请前往总部 或访问网站\nletsgomlq.code.blpg' },
     Y4: { t: '星降电信 1L', body: '办理手机号 / 更换电话卡 / 网络办理' },
     Y5: { t: 'ACMA 机场联络线', body: '轨交图：迂龙南路 · 迂龙路 · 龙川路 · 迂龙北\nT1 赶花北航站楼 / T2 航站楼。' },
@@ -574,8 +576,7 @@
   });
   Object.assign(PC.SIGNS, {
     ySafe: { t: 'SAFE LINE · 安全线', body: '921 路站台边上那条粗线。设计稿上 SAFE 和 LINE 分开写，中间空了一格。' },
-    ySchool: { t: '◀ 渊迂市渊迂中学 YUANYU HIGH SCHOOL', body: '一支很大的空心箭头印在地上，指向左边，下面小字写着「市交巡体中心往南中」。\n箭头尽头就是渊迂中学的校门——不是曙光路右上角那所汾阳中学，是另一所。' },
-    yYuanyuGate: { t: '渊迂市渊迂中学 · 校门', body: 'YUANYU HIGH SCHOOL\n顺着地上那支大空心箭头走过来，就是这扇门。' },
+    ySchool: { t: '◀ 渊迂市渊迂中学 YUANYU HIGH SCHOOL（仅指路）', body: '一支很大的空心箭头印在地上，指向左边，下面小字写着「市交巡体中心往南中」。\n这只是一个地面指引导向，不设校门、没有学校场景，别再往里走了。' },
     yUnderground: { t: '⬇ 地下小吃一条街', body: '「迂龙地下通道」旁边那个圆圈里写着「地口」。\n一串斜线是往下去的楼梯，坡道尽头挂着一排小吃摊的雨棚。' },
     ySlogan: { t: '道路千万条，安全第一条', body: '「道路千万条，安全第一条。／行车不规范，亲人两行泪。」\n不是牌子，是直接漆在车道地面上的白字，被车轮磨掉了一点。' },
     yPrice: { t: '票价 2元 · 晴 17°C SUNNY', body: 'AB 1号线 / 2号线，票价 2 元。\n迂龙路今天 17 度，比曙光路暖 8 度。' },
