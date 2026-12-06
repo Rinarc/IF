@@ -128,7 +128,8 @@
     R(ctx, x, y, w, h, '#e9eef6');
     F(ctx, x, y, w, h, '#254a78', 2);
     R(ctx, x + 2, y + 2, w - 4, 13, '#173a66');
-    X(ctx, opt.title || 'ACW 机场联络线 · 线路图 LINE MAP', x + 6, y + 4, 7, '#dff1ff', 'left', true);
+    if (PC.RailLogo) PC.RailLogo.draw(ctx, x + 13, y + 8, 11);
+    X(ctx, opt.title || 'ACW 机场联络线 · 线路图 LINE MAP', x + 22, y + 4, 7, '#dff1ff', 'left', true);
     X(ctx, 'AIRPORT CONNECTING LINE', x + w - 6, y + 5, 6, '#8fd8ff', 'right');
     const compact = h < 90;
     const y1 = y + (compact ? 30 : 40), y2 = y1 + (compact ? 12 : 18);
@@ -193,7 +194,7 @@
     R(ctx, x + w - 10, yy + 6, 7, h - 12, '#16273c');
     O(ctx, x + 2, yy + h - 5, 1.6, '#fff3b0'); O(ctx, x + w - 2, yy + h - 5, 1.6, '#ff9a70');
     /* 目的地 LED */
-    const dest = line === 's1' ? 'T1 / T2 航站楼' : '中华门 ZHONGHUA';
+    const dest = opt.dest || (line === 's1' ? 'T1 / T2 航站楼' : '中华门 ZHONGHUA');
     R(ctx, x + 11, yy + 3, 34, 6, '#0b1220');
     X(ctx, dest, x + 12, yy + 3.5, 5, '#ffcf6a');
     R(ctx, x + w - 45, yy + 3, 34, 6, '#0b1220');
@@ -227,9 +228,11 @@
         if (open > .8) R(ctx, gx + dw - open, yy + h - 8, open * 2, 2, GOLD);
         L(ctx, gx + dw, yy + 6, gx + dw, yy + h - 4, '#98a7b5', 1);
       }
-      /* 车号 */
-      X(ctx, 'ACW ' + (line === 's1' ? '0742' : '0861'), bx + 3, yy + h - 6, 5, '#5d6c7a');
+      /* 车号 + 渊迂轨道交通标识 */
+      X(ctx, opt.no || ('ACW ' + (line === 's1' ? '0742' : '0861')), bx + 3, yy + h - 6, 5, '#5d6c7a');
+      if (PC.RailLogo && c % 2 === 0) PC.RailLogo.draw(ctx, bx + carW - 10, yy + h / 2, 12);
     }
+    if (PC.RailLogo) PC.RailLogo.draw(ctx, x + w / 2, yy + h / 2, 14);
     /* 受电弓 / 车顶天线 */
     R(ctx, x + w / 2 - 8, yy - 2, 16, 2, '#8a97a4');
     L(ctx, x + w / 2 - 7, yy, x + w / 2 - 3, yy - 5, '#8a97a4', 1);
@@ -374,13 +377,13 @@
       big: c.state === 'dwell' ? '00:00  停站中' : mmss(c.countdown) + '  即将到站',
       bigSize: 9, right: '1L'
     });
-    /* M 地铁标志 */
-    R(ctx, x + w - 15, y + 4, 12, 14, '#e8f1fa'); F(ctx, x + w - 15, y + 4, 12, 14, '#1b4e86', 1);
-    X(ctx, 'M', x + w - 9, y + 6, 10, '#1b4e86', 'center', true);
+    /* 渊迂轨道交通主标（不再是随便一个 M 字牌） */
+    if (PC.RailLogo) PC.RailLogo.draw(ctx, x + w - 10, y + 12, 26);
     /* 站名横牌 */
     R(ctx, x + 3, y + 31, w - 6, 13, '#12325c'); F(ctx, x + 3, y + 31, w - 6, 13, '#7fb4e0', 1);
-    X(ctx, '迂龙路站  YULONG ROAD', x + w / 2, y + 33, 8, '#f0f8ff', 'center', true);
-    X(ctx, '北中 · 51　·　《谷园 晨楼东》', x + w / 2, y + 44, 6, '#a9cbe8', 'center');
+    if (PC.RailLogo) PC.RailLogo.draw(ctx, x + 14, y + 37, 18);
+    X(ctx, '迂龙路站 · 北中 51  YULONG ROAD ST', x + w / 2 + 8, y + 33, 8, '#f0f8ff', 'center', true);
+    X(ctx, '渊迂轨道交通 1号线　·　《谷园 晨楼东》', x + w / 2, y + 44, 6, '#a9cbe8', 'center');
     /* 下沉楼梯（斜线） */
     R(ctx, x + 6, y + 56, w - 12, h - 60, '#101f36');
     for (let i = 0; i < 9; i++) {
@@ -389,7 +392,13 @@
       R(ctx, x + 8, yy + 2, w - 16, 1, '#0b1728');
     }
     R(ctx, x + w / 2 - 1, y + 56, 2, h - 60, 'rgba(255,207,63,.35)');
-    X(ctx, '⬇ 1 号线站台 / 换乘 ACW', x + w / 2, y + h - 11, 6, '#7fe0c8', 'center', true);
+    /* 坑底三台闸机：明确这是进站口，不是一间店铺 */
+    for (let i = 0; i < 3; i++) {
+      const gx = x + 16 + i * (w - 38) / 3;
+      R(ctx, gx, y + h - 24, 10, 9, '#1b3a5e'); F(ctx, gx, y + h - 24, 10, 9, '#4e86b8', 1);
+      R(ctx, gx + 2, y + h - 22, 6, 2, i === 1 ? '#4caf7d' : '#7fa8cc');
+    }
+    X(ctx, '⬇ 1号线站台 / 换乘 ACW · 按 A 进站', x + w / 2, y + h - 11, 6, '#7fe0c8', 'center', true);
     /* 扶手、灯 */
     R(ctx, x + 4, y + 54, 3, h - 58, GOLD); R(ctx, x + w - 7, y + 54, 3, h - 58, GOLD);
     O(ctx, x + 8, y + 34, 1.5, '#fff3b0'); O(ctx, x + w - 8, y + 34, 1.5, '#fff3b0');
@@ -409,8 +418,9 @@
     /* 金色公司招牌 */
     R(ctx, x + 3, y + 3, w - 6, 22, '#1b2030'); F(ctx, x + 3, y + 3, w - 6, 22, GOLD, 1);
     R(ctx, x + 5, y + 5, w - 10, 18, '#20263a');
-    X(ctx, '迂广地铁商务公司', x + w / 2, y + 6, 9, GOLD2, 'center', true);
-    X(ctx, 'YULONG METRO BUSINESS CO.', x + w / 2, y + 17, 6, '#c9b071', 'center');
+    if (PC.RailLogo) PC.RailLogo.draw(ctx, x + 14, y + 14, 18);
+    X(ctx, '迂广地铁商务公司', x + w / 2 + 9, y + 6, 9, GOLD2, 'center', true);
+    X(ctx, 'YULONG METRO BUSINESS CO.', x + w / 2 + 9, y + 17, 6, '#c9b071', 'center');
     /* 滚动广告 LED（优先玩家广告） */
     led(ctx, x + 4, y + 28, w - 8, 22, t, { title: 'METRO AD / 广告位', scroll: true });
     /* 玻璃门 + 招商立牌 */
@@ -535,9 +545,8 @@
     R(ctx, x, y, w, 4, '#0c1b2c'); R(ctx, x, y, w, 1, '#9fc2e2');
     /* 顶部大标 */
     R(ctx, x + 3, y + 4, w - 6, 22, '#0a1a2c'); F(ctx, x + 3, y + 4, w - 6, 22, S1, 1);
-    R(ctx, x + 5, y + 6, 30, 18, '#123c76');
-    X(ctx, 'ACW', x + 20, y + 9, 9, '#dff1ff', 'center', true);
-    X(ctx, '机场联络线  AIRPORT CONNECTING LINE', x + 40, y + 7, 9, '#eaf6ff', 'left', true);
+    if (PC.RailLogo) PC.RailLogo.draw(ctx, x + 20, y + 15, 20);
+    X(ctx, 'ACW 机场联络线  AIRPORT CONNECTING LINE', x + 40, y + 7, 9, '#eaf6ff', 'left', true);
     X(ctx, '迂龙路站 YULONG ROAD  ·  T1 / T2 航站楼  ·  高架二层双岛式站台', x + 40, y + 18, 6, '#8fd0ff');
     /* 飞机小图标 */
     R(ctx, x + w - 32, y + 9, 20, 3, '#9fd0ff'); R(ctx, x + w - 24, y + 6, 3, 9, '#9fd0ff');
@@ -675,9 +684,7 @@
       const px = x + i + 14;
       R(ctx, px - 2, y + 8, 5, h - 16, '#8d9aa6');
       R(ctx, px - 2, y + 8, 2, h - 16, '#c2ccd4');
-      R(ctx, px - 4, y + h / 2 - 6, 9, 12, '#173a66');
-      X(ctx, '迂', px, y + h / 2 - 5, 7, '#dff1ff', 'center', true);
-      X(ctx, '龙', px, y + h / 2 + 2, 7, '#dff1ff', 'center', true);
+      if (PC.RailLogo) PC.RailLogo.draw(ctx, px, y + h / 2, 14);
       /* 站名 / 方向吊牌 */
       R(ctx, px + 6, y + h / 2 - 9, 62, 14, '#0a1a2c');
       F(ctx, px + 6, y + h / 2 - 9, 62, 14, line === 's1' ? S1 : S2, 1);
@@ -1017,7 +1024,8 @@
       R(ctx, x + i + 15, y, 1, h, '#0d2748');
     }
     R(ctx, x, y + 3, w, 12, '#0a1a2c');
-    X(ctx, 'ACW 机场联络线　·　迂龙路站 1F 站厅　YULONG ROAD STATION CONCOURSE', x + w / 2, y + 6, 9, '#dff1ff', 'center', true);
+    if (PC.RailLogo) PC.RailLogo.draw(ctx, x + 14, y + 9, 11);
+    X(ctx, 'ACW 机场联络线　·　迂龙路站 1F 站厅　YULONG ROAD STATION CONCOURSE', x + w / 2 + 8, y + 6, 9, '#dff1ff', 'center', true);
   }
   function ceilLamp(ctx, x, y, w, h, t) {
     R(ctx, x, y, w, h, '#eef4f8'); R(ctx, x + 1, y, w - 2, 1, '#fff');
@@ -1398,6 +1406,8 @@
 
   PC.YulongACW = {
     prop, build, metroBiz, enterHall, ticket, up, down, exit, switchPlat, showMap, ride,
-    trainClock, lineMap, ad, shopName, biz, STATIONS
+    trainClock, lineMap, ad, shopName, biz, STATIONS,
+    /* v3.15.5：曙光路站复用同一列车画法，不再另画一台「宽地铁」 */
+    drawTrain: train
   };
 })();

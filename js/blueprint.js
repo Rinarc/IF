@@ -403,11 +403,11 @@
     /* 底部一排 */
     bx(0, 636, W, 164, INK, 2.4);
     ln(0, 636, W, 636, INK, 2.4);
-    tx('〈迂龙路 地铁站〉', 14, 646, 17, INK, 'left', true);
-    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(38, 690, 17, 0, 7); ctx.stroke();
-    tx('M', 38, 680, 16, INK, 'center', true);
+    tx('〈迂龙路站 · 北中 51〉', 14, 646, 17, INK, 'left', true);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(38, 690, 19, 0, 7); ctx.stroke();
+    if (PC.RailLogo) PC.RailLogo.draw(ctx, 38, 690, 32);
     const bottom = [
-      ['51 迂龙路 北中', '列车到达 Arrival / Train', '2分钟  《谷园 晨楼东》'],
+      ['迂龙路站 · 北中 51', '地铁入口 + 列车到站屏（同一个）', '2分钟  《谷园 晨楼东》'],
       ['迂龙地铁商务', '地铁旺铺 · 请前往总部', '或访问网站 letsgomlq'],
       ['迂龙大排档', '客栈里边请', '今日爆款：迂龙三黄鸡 32元/份'],
       ['1L 星降电信', '办理手机号 / 更换电话卡', '网络办理'],

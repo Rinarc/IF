@@ -159,6 +159,7 @@
     /* 站名牌 + 方向牌 */
     const sx = x + 2, sw = w - 4;
     R(ctx, sx, y + 14, sw, 30, '#0d2748'); F(ctx, sx, y + 14, sw, 30, '#d99b1f', 1);
+    if (PC.RailLogo) PC.RailLogo.draw(ctx, sx + 14, y + 29, 20);
     X(ctx, '迂龙有轨', sx + sw / 2, y + 17, 8, GOLD2, 'center', true);
     X(ctx, '1号线 · LINE 1', sx + sw / 2, y + 27, 6, '#dff1ff', 'center');
     X(ctx, side === 'left' ? '◀ 往 中华门' : '往 海滩站 ▶', sx + sw / 2, y + 37, 6, CYAN, 'center');
@@ -288,6 +289,7 @@
     /* 车顶目的地 LED */
     R(ctx, x + 8, y + 12, w - 16, 11, '#0b1220');
     X(ctx, '1L  中华门 / 海滩', x + w / 2, y + 14, 6, '#ffcf6a', 'center', true);
+    if (PC.RailLogo) PC.RailLogo.draw(ctx, x + w / 2, y + h / 2, 20);
     /* 侧窗（两列）*/
     for (let q = 0; q < 6; q++) {
       const wy = y + 30 + q * 27;
@@ -343,6 +345,8 @@
     R(ctx, x + 2, y + h - 6, w - 4, 4, '#c9c6b4');
     /* 屋脊瓦 */
     for (let i = 0; i < 5; i++) L(ctx, x + 2, y + 40 + i * 18, x + w - 2, y + 40 + i * 18, 'rgba(90,90,140,.18)', 1);
+    /* 三角山墙里的渊迂轨道交通标识 */
+    if (PC.RailLogo) PC.RailLogo.draw(ctx, cx, y + 27, 22);
     /* 房顶信息屏 */
     led(ctx, x + 6, y + 44, w - 12, 34, t, {
       title: 'LINE 1 / AIR L1 · 迂龙有轨电车',
@@ -504,7 +508,7 @@
     /* 楼层线 + 顶部金色 LOGO */
     for (let r = 1; r < rows; r++) R(ctx, x + 8, y + 12 + r * gh - 3, w - 16, 1, '#c9b071');
     R(ctx, x + 4, y, w - 8, 14, '#18293d'); F(ctx, x + 4, y, w - 8, 14, GOLDD, 1);
-    O(ctx, x + 22, y + 7, 6, '#e8bc48'); X(ctx, 'M', x + 22, y + 2, 9, '#3a2a08', 'center', true);
+    if (PC.RailLogo) PC.RailLogo.draw(ctx, x + 22, y + 7, 13);
     X(ctx, '迂广地铁商务 · 总部  METRO BUSINESS HQ', x + 36, y + 2, 8, GOLD2, 'left', true);
     X(ctx, 'METRO AD · SHOP LEASE · HEADQUARTERS · 仅总部 · 不受理业务', x + 36, y + 10, 5, '#8fb8d8');
     /* 一层大堂玻璃门（不可进） */

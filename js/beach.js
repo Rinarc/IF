@@ -299,6 +299,7 @@
         R(0, ch - 12, cw, 12, '#f0e6d2');
         R(0, ch - 12, cw, 2, '#b8362f');
         R(2, 8, cw - 4, 3, '#ffd25a');                     // 腰带
+        if (PC.RailLogo) PC.RailLogo.draw(ctx, x + cw / 2, y + 20, 13);
         /* 一列窗 */
         for (let k = 0; k < 6; k++) {
           const yy = 14 + k * (ch - 40) / 6;
@@ -333,6 +334,7 @@
       case 'beachStationSign': {
         R(3, 8, 4, h - 8, '#4a4a5e'); R(w - 7, 8, 4, h - 8, '#4a4a5e');
         R(0, 2, w, 30, '#f0e6d2'); FR(0, 2, w, 30, '#2a2a5e', 2);
+        if (PC.RailLogo) PC.RailLogo.draw(ctx, x + 16, y + 17, 22);
         TXT('海 滩 站', w / 2, 16, 10, '#2a2a5e', 'center', true);
         TXT('HAITAN  ·  LINE 1', w / 2, 27, 6, '#b8362f', 'center', true);
         R(2, 34, w - 4, 50, night ? '#1a2440' : '#e8e2d0');
@@ -355,6 +357,7 @@
       case 'beachLineSign': {
         R(2, 10, 4, h - 10, '#4a4a5e'); R(w - 6, 10, 4, h - 10, '#4a4a5e');
         R(0, 0, w, 34, '#f0e6d2'); FR(0, 0, w, 34, '#b8362f', 2);
+        if (PC.RailLogo) PC.RailLogo.draw(ctx, x + 15, y + 17, 22);
         TXT('海滩线 开通', w / 2, 13, 8, '#b8362f', 'center', true);
         TXT('迂龙路 → 海滩站', w / 2, 26, 6, '#2a2a5e', 'center', true);
         R(2, 36, w - 4, 30, night ? '#1a2440' : '#e8e2d0');

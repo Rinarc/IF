@@ -80,7 +80,7 @@
       PC.State.logMsg('把家搬到了 林景园 ' + u.name);
       PC.State.save();
       if (PC.World && PC.World.refresh) { PC.World.refresh('home'); PC.World.refresh('park'); }
-      return { ok: true, msg: '搬家完成，家现在是「' + u.name + '」。按手机里的「现在回家」就能回去。' };
+      return { ok: true, msg: '搬家完成，家现在是「' + u.name + '」。在手机「顺路」里叫辆车就能回去。' };
     },
     /* 多余房产出租 / 退租 */
     toggleRent(id) {

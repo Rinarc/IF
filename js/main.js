@@ -914,7 +914,8 @@
       case 'tramPlatform': tramPlatformDialog(); break;
       case 'beachTram': beachTramDialog(); break;
       case 'screenY': screenYDialog(pt); break;
-      case 'home': goHome(); break;
+      /* v3.16.0：不再一键瞬移回家，改成在手机里叫一辆顺路车 */
+      case 'home': if (PC.Phone && PC.Phone.hailRide) PC.Phone.hailRide(); else goHome(); break;
       case 'homeAction': homeAction(pt); break;
       case 'train': PC.Events.trigger('bus'); break;
       case 'vending': UI.openShop('vending'); break;
@@ -1058,7 +1059,7 @@
     if (e.key === ' ' || e.key === 'e' || e.key === 'E' || e.key === 'j' || e.key === 'J') { e.preventDefault(); interact(); }
     if (e.key === 'i' || e.key === 'I' || e.key === 'b' || e.key === 'B') { e.preventDefault(); UI.toggleBag(); }
     if (e.key === 'm' || e.key === 'M' || e.key === 'c' || e.key === 'C') { e.preventDefault(); UI.toggleBlueprint(); }
-    if (e.key === 'n' || e.key === 'N') { e.preventDefault(); UI.toggleMusic(); }
+    if (e.key === 'n' || e.key === 'N') { e.preventDefault(); PC.Phone.gotoMusic(); }
     if (e.key === 'p' || e.key === 'P') { e.preventDefault(); UI.togglePhone(); }
     if (e.key === 't' || e.key === 'T') { e.preventDefault(); UI.togglePlay(); }
     if (e.key === 'D') UI.openLog();

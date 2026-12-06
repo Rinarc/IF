@@ -89,6 +89,9 @@
     s.points.push({ id: 'arcadeS', type: 'arcadeGame', x: px(39), y: px(20), label: '🎮 街机 · 抢金币小游戏' });
     s.points.push({ id: 'photoS1', type: 'photo', x: px(44), y: px(20), label: '📸 打卡 · 街角游乐角', spot: 'shuguang_cross' });
     s.points.push({ id: 'photoS2', type: 'photo', x: px(86), y: px(55), label: '📸 打卡 · 林景园大门', spot: 'linjing_gate' });
+    /* v3.15.4：曙光路站只留这一个入口，不再有「地下街」重复点 */
+    const metroDoor = s.points.find(q => q.id === 'door_metro');
+    if (metroDoor) { metroDoor.type = 'metro'; metroDoor.label = '🚇 曙光路站 · 进站坐地铁'; delete metroDoor.shop; }
     return s;
   }
   /* ---------------- 第二张设计稿：迂龙路 ---------------- */
@@ -136,7 +139,12 @@
     for (let yy = 58; yy < 64; yy++) for (let xx = 0; xx < 96; xx++) s.solid[yy][xx] = 1;
     /* 门点改派：商务公司开面板、星降电信不可进、ACW 进一层站厅 */
     s.points.slice().forEach(pt => {
-      if (pt.id === 'door_y_metrooffice') {
+      /* v3.15.4：北中 51 就是迂龙路站本身 —— 唯一的进站口，不再另设「坐地铁」 */
+      if (pt.id === 'door_y_arrival') {
+        pt.type = 'metro'; pt.label = '🚇 迂龙路站 · 北中 51 · 进站坐地铁 / 看列车到站';
+        pt.x = px(7); pt.y = px(49);
+        delete pt.shop;
+      } else if (pt.id === 'door_y_metrooffice') {
         pt.type = 'metroBiz'; pt.label = '🏢 迂广地铁商务公司 · 投放广告 / 承租地铁商铺';
       } else if (pt.id === 'door_y_telecom') {
         s.points.splice(s.points.indexOf(pt), 1);      // 纯装饰，不能进入
@@ -856,62 +864,50 @@
     border(s);
     fill(s.ground, { x: 0, y: 0, w: 46, h: 11 }, 'metroFloor');
     fill(s.ground, { x: 0, y: 11, w: 46, h: 13 }, 'platform');
-    /* ================= 站厅 ================= */
-    // 墙面瓷砖、吊顶灯带、地面盲道与导向箭头
+    /* ================= 站厅：上墙 / 信息带 / 闸机三层，互不压叠 ================= */
     s.props.push({ kind: 'metroTiles', x: 0, y: 0, w: 46, h: 11 });
     s.props.push({ kind: 'ceilingLights', x: 0, y: 0, w: 46, h: 1 });
     s.props.push({ kind: 'floorGuide', x: 0, y: 8, w: 46, h: 3 });
-    // 站名 / 线路 / 轨交图 / 灯箱 / 广告
-    s.props.push({ kind: 'metroTitle', x: 2, y: 1, w: 17, h: 3 });
-    s.props.push({ kind: 'metroHallSign', x: 21, y: 1, w: 23, h: 3 });
-    s.props.push({ kind: 'metroMap', x: 2, y: 5, w: 15, h: 6 });
-    s.props.push({ kind: 'lightbox', x: 19, y: 5, w: 8, h: 3, text: '票价 2元 / FARE' });
-    s.props.push({ kind: 'lightbox', x: 29, y: 5, w: 8, h: 3, text: 'LINE 1 ⇄ 2' });
-    s.props.push({ kind: 'lightbox', x: 39, y: 5, w: 6, h: 3, text: 'S1 / S2' });
-    s.props.push({ kind: 'adLightbox', x: 19, y: 2, w: 12, h: 2 });
-    /* v3.14：商务公司投放的广告 / 玩家承租的地铁商铺，真的出现在地铁站里 */
-    s.props.push({ kind: 'acwAdPanel', x: 19, y: 2, w: 12, h: 2 });
-    s.props.push({ kind: 'acwPlayerShop', x: 33, y: 5, w: 11, h: 3 });
-    s.props.push({ kind: 'acwAdPanel', x: 18, y: 20, w: 10, h: 2 });
-    s.props.push({ kind: 'arrivalDisplay', x: 33, y: 2, w: 11, h: 2 });
-    s.props.push({ kind: 'banner', x: 2, y: 4, text: 'ENTRANCE ①②  ·  下一站 中华门 ZHONGHUA' });
-    // 两台售票机、安检机、三组闸机、扶梯
-    s.props.push({ kind: 'ticketMachine', x: 2, y: 10 });
-    s.props.push({ kind: 'ticketMachine', x: 6, y: 10 });
-    s.props.push({ kind: 'securityGate', x: 14, y: 8, w: 4, h: 3 });
+    /* 第一层 y1~4：站名 / 线路 / 到站屏 */
+    s.props.push({ kind: 'metroTitle', x: 1, y: 1, w: 15, h: 3 });
+    s.props.push({ kind: 'metroHallSign', x: 17, y: 1, w: 17, h: 3 });
+    s.props.push({ kind: 'arrivalDisplay', x: 35, y: 1, w: 10, h: 3 });
+    /* 第二层 y5~7：轨交图 / 广告 / 票价 / 承租商铺 */
+    s.props.push({ kind: 'metroMap', x: 1, y: 5, w: 13, h: 5 });
+    s.props.push({ kind: 'acwAdPanel', x: 15, y: 5, w: 9, h: 2 });
+    s.props.push({ kind: 'lightbox', x: 25, y: 5, w: 8, h: 2, text: '票价 2元 / FARE' });
+    s.props.push({ kind: 'acwPlayerShop', x: 34, y: 5, w: 11, h: 2 });
+    s.props.push({ kind: 'lightbox', x: 15, y: 7, w: 9, h: 2, text: 'S1 / S2 换乘' });
+    s.props.push({ kind: 'lightbox', x: 25, y: 7, w: 8, h: 2, text: 'LINE 1 ⇄ 2' });
+    /* 第三层 y9~11：售票机 / 安检 / 三组闸机 / 扶梯 */
+    s.props.push({ kind: 'ticketMachine', x: 1, y: 9 });
+    s.props.push({ kind: 'ticketMachine', x: 5, y: 9 });
+    s.props.push({ kind: 'securityGate', x: 11, y: 8, w: 4, h: 3 });
     fill(s.solid, { x: 10, y: 9, w: 3, h: 2 }, 1);
     fill(s.solid, { x: 20, y: 9, w: 3, h: 2 }, 1);
     fill(s.solid, { x: 30, y: 9, w: 3, h: 2 }, 1);
     [[10, 9], [20, 9], [30, 9]].forEach(q => s.props.push({ kind: 'gateM', x: q[0], y: q[1], w: 3, h: 2 }));
-    s.props.push({ kind: 'escalator', x: 39, y: 7, w: 6, h: 4 });
+    s.props.push({ kind: 'escalator', x: 38, y: 7, w: 6, h: 4 });
     s.props.push({ kind: 'stairsM', x: 40, y: 9 });
-    // 柱子、监控、消防、垃圾桶
-    [[6, 3], [22, 3], [36, 3]].forEach(q => s.props.push({ kind: 'pillarNum', x: q[0], y: q[1], num: (q[0] / 6) | 0 }));
-    s.props.push({ kind: 'cctv', x: 25, y: 1 });
-    s.props.push({ kind: 'stationBits', x: 17, y: 9 });
-    /* ================= 站台 ================= */
+    s.props.push({ kind: 'cctv', x: 44, y: 0 });
+    /* ================= 站台：黄线 / 屏蔽门 / 轨道 / 候车区 ================= */
     s.props.push({ kind: 'yellowLine', x: 0, y: 12, w: 46 });
     s.props.push({ kind: 'tactileStrip', x: 0, y: 13, w: 46, h: 1 });
-    s.props.push({ kind: 'platformSign', x: 3, y: 13, w: 40 });
-    s.props.push({ kind: 'arrivalDisplay', x: 18, y: 12, w: 10, h: 2 });
-    s.props.push({ kind: 'lightbox', x: 3, y: 8, w: 7, h: 3, text: 'SHUGUANG LU' });
-    s.props.push({ kind: 'lightbox', x: 36, y: 8, w: 8, h: 3, text: 'YULONG ROAD →' });
+    s.props.push({ kind: 'platformSign', x: 3, y: 11, w: 40 });
     [[6, 12], [22, 12], [38, 12]].forEach(q => s.props.push({ kind: 'pillar', x: q[0], y: q[1] }));
     s.props.push({ kind: 'platformBench', x: 8, y: 20, w: 8 });
     s.props.push({ kind: 'platformBench', x: 30, y: 20, w: 8 });
     s.props.push({ kind: 'stationBits', x: 22, y: 20 });
-    // 轨道与道床（在屏蔽门后）
+    /* 候车区保持干净：广告只留在站厅，不与自助设备 / 长椅叠字 */
+    s.props.push({ kind: 'banner', x: 12, y: 22, w: 22, text: '道路千万条，安全第一条 · 请先下后上' });
+    /* 轨道与隧道口 */
     s.props.push({ kind: 'trackBed', x: 2, y: 15, w: 42, h: 4 });
-    // 停靠的列车
-    fill(s.solid, { x: 2, y: 15, w: 42, h: 4 }, 1);
-    s.props.push({ kind: 'trainBody', x: 2, y: 15, w: 42, h: 4 });
-    // 一排屏蔽门（列车到站时与车门对齐）
-    s.props.push({ kind: 'platformDoors', x: 2, y: 14, w: 42, h: 5 });
-    // 隧道洞口
     s.props.push({ kind: 'tunnelMouth', x: 0, y: 15, w: 2, h: 4 });
     s.props.push({ kind: 'tunnelMouth', x: 44, y: 15, w: 2, h: 4 });
+    fill(s.solid, { x: 2, y: 15, w: 42, h: 4 }, 1);
+    /* v3.15.4：列车真的会来、停、开门、关门、开走（与街面到站屏同一台钟） */
+    s.props.push({ kind: 'metroLiveTrain', x: 2, y: 14, w: 42, h: 5 });
     s.decos.push({ kind: 'vending', tx: 2, ty: 21 }); s.decos.push({ kind: 'atm', tx: 42, ty: 21 });
-    s.props.push({ kind: 'banner', x: 12, y: 22, w: 22, text: '道路千万条，安全第一条 · 请先下后上' });
     /* ---- 交互点 ---- */
     s.points.push({ id: 'exit', type: 'exit', x: 40 * T, y: 7 * T, label: '上楼 · 回到街区' });
     s.points.push({ id: 'ticket', type: 'ticket', x: 3 * T, y: 12 * T, label: '🎫 自动售票机 · 票价 2元' });
@@ -1709,11 +1705,15 @@
         D.text(ctx, '值 日 表', x + 4, y + 9, 8, K, 'left', true);
         ['擦黑板 / 扫地', '关门 / 关灯', 'PASS ALL EXAM!'].forEach((s, i) => D.text(ctx, s, x + 4, y + 20 + i * 8, 6, '#5b4fb3'));
         break;
-      case 'metroTitle':
-        D.rect(ctx, x, y, w, h, '#1b1c3a'); D.rect(ctx, x + 2, y + 2, w - 4, h - 4, '#3b3b8f');
-        D.text(ctx, '〈曙光路站〉', x + 6, y + 5, 12, '#ffd25a', 'left', true);
-        D.text(ctx, 'SHUGUANG LU ST  /  ENTRANCE ①②', x + 6, y + 22, 7, '#c3bfff');
+      case 'metroTitle': {
+        D.rect(ctx, x, y, w, h, '#0b1a30'); D.rect(ctx, x + 2, y + 2, w - 4, h - 4, '#1d3557');
+        D.frame(ctx, x + 2, y + 2, w - 4, h - 4, '#4e86b8', 1);
+        if (PC.RailLogo) PC.RailLogo.draw(ctx, x + 20, y + h / 2, Math.min(34, h * T - 8));
+        D.text(ctx, '〈曙光路站〉', x + 40, y + 5, 12, '#fff3c4', 'left', true);
+        D.text(ctx, 'SHUGUANG LU ST  /  ENTRANCE ①②', x + 40, y + 22, 7, '#9fd0ff');
+        D.text(ctx, '渊迂轨道交通 · 1号线', x + 40, y + 32, 6, '#7fa8cc');
         break;
+      }
       case 'direction':
         D.rect(ctx, x, y, 8 * T, 16, '#f4f1e4'); D.frame(ctx, x, y, 8 * T, 16, K, 1);
         D.text(ctx, p.text || '→', x + 6, y + 4, 7, P.blue, 'left', true);
@@ -4056,16 +4056,17 @@
         break;
       case 'metroStairY':
         for (let i = 0; i < 5; i++) D.line(ctx, x, y + i * 8, x + w, y + i * 8, '#8f92b5', 2);
-        D.rect(ctx, x + w / 2 - 10, y - 14, 20, 14, '#3b3b8f');
-        D.text(ctx, 'M', x + w / 2, y - 12, 10, '#fff', 'center', true);
-        D.text(ctx, '〈迂龙路 地铁站〉', x + w / 2, y + 5 * 8 + 3, 8, P.ink, 'center', true);
+        if (PC.RailLogo) PC.RailLogo.draw(ctx, x + w / 2, y - 12, 26);
+        D.text(ctx, '〈迂龙路站 · 北中 51〉', x + w / 2, y + 5 * 8 + 3, 8, P.ink, 'center', true);
         break;
       /* ================= 地铁站 / 列车 ================= */
-      case 'metroHallSign':
-        D.rect(ctx, x, y, w, h, '#1b1c3a'); D.rect(ctx, x + 2, y + 2, w - 4, h - 4, '#3b3b8f');
+      case 'metroHallSign': {
+        D.rect(ctx, x, y, w, h, '#0b1636'); D.rect(ctx, x + 2, y + 2, w - 4, h - 4, '#1d3557');
         D.text(ctx, '曙光路站  ⇄  迂龙路站', x + 6, y + 5, 11, '#ffd25a', 'left', true);
-        D.text(ctx, 'SHUGUANG LU ST  /  YULONG ROAD  ·  ENTRANCE ①②', x + 6, y + 22, 7, '#c3bfff');
+        D.text(ctx, 'SHUGUANG LU ST  /  YULONG ROAD  ·  1号线', x + 6, y + 22, 7, '#9fd0ff');
+        if (PC.RailLogo) PC.RailLogo.draw(ctx, x + w - 18, y + h / 2, 26);
         break;
+      }
       case 'metroMap':
         D.rect(ctx, x, y, w, h, '#f4f1e4'); D.frame(ctx, x, y, w, h, '#3b3b8f', 2);
         D.text(ctx, '轨交图 / LINE MAP', x + 6, y + 5, 8, '#3b3b8f', 'left', true);
@@ -4078,7 +4079,9 @@
         D.text(ctx, '迂龙南路 · 迂龙路 · 龙川路 · 迂龙北 · T1 / T2', x + 6, y + h - 14, 6, '#5b4fb3');
         break;
       case 'platformSign':
-        D.rect(ctx, x, y, w, 18, '#2a2a5e'); D.rect(ctx, x + 2, y + 2, w - 4, 14, '#3b3b8f');
+        D.rect(ctx, x, y, w, 18, '#0b1a30'); D.rect(ctx, x + 2, y + 2, w - 4, 14, '#1d3557');
+        if (PC.RailLogo) PC.RailLogo.draw(ctx, x + 14, y + 9, 18);
+        if (PC.RailLogo) PC.RailLogo.draw(ctx, x + w - 14, y + 9, 18);
         D.text(ctx, '◀ 曙光路站 SHUGUANG LU    迂龙路站 YULONG ROAD ▶', x + w / 2, y + 4, 8, '#fff', 'center', true);
         break;
       case 'trainBody':
@@ -4115,6 +4118,7 @@
         break;
       case 'carStrip':
         D.rect(ctx, x, y, w, 12, '#0b1636');
+        if (PC.RailLogo) PC.RailLogo.draw(ctx, x + w - 8, y + 6, 10);
         const myAd = PC.YulongACW && PC.YulongACW.ad() ? '◆ ' + PC.YulongACW.ad() + '　◆　' : '';
         const strip = myAd + '◆ 下一站　迂龙路 YULONG ROAD　◆　曙光路站 → 迂龙南路 → 迂龙路 → 中华门 ZHONGHUA　◆　';
         ctx.save(); ctx.beginPath(); ctx.rect(x + 2, y + 2, w - 4, 9); ctx.clip();
@@ -4127,6 +4131,7 @@
         break;
       case 'carMap':
         D.rect(ctx, x, y, w, 10, '#f4f1e4'); D.frame(ctx, x, y, w, 10, '#3b3b8f', 1);
+        if (PC.RailLogo) PC.RailLogo.draw(ctx, x + 9, y + 5, 9);
         D.rect(ctx, x + 4, y + 4, w - 8, 2, '#4fb8a8');
         for (let i = 0; i < 5; i++) D.circle(ctx, x + 8 + i * (w - 16) / 4, y + 5, 2, i === 2 ? '#e2564d' : '#fff');
         break;
@@ -4274,12 +4279,16 @@
         break;
       }
       case 'arrivalDisplay': {
-        const tm = t.time || 0;
-        D.rect(ctx, x, y, w, h, '#0b1024'); D.frame(ctx, x, y, w, h, '#4fb8a8', 1.5);
-        D.text(ctx, 'NEXT / 下一班', x + 5, y + 3, 6, '#6f8fd0');
-        const sec = 2 + Math.floor((tm * 1.1) % 4);
-        D.text(ctx, sec + ' min', x + 5, y + 13, 9, '#ffd25a', 'left', true);
-        D.text(ctx, Math.floor(tm * 1.4) % 2 ? '中华门 ZHONGHUA ▮' : '中华门 ZHONGHUA  ', x + w - 5, y + 14, 6, '#7fe0c8', 'right');
+        /* 与街面站口、站台列车共用一台 24 秒钟 */
+        const tm = t.time || 0, ph = ((tm % 24) + 24) % 24;
+        const eta = (ph >= 9 && ph < 16) ? 0 : ph < 9 ? 9 - ph : 33 - ph;
+        const mmss = U.pad2(Math.floor(eta / 60)) + ':' + U.pad2(Math.floor(eta % 60));
+        const st = ph >= 9 && ph < 16 ? '停站中' : ph < 9 ? '即将进站' : ph < 23 ? '已离站' : '候车';
+        D.rect(ctx, x, y, w, h, '#06101f'); D.frame(ctx, x, y, w, h, '#1b4e86', 1.5);
+        if (PC.RailLogo) PC.RailLogo.draw(ctx, x + 12, y + h / 2, Math.min(20, h * T - 4));
+        D.text(ctx, 'NEXT / 下一班  1号线', x + 24, y + 3, 6, '#6f8fd0');
+        D.text(ctx, mmss, x + 24, y + 12, 10, '#ffd25a', 'left', true);
+        D.text(ctx, st, x + w - 4, y + 13, 6, '#7fe0c8', 'right');
         break;
       }
       case 'securityGate':
@@ -4328,6 +4337,81 @@
         D.rect(ctx, x, y + 10, w, 3, '#b9becb');
         D.rect(ctx, x, y + h - 9, w, 3, '#b9becb');
         break;
+      /* ================= 曙光路站 · 列车真的来、停、开门、离站 =================
+         24 秒一轮，与街面站口到站屏、站厅 arrivalDisplay 共用同一台钟：
+         0~9 驶入 / 9~16 停站开门 / 16~23 关门驶出 / 23~24 候车。 */
+      case 'metroLiveTrain': {
+        /* v3.15.5：不再自画一台「又宽又厚」的地铁，直接复用迂龙路 ACW 高架站
+           的同一台列车（PC.YulongACW.drawTrain）—— 六节编组、车门窗、车号、
+           受电弓、目的地 LED、车侧轨交标识全部一致，只是换成 1 号线目的地。
+           24 秒一轮，与街面站口到站屏、站厅 arrivalDisplay 共用同一台钟。 */
+        const tm = t.time || 0, PER = 24;
+        const ph = ((tm % PER) + PER) % PER;
+        const W = w, railTop = y + T, railH = 4 * T;
+        const CENTER_TILE = 23;                 // 站台中心（46 tile 宽）
+        let st, cxT = CENTER_TILE, door = 0;
+        if (ph < 9) { st = 'in'; const k = ph / 9; cxT = CENTER_TILE + 35 * Math.pow(1 - k, 2); }
+        else if (ph < 16) { st = 'dwell';
+          door = U.clamp(Math.min((ph - 9 - .4) / .8, (16 - ph - .4) / .8), 0, 1); }
+        else if (ph < 23) { st = 'out'; const k = (ph - 16) / 7; cxT = CENTER_TILE - 35 * k * k; }
+        else { st = 'wait'; cxT = -12; }
+        /* 道床 + 双轨 + 隧道灯流动 */
+        D.rect(ctx, x, railTop, W, railH, '#202532');
+        for (let i = 0; i < W; i += 18) D.rect(ctx, x + i, railTop + 6, 10, railH - 12, '#2d3444');
+        D.rect(ctx, x, railTop + 5, W, 3, '#c9d2dc');
+        D.rect(ctx, x, railTop + railH - 8, W, 3, '#c9d2dc');
+        for (let i = 0; i < 16; i++) {
+          const lx = x + (((i * 52 - tm * 70) % (W + 60)) + (W + 60)) % (W + 60) - 30;
+          D.rect(ctx, lx, railTop + 2, 10, 2, 'rgba(255,235,170,.50)');
+          D.rect(ctx, lx + 5, railTop + railH - 3, 6, 1, 'rgba(140,200,255,.35)');
+        }
+        /* 车体：与迂龙路高架站逐像素同一套画法（长 24 tile / 高 26px） */
+        if (st !== 'wait' && PC.YulongACW && PC.YulongACW.drawTrain) {
+          ctx.save(); ctx.beginPath(); ctx.rect(x, railTop, W, railH); ctx.clip();
+          PC.YulongACW.drawTrain(ctx, cxT, railTop + railH / 2 + 4, 's1', t, door, {
+            moving: st === 'in' || st === 'out', h: 26,
+            dest: '1号线 · 迂龙路', no: 'Y1 0001'
+          });
+          ctx.restore();
+        }
+        /* 屏蔽门：每 4 tile 一扇（与 ACW 站台同一节奏），只列车覆盖区开门 */
+        const gw = 4 * T;
+        for (let gx = x, i = 0; gx + gw <= x + W; gx += gw, i++) {
+          const inTrain = (gx + gw / 2) / T >= CENTER_TILE - 12 && (gx + gw / 2) / T <= CENTER_TILE + 12;
+          const open = inTrain ? door : 0;
+          D.rect(ctx, gx, y, gw - 2, 4 * T, 'rgba(150,200,230,.10)');
+          D.rect(ctx, gx, y, 3, 4 * T, '#8f92b5');
+          D.rect(ctx, gx + gw - 5, y, 3, 4 * T, '#8f92b5');
+          if (open > 0) {
+            const slide = open * (gw / 2 - 6);
+            D.rect(ctx, gx + 4 - slide, y + 3, gw / 2 - 6, 4 * T - 6, 'rgba(190,225,245,.24)');
+            D.rect(ctx, gx + gw / 2 + slide, y + 3, gw / 2 - 6, 4 * T - 6, 'rgba(190,225,245,.24)');
+            D.circle(ctx, gx + gw / 2, y + 5, 2, '#4caf7d');
+          } else {
+            D.rect(ctx, gx + 4, y + 3, gw - 12, 4 * T - 6, 'rgba(180,220,245,.15)');
+            D.rect(ctx, gx + 4, y + 3, gw - 12, 2, 'rgba(255,255,255,.30)');
+            D.circle(ctx, gx + gw / 2, y + 5, 2, '#ffd25a');
+          }
+          D.text(ctx, String(i + 1).padStart(2, '0'), gx + gw / 2, y + 9, 6, '#ffd25a', 'center');
+        }
+        D.rect(ctx, x, y + 4 * T - 2, W, 2, '#ffd25a');
+        /* 上下车乘客剪影（仅停站开门时） */
+        if (door > .35) for (let i = 0; i < 6; i++) {
+          const qx = x + ((i * 97 + 34) % W);
+          D.circle(ctx, qx, y + 4 * T + 7, 2, '#e8c9a0');
+          D.rect(ctx, qx - 2, y + 4 * T + 9, 4, 7, i % 2 ? '#4b6a8a' : '#8a5b6a');
+        }
+        /* 状态屏 */
+        const eta = st === 'dwell' ? 0 : ph < 9 ? 9 - ph : 33 - ph;
+        const mmss = U.pad2(Math.floor(eta / 60)) + ':' + U.pad2(Math.floor(eta % 60));
+        const label = st === 'dwell' ? '列车停站中 DWELL' : st === 'in' ? '即将进站 ARRIVING'
+          : st === 'out' ? '列车已离站 DEPARTED' : '候车 STANDBY';
+        D.rect(ctx, x + W - 152, y + 1, 150, 14, '#06101f'); D.frame(ctx, x + W - 152, y + 1, 150, 14, '#1b4e86', 1);
+        if (PC.RailLogo) PC.RailLogo.draw(ctx, x + W - 142, y + 8, 14);
+        D.text(ctx, label + '  ' + mmss, x + W - 130, y + 4, 7, door > 0 ? '#7fe0c8' : '#9fd0ff', 'left', true);
+        break;
+      }
+
       case 'platformDoors': {
         const tm = t.time || 0;
         const n = 7, dw = w / n;

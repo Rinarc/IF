@@ -144,12 +144,12 @@
     screens: [{ x: 26, y: 29, w: 38, h: 12 }],
     /* 交互点：tx/ty 为 tile 坐标 */
     points: [
-      { id: 'metroIn', type: 'metro', tx: 7, ty: 15, label: '进入 曙光路站 地下街' },
+
       { id: 'vending', type: 'vending', tx: 82, ty: 43, label: '自助售卖机 · 买饮料' },
       { id: 'bus', type: 'bus', tx: 77, ty: 26, label: '92 路公交站 · 上车' },
       { id: 'atm', type: 'atm', tx: 68, ty: 26, label: '沁银行 ATM · 100m' },
       { id: 'parkIn', type: 'park', tx: 87, ty: 55, label: '🏛 进入 林景园小区 · 西洋风大门' },
-      { id: 'homeIn', type: 'home', tx: 80, ty: 55, label: '🏠 一键回家 · 林景园 3 栋 502' },
+      { id: 'homeIn', type: 'home', tx: 80, ty: 55, label: '打辆便车 · 顺路回林景园' },
       { id: 'schoolSign', type: 'sign', tx: 53, ty: 21, label: '路牌：汾阳中学 · 新校门 50m' },
       { id: 'bankSign', type: 'sign', tx: 62, ty: 21, label: '路牌：沁银行 100m' },
       { id: 'distSign', type: 'sign', tx: 22, ty: 42, label: '距离标：120m' },
@@ -457,7 +457,9 @@
     { id: 'y_wardrobe', name: '霍尔德比 Honor Wardrobe', en: 'HONER WARDROBE · TWO FLOORS', type: 'wardrobe', color: '#c05b86', icon: 'shirt', door: 'bottom', sign: '两层玻璃外墙 · 自动扶梯 ↑ 2F · 试衣间', twoFloor: true, blurb: '两个店铺宽的两层玻璃卖场，像现实里的优衣库：一排排叠好的衣服、挂衣杆、模特、自助购物篮，乘自动扶梯上二楼还有礼服和试衣间。', counter: '「楼上还有一排，扶梯在右边，试衣间在左边。」', items: ['wdTee', 'wdCoat', 'wdPants', 'yHoner', 'iceJacket', 'hoodie', 'wdDress'] },
     { id: 'y_paynow', name: 'PAY NOW 游趣', en: 'PAY NOW! GAME SHOP', type: 'arcade', color: '#5b4fb3', icon: 'gamepad', door: 'bottom', sign: '拳皇吴铭玄 实体光碟版 · EnjoyStation 5 (ES5) 主机', blurb: '电子游戏店。柜台上码着一排红色光碟盒，玻璃展柜里立着白色 ES5 主机。买回家装到电视柜上，就能在客厅打拳皇。', counter: '「光碟和主机一起拿？装好就能在家开打。」', items: ['kofDisc', 'es5', 'arcadeToken', 'chips'] },
     { id: 'y_court', name: '渊迂市高级人民法院', en: 'HIGH PEOPLE COURT', type: 'court', color: '#8f92b5', icon: 'book', door: 'bottom', sign: '立案 Register · 判决查询 Judgement · 为人民服务', blurb: '台阶很高，门厅里挂着「为人民服务」。立案和判决查询各一个窗口。', counter: '「材料带齐了吗？表格在左边。」', items: ['yRegForm', 'yJudgement', 'newsPaper', 'pen'] },
-    { id: 'y_arrival', name: '迂龙路 北中 · 51', en: 'ARRIVAL / TRAIN', type: 'ticket', color: '#4b8fb5', icon: 'metro', door: 'top', sign: '列车到达 Arrival · Train · 2分钟 · 《谷园 晨楼东》', blurb: '到站屏一直跳着「2 分钟」，旁边贴着《谷园 晨楼东》的旧海报。', counter: '「下一班还是两分钟，别急。」', items: ['metroTicket', 'yAtlas', 'postcard', 'newsPaper'] },
+    /* v3.15.4：「迂龙路 北中 · 51」就是迂龙路地铁站本身，不是单独一家到站屏店铺。
+       门点在 yulong() 里改派成 type=metro，按 A 直接进站坐车；这里不再有店内场景。 */
+    { id: 'y_arrival', name: '迂龙路站 · 北中 51', en: 'YULONG ROAD STATION', type: 'metro', color: '#2c5686', icon: 'metro', door: 'top', sign: '渊迂轨道交通 · 1号线 · 列车到达 ARRIVAL / TRAIN · 票价 2元', blurb: '渊迂轨道交通 1 号线迂龙路站。下沉站口、到站屏、闸机都在这一个入口，不再另设「坐地铁」。', counter: '「下一班还有两分钟，进站下楼等。」', items: ['metroTicket', 'yAtlas', 'postcard', 'newsPaper'] },
     { id: 'y_metrooffice', name: '迂广地铁商务公司', en: 'METRO BUSINESS CO.', type: 'rent', color: '#8a7a4a', icon: 'house', door: 'top', sign: '地铁旺铺招商 · 广告投放 · 商铺经营', blurb: '玻璃门上贴着「地铁旺铺」，里面只有一张桌子和一台饮水机。', counter: '「总部在中华门，网站也行。」', items: ['lease', 'floorplan', 'yAtlas'] },
     { id: 'y_dapaidang', name: '迂龙大排档', en: 'YULONG GRAND RESTAURANT', type: 'dapaidang', color: '#a51e22', icon: 'meat', door: 'top', sign: '金龙红柱 · 重檐金字匾 · 今日爆款：迂龙三黄鸡 32元/份', blurb: '气派的中华老字号：金色琉璃重檐、两根盘龙红柱、石狮与大红灯笼。招牌上「今日爆款」四个字最大。', counter: '「三黄鸡 32，今天刚出的。」', items: ['yChicken', 'yNoodle', 'beer', 'skewer'] },
     { id: 'y_telecom', name: '星降电信', en: 'STAR TELECOM · DISPLAY ONLY', type: 'telecom', color: '#1d5b58', icon: 'phone', door: 'top', noEnter: true, sign: '办理手机号 · 更换电话卡 · 网络办理 · 仅展示不受理业务', blurb: '墙上贴满号码段，柜台上摆着一排 SIM 卡托。', counter: '「办卡还是换卡？都在这排。」', items: ['ySim', 'ySimSwap', 'phoneCase', 'screenFilm'] },
@@ -500,7 +502,7 @@
     /* 稿子中间那块不是大 LED，而是「长矩形公交途径站牌」+ 右下角一小块（班车/天气/路） */
     screens: [{ x: 14, y: 29, w: 32, h: 8, kind: 'yulong' }],
     points: [
-      { id: 'yMetroIn', type: 'metro', tx: 8, ty: 47, label: '🚇 进入 迂龙路 地铁站 · 坐地铁' },
+
       { id: 'yUnderground', type: 'underground', tx: 8, ty: 14, label: '⬇ 地下小吃一条街 · 下沉入口' },
       { id: 'yBus', type: 'bus', tx: 17, ty: 33, label: '921 路 · 曙光路 ⇆ 景迂路' },
       { id: 'ySafe', type: 'sign', tx: 22, ty: 28, label: 'SAFE LINE · 安全线' },
@@ -587,7 +589,7 @@
     yCourtSign: { t: '渊迂市高级人民法院', body: '立案 Register　判决查询 Judgement\n台阶上写着「为人民服务」，旁边是 PARK LAR 停车场。' },
     yParkLar: { t: '停车场 PARK LAR', body: '法院侧门旁的一块空地，画了几条歪歪的停车线。' },
     yBack: { t: '→ 曙光路', body: '顺着箭头能走回 1 号线换乘口。坐地铁两站就到曙光路站。' },
-    yMetroIn: { t: '〈迂龙路 地铁站〉', body: 'M 标志在左下角，楼梯往下通向 1 号线站台。票价 2 元。' }
+    yMetroIn: { t: '〈迂龙路站 · 北中 51〉', body: '这就是迂龙路地铁站本身：渊迂轨道交通标识、列车到站屏、下沉楼梯与闸机都在同一个入口，按 A 直接进站坐车。没有另外的「坐地铁」入口，也没有单独的到站屏店铺。票价 2 元。' }
   });
   Object.assign(PC.NPC_LINES, {
     '赶车的上班族': ['「下一班车 3 分钟，屏上写了三行，我一行都不信。」', '「迂龙路比曙光路暖，风小。」'],

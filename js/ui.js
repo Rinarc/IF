@@ -21,7 +21,9 @@
       $('btnB').addEventListener('click', () => this.toggleBag());
       $('btnC').addEventListener('click', () => this.toggleBlueprint());
       $('btnD').addEventListener('click', () => this.openLog());
-      $('btnMusic').addEventListener('click', () => { PC.Audio.init(); this.toggleMusic(); });
+      /* v3.16.0：主界面配乐按钮撤掉，N / 面板入口统一进手机「音乐」 */
+      const mb = $('btnMusic');
+      if (mb) mb.addEventListener('click', () => { PC.Audio.init(); PC.Phone.gotoMusic(); });
       $('btnPhone').addEventListener('click', () => { PC.Audio.init(); this.togglePhone(); });
       $('btnPlay').addEventListener('click', () => { PC.Audio.init(); this.togglePlay(); });
       $('panelClose').addEventListener('click', () => this.closePanel());
@@ -100,14 +102,14 @@
           St.save(); this.openEarn(); this.updateHUD();
         } else if (b.dataset.go !== undefined) {
           const go = b.dataset.go;
-          if (go === 'earn') this.openEarn();
+          if (go === 'earn') PC.Phone.gotoEarn();
           else if (go === 'fame') this.openFame();
           else if (go === 'gigs') this.openGigBoard();
           else if (go === 'recycle') this.openRecycle();
           else if (go === 'stall') this.openStall();
           else if (go === 'bag') this.openBag();
           else if (go.startsWith('jobs:')) this.openJobs(go.slice(5), '当前场景');
-          else if (go === 'music') this.openMusic();
+          else if (go === 'music') PC.Phone.gotoMusic();
           else if (go === 'phone') this.openPhone();
           else if (go === 'estate') this.openEstate();
           else if (go === 'play') this.openPlay();
@@ -178,8 +180,9 @@
     refreshPhoneBtn() {
       const b = $('btnPhone'); if (!b) return;
       const p = St.d().phone;
-      b.textContent = p && p.pending ? '🛵' : '📱';
-      b.title = p && p.pending ? '手机 · 外卖配送中' : '手机 · 刷帖 / 叫外卖 / 回家（P）';
+      /* HUD 留一个画出来的手机符号，一眼知道这是手机；不是系统 emoji */
+      b.innerHTML = '<span class="hud-phone-sym"></span>' + (p && p.pending ? '外卖' : '手机');
+      b.title = p && p.pending ? '手机 · 外卖配送中' : '手机 · 極刻 / 顺路 / 相机（P）';
       b.classList.toggle('ringing', !!(p && p.pending));
     },
     toast(msg) {
@@ -238,7 +241,8 @@
 
     /* ---- 通用面板 ---- */
     openPanel(title, body, foot) {
-      $('panel').classList.toggle('phone-mode', String(title).indexOf('📱') >= 0);
+      /* v3.16.0：面板标题已去 emoji，手机模式改按「手机」二字判定（兼容旧 📱 标题） */
+      $('panel').classList.toggle('phone-mode', /手机|📱/.test(String(title)));
       this.dialogOpen = false; $('dialog').classList.add('hidden');
       this.panelOpen = true; $('panel').classList.remove('hidden');
       $('panelTitle').textContent = title;
@@ -318,9 +322,8 @@
         '<br>买过 ' + d.stats.bought + ' 件 · 事件 ' + d.stats.events + ' 次 · 进店 ' + d.stats.shops + ' 次</p>';
       h += '<div class="section-t">钱包</div><p style="font-size:.9em">今日赚了 <b>' + U.money(d.earnedToday || 0) + '</b>　累计 <b>' + U.money(d.earnedTotal || 0) + '</b>' +
         '<br>沁银行账户 ' + U.money(d.bank || 0) + '（每日 1.5% 日息）</p>';
-      h += '<button class="mini" style="width:100%;padding:.45em;margin-top:.3em" data-go="earn">💰 打开赚钱渠道总览 →</button>';
-      h += '<button class="mini" style="width:100%;padding:.35em;margin-top:.25em" data-go="music">🎵 配乐区 · 给各场景放音乐 →</button>';
-      h += '<button class="mini" style="width:100%;padding:.35em;margin-top:.25em" data-go="phone">📱 手机 · 刷帖 / 叫外卖 / 回家 →</button>';
+      h += '<button class="mini" style="width:100%;padding:.45em;margin-top:.3em" data-go="earn">赚钱 / 兼职 / 银行 · 去手机里办 →</button>';
+      h += '<button class="mini" style="width:100%;padding:.35em;margin-top:.25em" data-go="phone">手机 · 極刻 / 顺路 / 相机 →</button>';
       this.openPanel('🎒 背包 / 状态', h, '<span>B / I / ESC 关闭</span><span>自动存档已开启</span>');
     },
 

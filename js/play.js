@@ -32,7 +32,7 @@
     { id: 'c_ride',   title: '坐 1 次地铁',      stat: 'ride',   goal: 1,   money: 90,  xp: 25, tip: '曙光路站买票上车' },
     { id: 'c_gacha',  title: '抽 1 次扭蛋',      stat: 'gacha',  goal: 1,   money: 80,  xp: 20, tip: '街边 / 小区 / 地下街都有' },
     { id: 'c_bond',   title: '和 2 位街坊聊聊',  stat: 'bond',   goal: 2,   money: 100, xp: 30, tip: '走到 NPC 旁边按 A' },
-    { id: 'c_estate', title: '回一次家',         stat: 'home',   goal: 1,   money: 90,  xp: 25, tip: '手机里也能一键回家' }
+    { id: 'c_estate', title: '回一次家',         stat: 'home',   goal: 1,   money: 90,  xp: 25, tip: '手机里叫辆顺路车回家' }
   ];
   const BY_CH = Object.create(null); CHALLENGES.forEach(c => BY_CH[c.id] = c);
 
@@ -314,7 +314,7 @@
       (_host && action === 'panel' ? 'app:games' : action) + '">' + label + '</button>';
   }
   function gameShell(inner) {
-    return '<div class="pg-wrap"><div class="pg-head">🎮 无限極街机 · 无限極人生 OS</div>' + inner +
+    return '<div class="pg-wrap"><div class="pg-head">无限極街机 · 无限極人生 OS</div>' + inner +
       '<p style="margin-top:.7em">' + playBtn('panel', _host ? '← 返回手机游戏' : '← 返回人生面板') + '</p></div>';
   }
   function startGame(kind, host) {
@@ -329,7 +329,7 @@
         '<div class="pg-grid">' + _state.cells.map((_, i) =>
           '<button class="pg-cell" data-cell="' + i + '"></button>').join('') + '</div>' +
         '<div class="pg-tip">点亮的 <b style="color:#ffd25a">● 金币 +10</b>，<b style="color:#e2564d">✹ 炸弹 -15</b>。20 秒结束按分换钱。</div>');
-      if (!_host) document.getElementById('panelTitle').textContent = '🎮 街机 · 抢金币';
+      if (!_host) document.getElementById('panelTitle').textContent = '街机 · 抢金币';
       body.onclick = e => {
         const b = e.target.closest('[data-cell]'); if (!b || !_state) return;
         const i = Number(b.dataset.cell), c = _state.cells[i];
@@ -362,7 +362,7 @@
         '<div class="pg-bar"><i id="pgBar"></i></div>' +
         '<div style="text-align:center;margin:.5em 0"><button class="mini" data-play="net">🥅 下网！</button></div>' +
         '<div class="pg-tip">锦鲤来回游，<b>按在中间绿色区</b>得 PERFECT +30，擦边 GOOD +12，空网 0。5 回合结算。</div>');
-      if (!_host) document.getElementById('panelTitle').textContent = '🎣 林景园 · 捞锦鲤';
+      if (!_host) document.getElementById('panelTitle').textContent = '林景园 · 捞锦鲤';
       body.onclick = e => {
         if (!e.target.closest('[data-play="net"]') || !_state || _state.done) return;
         const p = _state.pos, sc = p >= 42 && p <= 58 ? 30 : (p >= 32 && p <= 68 ? 12 : 0);
@@ -409,7 +409,7 @@
     mark('games'); xpAdd(Math.round(score / 4), '街机');
     PC.State.logMsg('街机抢金币得了 ' + score + ' 分，换 ' + U.money(money));
     PC.Audio.sfx('ach'); PC.State.save();
-    if (body) body.innerHTML = '<div class="pg-wrap"><div class="pg-head">🎮 无限極街机</div>' +
+    if (body) body.innerHTML = '<div class="pg-wrap"><div class="pg-head">无限極街机</div>' +
       '<div class="pg-result"><b>时间到！</b><div class="pg-big">' + score + ' 分</div>' +
       '<p>换到 <b>' + U.money(money) + '</b>　历史最佳 ' + (p.best.coins || 0) + ' 分</p>' +
       (embedded ? '<button class="mini" data-ph="game:coins">再玩一局</button> <button class="mini" data-ph="app:games">← 手机游戏</button>'
@@ -430,7 +430,7 @@
     mark('games'); xpAdd(Math.round(score / 4), '捞锦鲤');
     PC.State.logMsg('在林景园捞锦鲤得了 ' + score + ' 分');
     PC.Audio.sfx('ach'); PC.State.save();
-    if (body) body.innerHTML = '<div class="pg-wrap"><div class="pg-head">🎮 无限極街机</div>' +
+    if (body) body.innerHTML = '<div class="pg-wrap"><div class="pg-head">无限極街机</div>' +
       '<div class="pg-result"><b>收网！</b><div class="pg-big">' + score + ' 分</div>' +
       '<p>换到 <b>' + U.money(money) + '</b> · 心情 +6　历史最佳 ' + (p.best.fish || 0) + ' 分</p>' +
       (embedded ? '<button class="mini" data-ph="game:fish">再捞一轮</button> <button class="mini" data-ph="app:games">← 手机游戏</button>'

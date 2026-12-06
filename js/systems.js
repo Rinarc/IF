@@ -67,6 +67,8 @@
       const d = this.data, hh = U.pad2(Math.floor(d.minute / 60) % 24), mm = U.pad2(Math.floor(d.minute % 60));
       d.log.unshift({ t: 'D' + d.day + ' ' + hh + ':' + mm, text });
       if (d.log.length > 60) d.log.length = 60;
+      /* v3.16.0：世界里发生的每一件事，街区里都有人看见并发到極刻 */
+      if (PC.Social && PC.Social.onEvent) { try { PC.Social.onEvent(text); } catch (e) { } }
       if (PC.UI && PC.UI.setTicker) PC.UI.setTicker(text);
     },
     change(key, delta) {

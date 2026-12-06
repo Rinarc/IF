@@ -695,9 +695,85 @@
     D.rect(ctx, x + w - 15, y - 11, 12, 2, '#6b6f8c');
   }
 
+  /* ================================================================
+     曙光路站 · 街面站房（v3.15.4 重做）
+     旧版走通用店铺立面：灯箱 + 橱窗 + 雨棚 + 门口杂物，挤成一团像小店。
+     现在改成「一座下沉式地铁入口」：轨交标识立柱、到站屏、玻璃雨棚、
+     水平台阶、闸机与屏蔽门剪影，元素各归其位，不再叠。
+     ================================================================ */
+  function metroStationEntrance(ctx, b, shop, t, G) {
+    const { x, y, w, h } = G;
+    const night = t.night, tm = t.time || 0;
+    /* 全场景共用一台 24 秒列车钟（与站内 metroLiveTrain 一致） */
+    const ph = ((tm % 24) + 24) % 24;
+    const eta = (ph >= 9 && ph < 16) ? 0 : ph < 9 ? 9 - ph : 33 - ph;
+    const mmss = U.pad2(Math.floor(eta / 60)) + ':' + U.pad2(Math.floor(eta % 60));
+    const dwell = ph >= 9 && ph < 16;
+    /* 石材基座 */
+    D.rect(ctx, x + 4, y + 6, w, h, 'rgba(10,10,30,.22)');
+    D.rect(ctx, x, y, w, h, '#101c33');
+    D.rect(ctx, x + 2, y + 2, w - 4, h - 4, '#1d3557');
+    D.rect(ctx, x + 2, y + 2, w - 4, 3, '#3f6b9c');
+    D.rect(ctx, x + 2, y + h - 5, w - 4, 3, '#0a1426');
+    /* 顶部：标识 + 站名横匾（左右分区，不叠字） */
+    D.rect(ctx, x + 5, y + 6, w - 10, 40, '#0b1a30');
+    D.frame(ctx, x + 5, y + 6, w - 10, 40, '#4e86b8', 1);
+    if (PC.RailLogo) PC.RailLogo.draw(ctx, x + 30, y + 26, 34);
+    D.text(ctx, '曙光路站', x + 56, y + 12, 13, '#fff3c4', 'left', true);
+    D.text(ctx, 'SHUGUANG LU ST  ·  1号线', x + 56, y + 29, 7, '#9fd0ff', 'left');
+    D.text(ctx, '渊迂轨道交通  YUANYU RAIL', x + 56, y + 38, 6, '#7fa8cc', 'left');
+    /* 到站 LED：长条，只放一行 */
+    const ly = y + 50;
+    D.rect(ctx, x + 6, ly, w - 12, 17, '#050c18');
+    D.frame(ctx, x + 6, ly, w - 12, 17, '#1b4e86', 1);
+    D.rect(ctx, x + 8, ly + 2, 3, 13, dwell ? '#4caf7d' : '#ffd25a');
+    D.text(ctx, dwell ? '列车停站中  DWELL  请先下后上' : '1号线 即将到站  ' + mmss,
+      x + 16, ly + 5, 8, dwell ? '#7fe0c8' : '#ffd25a', 'left', true);
+    /* 玻璃雨棚（斜切钢架，只一条） */
+    D.rect(ctx, x - 2, y + 70, w + 4, 7, '#12325c');
+    for (let i = 0; i < w; i += 12) D.line(ctx, x + i, y + 71, x + i + 8, y + 77, 'rgba(200,235,255,.30)', 1);
+    D.rect(ctx, x - 2, y + 70, w + 4, 1, '#8fd0f5');
+    /* 下沉方口 + 水平台阶：越往下越窄越暗 */
+    const px = x + 12, pw = w - 24, py = y + 82, ph2 = h - 88;
+    D.rect(ctx, px - 3, py - 3, pw + 6, ph2 + 5, '#0a1424');
+    D.rect(ctx, px, py, pw, ph2, '#060d1c');
+    for (let i = 0; i < 9; i++) {
+      const k = i / 9, sy = py + 3 + k * (ph2 - 8);
+      const ins = (1 - k) * 9;
+      D.rect(ctx, px + 4 + ins, sy, pw - 8 - ins * 2, 2, 'rgba(140,180,220,' + (.55 - k * .35).toFixed(2) + ')');
+      D.rect(ctx, px + 4 + ins, sy + 2, pw - 8 - ins * 2, 1, '#050a14');
+    }
+    /* 坑口两侧短护栏 + 贴墙灯 */
+    [px - 4, px + pw + 2].forEach(hx => {
+      D.rect(ctx, hx, py + 3, 2, ph2 - 6, '#6b7f96');
+      D.circle(ctx, hx + 1, py + 4, 1.5, night ? '#ffe3a0' : '#c9dff0');
+    });
+    /* 坑底：闸机 + 屏蔽门剪影（说明这是进站口，不是店面） */
+    const gy = py + ph2 - 15;
+    for (let i = 0; i < 3; i++) {
+      const gx = px + 10 + i * (pw - 24) / 3;
+      D.rect(ctx, gx, gy, 12, 9, '#1b3a5e');
+      D.rect(ctx, gx + 2, gy + 2, 8, 2, i === 1 ? '#4caf7d' : '#7fa8cc');
+    }
+    /* 坑底深处：列车进站 / 停站时车灯扫过、隧道灯在流动 */
+    if (ph < 9 || dwell) {
+      const glow = dwell ? .50 : .20 + .18 * Math.sin(tm * 4);
+      D.rect(ctx, px + 4, py + ph2 - 27, pw - 8, 9, 'rgba(255,225,150,' + glow.toFixed(2) + ')');
+      for (let i = 0; i < 4; i++) {
+        const lx = px + 4 + ((i * 26 + tm * 40) % (pw - 8));
+        D.rect(ctx, lx, py + ph2 - 24, 6, 1, 'rgba(255,240,190,.55)');
+      }
+    }
+    D.text(ctx, '⬇ ENTRANCE ①②  ·  票价 2元', x + w / 2, y + h - 9, 7, '#9fd0ff', 'center', true);
+    /* 门前盲道与落影 */
+    D.rect(ctx, x + 5, y + h - 3, w - 10, 2, '#d9b64f');
+    D.rect(ctx, x + 4, y + h + 1, w - 8, 2, 'rgba(10,12,28,.18)');
+  }
+
   function facade(ctx, b, shop, t, G) {
     const { x, y, w, h, base, wall, roof, light } = G;
     if (shop.type === 'school') { schoolFacade(ctx, b, shop, t, G); return; }
+    if (shop.id === 'metro') { metroStationEntrance(ctx, b, shop, t, G); return; }
     const F = FACADES[shop.type] || FACADES.generic;
     const seed = hashId(shop.id || shop.name);
     const C = colsFor(seed);
@@ -815,8 +891,12 @@
       D.rect(ctx, x + 3, sy, w - 6, 31, '#1b1c3a');
       D.rect(ctx, x + 5, sy + 2, w - 10, 27, night || blink ? '#d8e6f0' : '#f4f1e4');
       D.rect(ctx, x + 5, sy + 2, w - 10, 3, F.neon);
-      D.shadowText(ctx, shop.name, x + w / 2, nameY, fitText(ctx, shop.name, w - 18, 10, 6), '#1b1c3a', 'center');
-      D.text(ctx, signWords(shop), x + w / 2, sy + 19, 6, '#3b3b8f', 'center', true);
+      /* 交通类门面统一挂渊迂轨道交通标识 */
+      const rail = ['ticket', 'tramGate', 'tramPlatform', 'metro', 'airport'].indexOf(shop.type) >= 0;
+      if (rail && PC.RailLogo) PC.RailLogo.draw(ctx, x + 17, sy + 15, 22);
+      const tx0 = rail ? x + 32 : x + w / 2, al = rail ? 'left' : 'center';
+      D.shadowText(ctx, shop.name, tx0, nameY, fitText(ctx, shop.name, w - (rail ? 42 : 18), 10, 6), '#1b1c3a', al);
+      D.text(ctx, signWords(shop), tx0, sy + 19, 6, '#3b3b8f', al, true);
     } else { /* board */
       D.rect(ctx, x + 2, sy, w - 4, 30, '#1b1c3a');
       D.rect(ctx, x + 4, sy + 2, w - 8, 26, base);
