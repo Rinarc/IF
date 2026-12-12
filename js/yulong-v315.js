@@ -830,23 +830,40 @@
       '霍尔德比 HONER WARDROBE · ' + n + 'F · ' + (n === 1 ? '男女装 / 自助挑选' : '礼服 / 精选区'), '#e8e0ce');
     s.shop = PC.SHOP_BY_ID.y_wardrobe;
     s.spawn = { x: 20 * T, y: 17 * T };
-    /* 地板 / 墙 / 玻璃外墙 / 吊灯 */
-    s.props.push({ kind: 'yl2WdFloor', x: 0, y: 0, w: 40, h: 24 });
+    /* 地板 / 墙 / 玻璃外墙 / 吊灯（灯光会随昼夜变化） */
+    s.props.push({ kind: 'yl2WdFloor', x: 0, y: 0, w: 40, h: 24, floor: n });
     s.props.push({ kind: 'yl2WdWall', x: 0, y: 0, w: 40, h: 24, floor: n });
     for (let i = 0; i < 5; i++) s.props.push({ kind: 'yl2WdLamp', x: 4 + i * 8, y: 3, w: 6, h: 1 });
-    /* 一排排服装货架（琳琅满目） */
-    [[3, 6], [10, 6], [17, 6], [24, 6], [31, 6],
-     [3, 13], [10, 13], [17, 13], [24, 13], [31, 13]].forEach((q, i) => {
-      s.props.push({ kind: 'yl2WdRack', x: q[0], y: q[1], w: 6, h: 3, seed: i + n * 13 });
+    /* 十排货架按 A~F 六区摆开：每排上方有分区吊牌、侧面有价签，
+       货架前的过道各有一个「按 A 试这一区」导购点。 */
+    const slots = n === 1 ? RACK_SLOTS_1 : RACK_SLOTS_2;
+    const RACKS = [[3, 6], [10, 6], [17, 6], [24, 6], [31, 6],
+                   [3, 13], [10, 13], [17, 13], [24, 13], [31, 13]];
+    RACKS.forEach((q, i) => {
+      const slot = slots[i], z = zoneOf(slot);
+      s.props.push({ kind: 'yl2WdZone', x: q[0], y: q[1] - 1, w: 6, h: 1, slot });
+      s.props.push({ kind: 'yl2WdRack', x: q[0], y: q[1], w: 6, h: 3, seed: i + n * 13, slot });
       fillSolid(s, { x: q[0], y: q[1], w: 6, h: 2 });
+      P(s, 'wdShelf_' + n + '_' + i, 'avatarShelf', q[0] + 3, q[1] + 3,
+        '🛍 ' + n + 'F ' + z.no + ' 区 · ' + z.cn + '货架 · 按 A 试这一区',
+        { slot, floor: n });
     });
-    /* 挂衣杆 / 叠衣台 / 模特 / 镜子 */
-    s.props.push({ kind: 'yl2WdHanger', x: 3, y: 10, w: 12, h: 2, seed: n });
-    s.props.push({ kind: 'yl2WdHanger', x: 25, y: 10, w: 12, h: 2, seed: n + 4 });
+    /* 挂衣杆 / 叠衣台 / 真人模特 / 全身镜（镜里映出主角当前这身） */
+    s.props.push({ kind: 'yl2WdHanger', x: 3, y: 10, w: 12, h: 2, seed: n, slot: 'top' });
+    s.props.push({ kind: 'yl2WdHanger', x: 25, y: 10, w: 12, h: 2, seed: n + 4, slot: 'shoes' });
     s.props.push({ kind: 'yl2WdTable', x: 16, y: 10, w: 8, h: 3 });
     fillSolid(s, { x: 16, y: 10, w: 8, h: 2 });
-    [[8, 17], [30, 17]].forEach((q, i) => s.props.push({ kind: 'yl2WdMannequin', x: q[0], y: q[1], w: 2, h: 3, seed: i + n }));
+    [[8, 17, 'top'], [30, 17, 'hat']].forEach((q, i) =>
+      s.props.push({ kind: 'yl2WdMannequin', x: q[0], y: q[1], w: 2, h: 3, seed: i + n, slot: q[2] }));
     s.props.push({ kind: 'yl2WdMirror', x: 36, y: 10, w: 2, h: 4 });
+    /* 促销立牌 / 购物篮堆 / 一米线 / 海报 */
+    s.props.push({ kind: 'yl2WdSale', x: 1, y: 16, w: 3, h: 4,
+      title: 'SALE', line1: '自助挑选', line2: '试穿免费', line3: '买下即存档' });
+    s.props.push({ kind: 'yl2WdSale', x: 37, y: 15, w: 3, h: 4,
+      title: 'NEW', line1: '56 件新款', line2: '六区可试', line3: '搭配可存档' });
+    s.props.push({ kind: 'yl2WdBasket', x: 13, y: 20, w: 2, h: 2 });
+    s.props.push({ kind: 'yl2WdLine', x: 17, y: 23, w: 8, h: 1 });
+    s.props.push({ kind: 'yl2WdPoster', x: 2, y: 1, w: 12, h: 3, floor: n });
     /* 试衣间 3 间（2F 也有一排） */
     [3, 6, 9].forEach((fx, i) => {
       s.props.push({ kind: 'yl2WdFitting', x: fx, y: 19, w: 3, h: 3, idx: i, floor: n });
@@ -855,21 +872,21 @@
     /* 自动扶梯 */
     s.props.push({ kind: 'yl2WdEsc', x: 33, y: 18, w: 6, h: 4, up: n === 1 });
     fillSolid(s, { x: 33, y: 18, w: 6, h: 2 });
-    /* 收银台 */
+    /* 收银台：POS / 购物袋 / 会员牌 / 一米线 */
     s.props.push({ kind: 'yl2WdCounter', x: 16, y: 20, w: 10, h: 2, floor: n });
     fillSolid(s, { x: 16, y: 20, w: 10, h: 2 });
-    /* 海报 / 购物篮 / 顾客 */
-    s.props.push({ kind: 'yl2WdPoster', x: 2, y: 1, w: 12, h: 3, floor: n });
-    s.props.push({ kind: 'yl2WdBasket', x: 13, y: 20, w: 2, h: 2 });
     if (n === 2) {
-      s.props.push({ kind: 'yl2WdGown', x: 12, y: 16, w: 12, h: 3 });
-      s.props.push({ kind: 'yl2WdGown', x: 26, y: 16, w: 6, h: 3 });
+      s.props.push({ kind: 'yl2WdDisplay', x: 12, y: 16, w: 8, h: 3 });
+      s.props.push({ kind: 'yl2WdGown', x: 24, y: 16, w: 8, h: 3 });
     }
     s.props.push({ kind: 'yl2WdPeople', x: 0, y: 0, w: 40, h: 24 });
-    /* 交互点 */
-    P(s, 'wdCounter', 'counter', 21, 22, n === 1 ? '🛍 1F 收银台 · 打开霍尔德比货架' : '🛍 2F 收银台 · 挑礼服 / 打开货架');
-    P(s, 'wdFitting', 'fittingRoom', 4, 22, '🚪 试衣间 · 挑一件试试', { floor: n });
-    P(s, 'wdMirror', 'fittingRoom', 37, 12, '🪞 全身镜 · 照照今天这身', { floor: n, mirror: true });
+    /* 交互点：收银台开衣柜 / 试衣间进独立场景 / 店员导购 / 小票 / 楼层 / 出店 */
+    P(s, 'wdCounter', 'avatarShop', 21, 22,
+      n === 1 ? '🛍 1F 收银台 · 打开形象衣柜（56 件可试穿）' : '🛍 2F 收银台 · 形象衣柜 / 礼服精选');
+    P(s, 'wdFitting', 'fittingRoom', 4, 22, '🚪 进试衣间 · 帘子后面换衣服', { floor: n });
+    P(s, 'wdMirror', 'fittingRoom', 37, 12, '🪞 全身镜 · 照照今天这身（打开衣柜）', { floor: n, mirror: true });
+    P(s, 'wdGuide', 'avatarGuide', 22, 18, '🧑‍✂️ 店员 · 让 ta 推荐今天穿什么');
+    P(s, 'wdReceipt', 'avatarReceipt', 28, 22, '🧾 收银台 · 看看购物小票');
     if (n === 1) {
       P(s, 'wdUp', 'wardrobeFloor', 36, 21, '🛗 自动扶梯 ↑ 2F 礼服 / 精选区', { to: 2 });
       P(s, 'wdExit', 'exit', 14, 22, '⬅ 走出霍尔德比 · 回到迂龙路');
@@ -880,6 +897,7 @@
     NPC(s, '店员 · 叠衣', '#c05b86', 22, 19, null);
     NPC(s, '挑衣服的顾客', '#4b8fb5', 12, 18, [[12, 18], [20, 18], [20, 16], [12, 16]]);
     NPC(s, '拿购物篮的顾客', '#d99b1f', 28, 18, null);
+    NPC(s, '拎购物袋的顾客', '#8f4b6b', 34, 17, [[34, 17], [30, 17], [30, 18], [34, 17]]);
     return s;
   }
 
@@ -918,121 +936,270 @@
   }
 
   /* ---- 室内绘制 ---- */
-  function wdFloor(ctx, x, y, w, h) {
-    R(ctx, x, y, w, h, '#e8e0ce');
+  /* ================================================================
+     v3.18.1 · 霍尔德比室内精绘：分区导视 / 吊牌 / 价签 / 促销立牌 /
+     玻璃橱窗反光 / 购物篮堆 / 一米线 / POS 收银 / 真人模特 / 镜中主角。
+     prop 仍走 yl2Wd* 前缀，场景 id 与旧交互点一个不改。
+     ================================================================ */
+  const ZONE = {
+    top:    { cn: '上衣', en: 'TOPS',      no: 'A', col: '#4caf7d', price: '¥12 起' },
+    bottom: { cn: '下装', en: 'BOTTOMS',   no: 'B', col: '#4b8fb5', price: '¥24 起' },
+    hat:    { cn: '帽子', en: 'HEADWEAR',  no: 'C', col: '#d99b1f', price: '¥14 起' },
+    shoes:  { cn: '鞋子', en: 'SHOES',     no: 'D', col: '#b62026', price: '¥18 起' },
+    belt:   { cn: '腰带', en: 'BELTS',     no: 'E', col: '#8a6a3e', price: '¥14 起' },
+    acc:    { cn: '配饰', en: 'ACCESSORY', no: 'F', col: '#c05b86', price: '¥22 起' }
+  };
+  const ZCL = ['#e89ab0', '#e2564d', '#d99b1f', '#4caf7d', '#4fb8a8', '#4b8fb5',
+               '#5b4fb3', '#8f4b6b', '#6b6b8c', '#f4f1e4', '#26263a', '#c2a878'];
+  const zoneOf = k => ZONE[k] || ZONE.top;
+  /* 按分区摆一排货架：1F 六区全覆盖，2F 是精选复刻 */
+  const RACK_SLOTS_1 = ['top', 'top', 'bottom', 'shoes', 'hat',
+                        'bottom', 'acc', 'belt', 'shoes', 'top'];
+  const RACK_SLOTS_2 = ['top', 'acc', 'top', 'bottom', 'shoes',
+                        'hat', 'belt', 'acc', 'top', 'bottom'];
+
+  function wdFloor(ctx, x, y, w, h, floor, t) {
+    grad(ctx, x, y, w, h, '#f2ecdd', '#ded4be');
     for (let j = 0; j < h; j += 16) for (let i = 0; i < w; i += 16) {
-      R(ctx, x + i, y + j, 15, 15, (i / 16 + j / 16) % 2 ? '#eee7d6' : '#e3dbc8');
-      R(ctx, x + i, y + j, 15, 1, 'rgba(255,255,255,.45)');
-      L(ctx, x + i, y + j, x + i, y + j + 15, 'rgba(160,140,110,.22)', 1);
+      const odd = (i / 16 + j / 16) % 2;
+      R(ctx, x + i, y + j, 15, 15, odd ? '#efe8d8' : '#e5ddca');
+      R(ctx, x + i, y + j, 15, 1, 'rgba(255,255,255,.58)');
+      R(ctx, x + i, y + j, 1, 15, 'rgba(255,255,255,.30)');
+      L(ctx, x + i, y + j + 15, x + i + 15, y + j + 15, 'rgba(150,128,96,.16)', 1);
+      L(ctx, x + i + 15, y + j, x + i + 15, y + j + 15, 'rgba(150,128,96,.14)', 1);
     }
-    dots(ctx, x, y, w, h, 'rgba(120,100,70,.08)', 5, .90);
+    dots(ctx, x, y, w, h, 'rgba(120,100,70,.07)', 5, .92);
+    /* 五盏灯下的暖光斑 */
+    for (let i = 0; i < 5; i++) {
+      const lx = x + (4 + i * 8) * T + 3 * T;
+      const g = ctx.createRadialGradient(lx, y + 9 * T, 8, lx, y + 9 * T, 7 * T);
+      g.addColorStop(0, 'rgba(255,238,186,.20)'); g.addColorStop(1, 'rgba(255,238,186,0)');
+      ctx.fillStyle = g; ctx.fillRect(lx - 7 * T, y + 2 * T, 14 * T, 14 * T);
+    }
+    /* 两条逛购动线：金色虚线 + 分区提示 */
+    [9, 16].forEach((ty, k) => {
+      const ly = y + ty * T;
+      R(ctx, x + T, ly, w - 2 * T, 1, 'rgba(200,160,90,.38)');
+      for (let i = 0; i < w; i += 24) R(ctx, x + i, ly - 1, 10, 3, 'rgba(255,210,90,.55)');
+      X(ctx, k === 0 ? '◀  A / B / C 区  ·  自助挑选' : '◀  D / E / F 区  ·  试穿免费',
+        x + 2 * T, ly - 9, 5, 'rgba(120,96,60,.78)');
+    });
+    /* 入口欢迎地毯 */
+    const mx = x + 13 * T, my = y + 22.2 * T;
+    R(ctx, mx - 1, my - 1, 14 * T + 2, 22, '#8a3a3a');
+    R(ctx, mx, my, 14 * T, 20, '#a8413f');
+    F(ctx, mx + 3, my + 3, 14 * T - 6, 14, '#d8b25a', 1);
+    X(ctx, 'WELCOME · HONER WARDROBE', mx + 7 * T, my + 6, 7, '#ffe6a0', 'center', true);
+    X(ctx, floor === 2 ? '2F 礼服精选' : '1F 男女装 · 自助挑选',
+      mx + 7 * T, my + 14, 5, 'rgba(255,230,160,.88)', 'center');
+    if (t && t.night) R(ctx, x, y, w, h, 'rgba(20,24,50,.08)');
   }
-  function wdWall(ctx, x, y, w, h, floor) {
-    /* 上墙：米白 + 品牌色带；下墙：玻璃外墙（能看见街） */
-    R(ctx, x, y, w, 3 * T, '#f0ece0');
-    R(ctx, x, y + 3 * T - 4, w, 4, '#c9b071');
-    R(ctx, x, y + 3 * T, w, 3, '#8a6540');
-    for (let i = 0; i < w; i += 4 * T) {
-      R(ctx, x + i, y + 4, 3, 3 * T - 8, '#d9d2c0');
-      X(ctx, floor === 1 ? 'HONER' : '2F', x + i + 8, y + 12, 6, '#a08a5b', 'left', true);
+
+  function wdWall(ctx, x, y, w, h, floor, t) {
+    const wallH = 3 * T;
+    grad(ctx, x, y, w, wallH, '#f8f4ea', '#e9e2d2');
+    for (let i = 0; i < w; i += 2 * T) {
+      R(ctx, x + i, y, 2, wallH, 'rgba(160,135,95,.20)');
+      R(ctx, x + i + 2, y, 1, wallH, 'rgba(255,255,255,.55)');
     }
-    /* 玻璃窗带 */
-    R(ctx, x + 2, y + 6, w - 4, 3 * T - 12, '#3b5a78');
+    R(ctx, x, y + wallH - 5, w, 5, '#c9b071');
+    R(ctx, x, y + wallH - 2, w, 2, '#8a6540');
+    /* 品牌 LOGO 墙 */
+    R(ctx, x + 8, y + 6, 9 * T, 30, '#2a2a5e');
+    F(ctx, x + 8, y + 6, 9 * T, 30, GOLDD, 1);
+    X(ctx, 'HONER', x + 8 + 4.5 * T, y + 11, 10, GOLD2, 'center', true);
+    X(ctx, 'WARDROBE', x + 8 + 4.5 * T, y + 24, 6, '#c3bfff', 'center');
+    /* 楼层分区导视牌：六格色块，跟货架吊牌一一对应 */
+    const bx = x + 18 * T, bw = 20 * T;
+    R(ctx, bx, y + 6, bw, 30, 'rgba(255,255,255,.80)');
+    F(ctx, bx, y + 6, bw, 30, '#c9b071', 1);
+    X(ctx, floor === 1 ? '1F  FLOOR GUIDE' : '2F  SELECTION', bx + 4, y + 9, 5, '#6b5433', 'left', true);
+    Object.keys(ZONE).forEach((k, i) => {
+      const z = ZONE[k], cw = (bw - 12) / 6;
+      R(ctx, bx + 4 + i * cw, y + 17, cw - 3, 13, z.col);
+      X(ctx, z.no + ' ' + z.cn, bx + 4 + i * cw + (cw - 3) / 2, y + 19, 5, '#fff', 'center', true);
+    });
+    /* 玻璃外墙：街景剪影 + 窗框 + 斜反光 */
+    const gy = y + 6, gh = wallH - 12;
+    R(ctx, x + 2, gy, w - 4, gh, '#3b5a78');
     for (let i = 0; i < w - 6; i += 4 * T) {
-      grad(ctx, x + 4 + i, y + 8, 4 * T - 6, 3 * T - 16, 'rgba(160,205,235,.55)', 'rgba(40,80,120,.35)', false);
-      L(ctx, x + 6 + i, y + 3 * T - 10, x + 4 * T, y + 10, 'rgba(255,255,255,.30)', 1);
+      const gx = x + 4 + i;
+      grad(ctx, gx, gy, 4 * T - 6, gh, 'rgba(182,218,240,.72)', 'rgba(48,88,128,.55)');
+      for (let b = 0; b < 4; b++) {
+        const bh = 8 + ((i / (4 * T) + b * 3) % 5) * 4;
+        R(ctx, gx + 6 + b * 14, gy + gh - bh, 9, bh, 'rgba(52,72,102,.38)');
+      }
+      L(ctx, gx + 4, gy + gh - 8, gx + 4 * T - 10, gy + 4, 'rgba(255,255,255,.32)', 2);
+      F(ctx, gx, gy, 4 * T - 6, gh, 'rgba(255,255,255,.16)', 1);
     }
+    for (let i = 0; i <= w; i += 4 * T) R(ctx, x + i, gy, 2, gh, '#d8cdb4');
+    /* 下墙踢脚 */
     R(ctx, x, y + h - 2 * T, w, 2 * T, '#ddd5c2');
     R(ctx, x, y + h - 2 * T, w, 3, '#c9b071');
   }
+
   function wdLamp(ctx, x, y, w, h, t) {
-    R(ctx, x, y, w, 3, '#eef4f8'); R(ctx, x, y, w, 1, '#fff');
-    R(ctx, x, y + 3, w, 5, 'rgba(255,240,190,.10)');
-    if (t.night) R(ctx, x - 3, y + 3, w + 6, 12, 'rgba(255,235,170,.08)');
+    R(ctx, x - 2, y - 2, w + 4, 3, '#c9b071');
+    R(ctx, x, y, w, 3, '#f6fbff'); R(ctx, x, y, w, 1, '#fff');
+    const g = ctx.createLinearGradient(x, y + 3, x, y + 3 + 6 * T);
+    g.addColorStop(0, 'rgba(255,240,196,.22)'); g.addColorStop(1, 'rgba(255,240,196,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(x + 2, y + 3); ctx.lineTo(x + w - 2, y + 3);
+    ctx.lineTo(x + w + 3 * T, y + 3 + 6 * T); ctx.lineTo(x - 3 * T, y + 3 + 6 * T); ctx.fill();
+    if (t && t.night) R(ctx, x - 3, y + 3, w + 6, 12, 'rgba(255,235,170,.12)');
   }
-  function wdRack(ctx, x, y, w, h, seed, t) {
-    /* 货架：木框 + 叠放整齐的衣服（每层 5 件，颜色交错） + 价签 */
-    R(ctx, x + 2, y + 3, w, h, 'rgba(80,60,40,.25)');
-    R(ctx, x, y, w, h, '#8a6540'); R(ctx, x + 2, y + 2, w - 4, h - 4, '#c9a97e');
-    R(ctx, x + 2, y + 2, w - 4, 3, '#e6cfa8');
-    const rows = 3;
+
+  function wdZone(ctx, p) {
+    const x = p.x * T, y = p.y * T, w = (p.w || 6) * T;
+    const z = zoneOf(p.slot);
+    R(ctx, x + 1, y + 2, w, 16, 'rgba(30,24,16,.28)');
+    R(ctx, x, y, w, 16, z.col);
+    R(ctx, x, y, w, 2, 'rgba(255,255,255,.55)');
+    R(ctx, x, y + 14, w, 2, 'rgba(0,0,0,.20)');
+    X(ctx, z.no + ' · ' + z.cn, x + 5, y + 3, 7, '#fff', 'left', true);
+    X(ctx, z.en, x + w - 5, y + 4, 5, 'rgba(255,255,255,.88)', 'right');
+  }
+
+  function wdRack(ctx, x, y, w, h, seed, t, slot) {
+    const z = zoneOf(slot);
+    R(ctx, x + 3, y + 4, w, h, 'rgba(70,50,32,.26)');
+    R(ctx, x, y, w, h, '#7b5838'); R(ctx, x + 2, y + 2, w - 4, h - 4, '#c9a97e');
+    R(ctx, x + 2, y + 2, w - 4, 3, '#e8d3ad');
+    R(ctx, x + 2, y + h - 4, w - 4, 2, '#6b4a2f');
+    const rows = 3, rowH = (h - 12) / rows;
     for (let r = 0; r < rows; r++) {
-      const ry = y + 5 + r * (h - 8) / rows;
-      R(ctx, x + 2, ry, w - 4, 1, '#6b4a2f');
-      for (let i = 0; i < 5; i++) {
-        const cx = x + 4 + i * (w - 8) / 5, cw = (w - 10) / 5;
-        const col = CL[(seed * 3 + r * 2 + i) % CL.length];
-        R(ctx, cx, ry + 1, cw, (h - 8) / rows - 2, col);
-        R(ctx, cx, ry + 1, cw, 2, 'rgba(255,255,255,.35)');
-        R(ctx, cx + 1, ry + 4, cw - 2, 1, 'rgba(0,0,0,.15)');
-        if (i % 2 === 0) R(ctx, cx + 2, ry + 6, cw - 4, 1, 'rgba(255,255,255,.18)');
+      const ry = y + 6 + r * rowH;
+      R(ctx, x + 3, ry + rowH - 1, w - 6, 1, '#6b4a2f');
+      for (let i = 0; i < 6; i++) {
+        const cw = (w - 10) / 6, cx = x + 4 + i * cw;
+        const col = ZCL[(seed * 5 + r * 3 + i) % ZCL.length];
+        R(ctx, cx, ry + 1, cw - 2, rowH - 3, col);
+        R(ctx, cx, ry + 1, cw - 2, 2, 'rgba(255,255,255,.42)');
+        R(ctx, cx + 2, ry + 2, 4, 1, 'rgba(255,255,255,.30)');
+        L(ctx, cx + 1, ry + 5, cx + cw - 3, ry + 5, 'rgba(0,0,0,.14)', 1);
+        if (i % 2 === 0) R(ctx, cx + 3, ry + 7, cw - 8, 1, 'rgba(255,255,255,.22)');
       }
     }
     /* 价签 */
-    R(ctx, x + w - 14, y + h - 9, 12, 7, '#f4f1e4');
-    X(ctx, '¥89', x + w - 8, y + h - 8, 5, '#b62026', 'center', true);
+    R(ctx, x + w - 15, y + h - 11, 14, 9, '#f4f1e4');
+    F(ctx, x + w - 15, y + h - 11, 14, 9, '#c9b071', 1);
+    X(ctx, z.price, x + w - 8, y + h - 9, 5, '#b62026', 'center', true);
+    /* 吊牌挂杆 */
+    R(ctx, x + 1, y - 7, w - 2, 2, '#8a97a4');
+    R(ctx, x + w / 2 - 1, y - 7, 2, 7, '#8a97a4');
   }
-  function wdHanger(ctx, x, y, w, h, seed) {
-    /* 挂衣杆：一排挂着的衣服（衣架 + 领口 + 袖子） */
-    R(ctx, x, y + 2, w, 2, '#8a97a4'); R(ctx, x + 2, y, 2, 4, '#8a97a4'); R(ctx, x + w - 4, y, 2, 4, '#8a97a4');
-    const n = Math.floor(w / 12);
+
+  function wdHanger(ctx, x, y, w, h, seed, slot) {
+    const z = zoneOf(slot);
+    R(ctx, x, y + 2, w, 3, '#8a97a4'); R(ctx, x, y + 2, w, 1, '#d8e0e8');
+    R(ctx, x + 2, y, 2, 5, '#8a97a4'); R(ctx, x + w - 4, y, 2, 5, '#8a97a4');
+    const n = Math.max(4, Math.floor(w / 14)), gh = h - 8;
     for (let i = 0; i < n; i++) {
-      const gx = x + 4 + i * (w - 8) / n, col = CL[(seed * 2 + i) % CL.length];
-      L(ctx, gx + 4, y + 3, gx + 4, y + 7, '#c9c6b4', 1);
-      R(ctx, gx, y + 7, 9, h - 10, col);
-      R(ctx, gx + 3, y + 6, 3, 3, 'rgba(255,255,255,.35)');
-      R(ctx, gx - 2, y + 9, 3, 8, col); R(ctx, gx + 8, y + 9, 3, 8, col);
-      R(ctx, gx, y + 7, 9, 1, 'rgba(255,255,255,.30)');
+      const gx = x + 4 + i * (w - 8) / n, col = ZCL[(seed * 2 + i * 3) % ZCL.length];
+      L(ctx, gx + 5, y + 3, gx + 5, y + 6, '#d8d4c0', 1);
+      L(ctx, gx + 5, y + 6, gx + 1, y + 9, '#d8d4c0', 1);
+      L(ctx, gx + 5, y + 6, gx + 9, y + 9, '#d8d4c0', 1);
+      R(ctx, gx, y + 9, 11, gh, col);
+      R(ctx, gx + 4, y + 8, 3, 2, 'rgba(255,255,255,.55)');
+      R(ctx, gx - 2, y + 11, 3, 9, col); R(ctx, gx + 10, y + 11, 3, 9, col);
+      R(ctx, gx, y + 9, 11, 1, 'rgba(255,255,255,.32)');
+      L(ctx, gx + 5, y + 12, gx + 5, y + 9 + gh, 'rgba(0,0,0,.12)', 1);
+      R(ctx, gx + 11, y + 12, 4, 5, '#f4f1e4');
+      X(ctx, z.no, gx + 13, y + 13, 4, '#b62026', 'center', true);
     }
   }
+
   function wdTable(ctx, x, y, w, h) {
-    R(ctx, x + 2, y + 4, w, h, 'rgba(80,60,40,.25)');
-    R(ctx, x, y, w, h, '#a8815a'); R(ctx, x + 1, y + 1, w - 2, h - 2, '#e2cba4');
-    /* 金字塔叠衣 */
+    R(ctx, x + 3, y + 5, w, h, 'rgba(70,50,32,.26)');
+    R(ctx, x, y, w, h, '#8a6540'); R(ctx, x + 1, y + 1, w - 2, h - 2, '#e2cba4');
+    R(ctx, x + 1, y + 1, w - 2, 3, '#f4e2bd'); R(ctx, x, y + h - 4, w, 4, '#6b4a2f');
     for (let r = 0; r < 4; r++) {
-      const n = 4 - r, cw = (w - 10) / 4;
+      const n = 4 - r, cw = (w - 12) / 4;
       for (let i = 0; i < n; i++) {
-        const cx = x + 5 + i * cw + r * cw / 2, cy = y + 3 + r * 6;
-        R(ctx, cx, cy, cw - 3, 5, CL[(r + i * 2) % CL.length]);
-        R(ctx, cx, cy, cw - 3, 1, 'rgba(255,255,255,.40)');
+        const cx = x + 6 + i * cw + r * cw / 2, cy = y + 5 + r * 7;
+        const col = ZCL[(r * 3 + i * 2) % ZCL.length];
+        R(ctx, cx, cy, cw - 3, 6, col);
+        R(ctx, cx, cy, cw - 3, 1, 'rgba(255,255,255,.55)');
+        R(ctx, cx + 2, cy + 1, 4, 1, 'rgba(255,255,255,.35)');
+        L(ctx, cx, cy + 6, cx + cw - 3, cy + 6, 'rgba(0,0,0,.18)', 1);
       }
     }
-    R(ctx, x + w / 2 - 8, y + h - 8, 16, 7, '#f4f1e4');
-    X(ctx, '¥128', x + w / 2, y + h - 7, 5, '#b62026', 'center', true);
+    const px = x + w / 2 - 14;
+    R(ctx, px, y - 14, 28, 13, '#b62026'); F(ctx, px, y - 14, 28, 13, GOLDD, 1);
+    X(ctx, '今日推荐', px + 14, y - 12, 6, '#fff3c4', 'center', true);
+    X(ctx, 'STAFF PICK', px + 14, y - 6, 4, 'rgba(255,230,160,.9)', 'center');
+    R(ctx, x + w / 2 - 1, y - 1, 2, 3, '#8a6540');
+    R(ctx, x + w / 2 - 9, y + h - 10, 18, 8, '#f4f1e4');
+    X(ctx, '¥128', x + w / 2, y + h - 9, 5, '#b62026', 'center', true);
   }
-  function wdMannequin(ctx, x, y, w, h, seed) {
-    const col = CL[(seed * 3 + 1) % CL.length];
-    R(ctx, x + 2, y + h - 3, w + 2, 3, 'rgba(80,60,40,.25)');
-    O(ctx, x + w / 2, y + 2, 4, '#e8c9a0');
-    R(ctx, x + 2, y + 7, w, 10, col);
-    R(ctx, x, y + 8, 3, 12, col); R(ctx, x + w - 1, y + 8, 3, 12, col);
-    R(ctx, x + 3, y + 17, 3, 10, '#3a3a42'); R(ctx, x + w - 4, y + 17, 3, 10, '#3a3a42');
-    R(ctx, x + 2, y + 7, w, 1, 'rgba(255,255,255,.35)');
-    X(ctx, 'NEW', x + w / 2, y + 12, 5, '#fff', 'center', true);
+
+  function wdMannequin(ctx, p, t) {
+    const x = p.x * T, y = p.y * T, w = (p.w || 2) * T, h = (p.h || 3) * T;
+    const slot = p.slot || 'top', seed = p.seed || 0;
+    const g = ctx.createRadialGradient(x + w / 2, y - 10, 2, x + w / 2, y + h / 2, w * 2.2);
+    g.addColorStop(0, 'rgba(255,240,198,.30)'); g.addColorStop(1, 'rgba(255,240,198,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - w, y - 20, w * 3, h + 30);
+    R(ctx, x + 2, y + h - 5, w + 2, 5, '#8a6540');
+    R(ctx, x + 4, y + h - 4, w - 2, 2, '#e2cba4');
+    /* 模特穿的就是衣柜里能买到的那一件，跟预览同一个绘制引擎 */
+    const pool = (PC.AvatarData && PC.AvatarData.inSlot(slot)) || [];
+    const pick = pool[seed % Math.max(1, pool.length)];
+    const eq = { top: '', bottom: '', hat: '', shoes: '', belt: '', acc: '',
+                 hair: 'hair_bob', hairColor: 'hc_black' };
+    if (pick) eq[slot] = pick.id;
+    if (!eq.top) eq.top = 'top_tee';
+    if (!eq.bottom) eq.bottom = 'bottom_jeans';
+    if (!eq.shoes) eq.shoes = 'shoes_canvas';
+    const sc = Math.max(1.4, Math.min(w / 14, h / 20));
+    try {
+      PC.Avatar.paint(ctx, x + w / 2 - 6 * sc, y + h - 17 * sc, 0, 0,
+        { gender: seed % 2 ? 'f' : 'm', eq, skin: '#e8c9a0' }, sc);
+    } catch (e) { }
+    R(ctx, x - 4, y + h + 2, w + 8, 9, '#2a2a5e');
+    X(ctx, 'STAFF PICK', x + w / 2, y + h + 3, 5, GOLD2, 'center', true);
   }
-  function wdMirror(ctx, x, y, w, h) {
-    R(ctx, x + 1, y + 2, w, h, 'rgba(80,60,40,.25)');
-    R(ctx, x, y, w, h, '#c9b071'); R(ctx, x + 2, y + 2, w - 4, h - 4, '#b8d4e4');
-    L(ctx, x + 3, y + h - 6, x + w - 4, y + 3, 'rgba(255,255,255,.55)', 2);
-    R(ctx, x + 2, y + 2, 2, h - 4, 'rgba(255,255,255,.35)');
+
+  function wdMirror(ctx, p) {
+    const x = p.x * T, y = p.y * T, w = (p.w || 2) * T, h = (p.h || 4) * T;
+    R(ctx, x + 2, y + 3, w, h, 'rgba(60,44,28,.28)');
+    R(ctx, x, y, w, h, '#c9b071'); R(ctx, x + 2, y + 2, w - 4, h - 4, '#a9c8d8');
+    grad(ctx, x + 2, y + 2, w - 4, h - 4, '#dbeef4', '#8fb4c8');
+    ctx.save(); ctx.beginPath(); ctx.rect(x + 2, y + 2, w - 4, h - 4); ctx.clip();
+    const sc = Math.min(w / 16, h / 20);
+    try {
+      const a = PC.Avatar.state();
+      PC.Avatar.paint(ctx, x + w / 2 - 6 * sc, y + h / 2 - 8 * sc, 0, 0,
+        { eq: a.eq, gender: a.gender, skin: '#f2c39a' }, sc);
+    } catch (e) { }
+    L(ctx, x + 4, y + h - 6, x + w - 5, y + 4, 'rgba(255,255,255,.42)', 2);
+    R(ctx, x + 2, y + 2, w - 4, 2, 'rgba(255,255,255,.60)');
+    ctx.restore();
+    F(ctx, x, y, w, h, '#e6d3a8', 1);
+    X(ctx, '全身镜', x + w / 2, y + h + 2, 5, '#6b5433', 'center');
   }
+
   function wdFitting(ctx, x, y, w, h, idx, t) {
-    /* 试衣间：隔板 + 帘子 + 标牌 + 使用中灯 + 门缝 */
-    R(ctx, x + 2, y + 2, w, h, 'rgba(80,60,40,.25)');
-    R(ctx, x, y, w, h, '#8a6540'); R(ctx, x + 2, y + 2, w - 4, h - 4, '#c9a97e');
     const used = Math.floor((t.time || 0) / 4) % 3 === idx;
-    R(ctx, x + 3, y + 4, w - 6, h - 7, used ? '#b5503c' : '#d99b1f');
-    for (let i = 0; i < 4; i++) {
-      L(ctx, x + 4 + i * (w - 8) / 4, y + 4, x + 4 + i * (w - 8) / 4, y + h - 3, 'rgba(255,255,255,.20)', 1);
-      L(ctx, x + 5 + i * (w - 8) / 4, y + 4, x + 5 + i * (w - 8) / 4, y + h - 3, 'rgba(90,50,30,.20)', 1);
+    R(ctx, x + 2, y + 2, w, h, 'rgba(60,40,28,.28)');
+    R(ctx, x, y, w, h, '#7b5838'); R(ctx, x + 2, y + 2, w - 4, h - 4, '#c9a97e');
+    const col = used ? '#a8413f' : (idx === 1 ? '#3b5a8f' : '#4c7a6b');
+    R(ctx, x + 3, y + 4, w - 6, h - 7, col);
+    for (let i = 0; i < 6; i++) {
+      const dx = x + 4 + i * (w - 8) / 6;
+      L(ctx, dx, y + 4, dx, y + h - 3, 'rgba(255,255,255,.16)', 1);
+      L(ctx, dx + 1, y + 4, dx + 1, y + h - 3, 'rgba(50,26,16,.22)', 1);
     }
-    R(ctx, x, y - 5, w, 5, '#2a2a3a');
-    X(ctx, used ? '使用中' : '试衣间', x + w / 2, y - 5, 5, used ? '#ff9a8a' : '#fff3c4', 'center', true);
-    O(ctx, x + w - 3, y - 3, 1.6, used ? '#ff4a3a' : '#7fffa8');
-    X(ctx, 'FITTING', x + w / 2, y + h + 1, 5, '#5a4a3a', 'center');
+    R(ctx, x + 3, y + h - 8, w - 6, 3, 'rgba(0,0,0,.18)');
+    R(ctx, x, y - 6, w, 6, '#2a2a3a');
+    X(ctx, used ? '使用中' : '试衣间', x + w / 2, y - 6, 5, used ? '#ff9a8a' : '#fff3c4', 'center', true);
+    O(ctx, x + w - 4, y - 3, 1.8, used ? '#ff4a3a' : '#7fffa8');
+    R(ctx, x + w / 2 - 1, y + 4, 2, h - 7, 'rgba(0,0,0,.18)');
+    R(ctx, x - 2, y + h, w + 4, 4, 'rgba(160,120,70,.35)');
+    X(ctx, 'FITTING ' + (idx + 1), x + w / 2, y + h + 1, 5, '#5a4a3a', 'center');
   }
+
   function wdEsc(ctx, x, y, w, h, up, t) {
-    R(ctx, x + 2, y + 3, w, h, 'rgba(80,60,40,.25)');
+    R(ctx, x + 2, y + 3, w, h, 'rgba(60,44,28,.26)');
     R(ctx, x, y, w, h, '#2c3440');
     R(ctx, x + 3, y + 3, w - 6, h - 6, '#4a5462');
     const step = 5, off = ((t.time || 0) * (up ? 16 : -16)) % step;
@@ -1043,42 +1210,122 @@
     }
     ctx.restore();
     R(ctx, x, y, 3, h, GOLD); R(ctx, x + w - 3, y, 3, h, GOLD);
+    R(ctx, x + 3, y + 3, w - 6, 2, '#c9b071');
     X(ctx, up ? '▲ 2F' : '▼ 1F', x + w / 2, y + h / 2 - 5, 7, '#fff3c4', 'center', true);
     O(ctx, x + w / 2 - 8, y + 3, 1.5, Math.floor((t.time || 0) * 2) % 2 ? '#8fffc0' : '#3a7a58');
   }
+
   function wdCounter(ctx, x, y, w, h, opt, t) {
     opt = opt || {};
-    R(ctx, x + 2, y + 4, w, h, 'rgba(60,40,30,.28)');
-    R(ctx, x, y, w, h, opt.paynow ? '#2a2a5e' : '#8a6540');
+    R(ctx, x + 3, y + 5, w, h, 'rgba(50,34,22,.30)');
+    R(ctx, x, y, w, h, opt.paynow ? '#2a2a5e' : '#7b5838');
     R(ctx, x + 2, y + 2, w - 4, h - 4, opt.paynow ? '#3b3b8f' : '#c9a97e');
-    R(ctx, x + 2, y + 2, w - 4, 3, 'rgba(255,255,255,.35)');
-    /* POS / 购物袋 / 收银员位 */
-    R(ctx, x + 4, y - 8, 9, 8, '#2b3442'); R(ctx, x + 5, y - 7, 7, 5, '#7fe0c8');
-    R(ctx, x + w - 12, y - 6, 8, 7, '#c9a97e'); R(ctx, x + w - 10, y - 9, 4, 3, '#8a6540');
-    X(ctx, opt.paynow ? 'PAY NOW · CHECKOUT' : 'HONER WARDROBE · CASHIER', x + w / 2, y + 5, 6, '#fff3c4', 'center', true);
+    R(ctx, x + 2, y + 2, w - 4, 3, 'rgba(255,255,255,.42)');
+    R(ctx, x + 2, y + h - 5, w - 4, 3, 'rgba(0,0,0,.18)');
+    /* POS 屏 + 键盘 + 扫码枪 + 正在吐出的小票 */
+    R(ctx, x + 5, y - 11, 11, 11, '#2b3442'); R(ctx, x + 6, y - 10, 9, 6, '#7fe0c8');
+    R(ctx, x + 6, y - 3, 9, 2, '#1b2430');
+    R(ctx, x + 17, y - 6, 5, 3, '#3b4655'); R(ctx, x + 21, y - 7, 2, 4, '#8a97a4');
+    R(ctx, x + 24, y - 9, 4, 7, '#f4f1e4'); R(ctx, x + 25, y - 8, 2, 5, 'rgba(0,0,0,.12)');
+    /* 购物袋堆 */
+    [0, 1, 2].forEach(i => {
+      const bx = x + w - 20 + i * 6;
+      R(ctx, bx, y - 8 - i * 2, 6, 8 + i * 2, '#e8dcc0');
+      R(ctx, bx + 1, y - 9 - i * 2, 4, 2, '#8a6540');
+      X(ctx, 'H', bx + 3, y - 5 - i * 2, 4, '#a8413f', 'center', true);
+    });
+    /* 会员立牌 */
+    R(ctx, x + w / 2 - 11, y - 13, 22, 10, '#2a2a5e');
+    F(ctx, x + w / 2 - 11, y - 13, 22, 10, GOLDD, 1);
+    X(ctx, 'MEMBER', x + w / 2, y - 12, 5, GOLD2, 'center', true);
+    X(ctx, opt.paynow ? 'PAY NOW · CHECKOUT' : 'HONER WARDROBE · CASHIER',
+      x + w / 2, y + 5, 6, '#fff3c4', 'center', true);
     O(ctx, x + w - 4, y + 4, 1.5, Math.floor((t.time || 0) * 2) % 2 ? '#7fffa8' : '#2a6a48');
   }
+
   function wdBasket(ctx, x, y, w, h) {
-    R(ctx, x + 1, y + 2, w, h, 'rgba(60,40,30,.25)');
-    R(ctx, x, y, w, h, '#c9a97e'); R(ctx, x + 1, y + 1, w - 2, h - 2, '#e2cba4');
-    for (let i = 0; i < 3; i++) R(ctx, x + 2 + i * 5, y + 2, 1, h - 4, '#a8815a');
-    R(ctx, x + 2, y - 3, w - 4, 3, '#8a6540');
+    R(ctx, x + 1, y + 3, w, h, 'rgba(50,34,22,.26)');
+    for (let i = 0; i < 3; i++) {
+      R(ctx, x + i, y + 2 - i * 3, w - i * 2, 7, '#a8815a');
+      R(ctx, x + i + 1, y + 3 - i * 3, w - i * 2 - 2, 5, '#e2cba4');
+      for (let j = 0; j < 3; j++) R(ctx, x + i + 2 + j * 5, y + 3 - i * 3, 1, 5, '#a8815a');
+      R(ctx, x + i + 2, y - i * 3, w - i * 2 - 4, 2, '#8a6540');
+    }
+    R(ctx, x + w + 3, y - 4, 10, 14, '#e8dcc0'); R(ctx, x + w + 4, y - 6, 8, 2, '#8a6540');
+    X(ctx, 'H', x + w + 8, y, 5, '#a8413f', 'center', true);
   }
+
   function wdPoster(ctx, x, y, w, h, floor) {
     R(ctx, x + 2, y + 2, w, h, 'rgba(20,20,40,.30)');
-    R(ctx, x, y, w, h, '#16202c'); F(ctx, x, y, w, h, GOLDD, 1);
-    X(ctx, floor === 1 ? 'HONER WARDROBE · 1F' : 'UPSTAIRS HONOR! · 2F', x + 4, y + 3, 8, GOLD2, 'left', true);
-    X(ctx, floor === 1 ? '自助挑选 · 试衣间 · 自动扶梯 ↑ 2F' : '礼服精选 · 试衣间 · 自动扶梯 ↓ 1F', x + 4, y + 15, 6, '#9fd0ff');
+    R(ctx, x, y, w, h, '#16202c'); F(ctx, x, y, w, h, GOLDD, 2);
+    R(ctx, x + 2, y + 2, w - 4, h - 4, '#2a2a5e');
+    X(ctx, floor === 1 ? '换季 NEW ARRIVAL' : '2F 礼服精选',
+      x + 5, y + 5, 9, GOLD2, 'left', true);
+    X(ctx, floor === 1 ? '56 件可试穿 · 买下即穿上' : 'UPSTAIRS HONOR! · STAFF PICK',
+      x + 5, y + 19, 6, '#9fd0ff');
+    O(ctx, x + w - 16, y + h / 2, 10, '#b62026');
+    X(ctx, 'SALE', x + w - 16, y + h / 2 - 4, 5, '#fff3c4', 'center', true);
+    X(ctx, 'NEW', x + w - 16, y + h / 2 + 2, 5, '#fff3c4', 'center', true);
   }
+
+  function wdSale(ctx, p) {
+    const x = p.x * T, y = p.y * T, w = (p.w || 3) * T, h = (p.h || 4) * T;
+    R(ctx, x + 2, y + 3, w, h, 'rgba(40,28,18,.26)');
+    R(ctx, x, y + h - 6, w, 6, '#7b5838');
+    R(ctx, x + 2, y - 2, w - 4, h, '#f4f1e4');
+    F(ctx, x + 2, y - 2, w - 4, h, '#a8413f', 2);
+    R(ctx, x + 2, y - 2, w - 4, 9, '#a8413f');
+    X(ctx, p.title || 'SALE', x + w / 2, y, 6, '#fff3c4', 'center', true);
+    X(ctx, p.line1 || '自助挑选', x + w / 2, y + 14, 5, '#3b3b8f', 'center', true);
+    X(ctx, p.line2 || '试穿免费', x + w / 2, y + 22, 5, '#6b5433', 'center');
+    X(ctx, p.line3 || '买下即存档', x + w / 2, y + 30, 5, '#6b5433', 'center');
+    R(ctx, x + w - 10, y + h - 20, 8, 14, '#ffd25a');
+    X(ctx, '¥', x + w - 6, y + h - 18, 6, '#b62026', 'center', true);
+  }
+
+  function wdLine(ctx, p) {
+    const x = p.x * T, y = p.y * T, w = (p.w || 8) * T;
+    for (let i = 0; i < 3; i++) R(ctx, x, y + i * 8, w, 2, 'rgba(200,160,90,.55)');
+    X(ctx, '请在此排队 · ONE LINE', x + w / 2, y + 26, 5, 'rgba(120,96,60,.80)', 'center');
+  }
+
+  function wdDisplay(ctx, p) {
+    const x = p.x * T, y = p.y * T, w = (p.w || 8) * T, h = (p.h || 3) * T;
+    R(ctx, x + 2, y + 3, w, h, 'rgba(40,28,18,.26)');
+    R(ctx, x, y, w, h, '#8a6540'); R(ctx, x + 2, y + 2, w - 4, h - 4, '#dbe8ee');
+    grad(ctx, x + 2, y + 2, w - 4, h - 4, 'rgba(224,240,246,.88)', 'rgba(120,166,188,.55)');
+    const cols = ['#8f3a56', '#5b4fb3', '#3d9a94', '#b5503c'];
+    for (let i = 0; i < 4; i++) {
+      const cx = x + 8 + i * (w - 18) / 4;
+      R(ctx, cx, y + 8, 12, h - 16, cols[i]);
+      R(ctx, cx, y + 8, 12, 2, 'rgba(255,255,255,.45)');
+      R(ctx, cx + 5, y + 9, 1, h - 18, 'rgba(255,255,255,.30)');
+      R(ctx, cx + 3, y + h - 12, 6, 4, '#ffd25a');
+    }
+    L(ctx, x + 4, y + h - 4, x + w - 6, y + 4, 'rgba(255,255,255,.45)', 2);
+    F(ctx, x, y, w, h, GOLDD, 2);
+    X(ctx, '2F 限定 · GLASS CASE', x + w / 2, y + h + 2, 5, '#6b5433', 'center');
+  }
+
   function wdPeople(ctx, x, y, w, h, t) {
     const folks = [[8, 9, 0], [13, 12, 1], [22, 9, 2], [28, 12, 3], [35, 16, 4], [6, 16, 5]];
     folks.forEach((q, i) => {
       const px = x + q[0] * T + Math.sin((t.time || 0) + i) * 1.5, py = y + q[1] * T;
-      R(ctx, px + 2, py + 10, 6, 2, 'rgba(80,60,40,.20)');
-      O(ctx, px, py - 5, 2.4, '#e8c9a0'); R(ctx, px - 2, py - 2, 5, 9, CL[q[2]]);
-      R(ctx, px - 2, py + 7, 2, 4, '#3a3a42'); R(ctx, px + 1, py + 7, 2, 4, '#3a3a42');
-      /* 手里拿着的衣服 / 购物篮 */
-      R(ctx, px + 5, py + 1, 5, 6, CL[(q[2] + 2) % CL.length]);
+      const col = CL[q[2]];
+      R(ctx, px + 2, py + 11, 7, 2, 'rgba(70,50,32,.20)');
+      O(ctx, px, py - 6, 2.6, '#e8c9a0');
+      R(ctx, px - 2, py - 3, 5, 9, col);
+      R(ctx, px - 2, py - 3, 5, 2, 'rgba(255,255,255,.28)');
+      R(ctx, px - 2, py + 6, 2, 5, '#3a3a42'); R(ctx, px + 1, py + 6, 2, 5, '#3a3a42');
+      if (i % 3 === 0) {          /* 把衣服比在身前 */
+        R(ctx, px + 4, py - 2, 6, 8, ZCL[i % ZCL.length]);
+        R(ctx, px + 4, py - 2, 6, 1, 'rgba(255,255,255,.40)');
+      } else if (i % 3 === 1) {   /* 提着购物袋 */
+        R(ctx, px + 5, py + 2, 7, 7, '#e8dcc0'); R(ctx, px + 6, py, 5, 2, '#8a6540');
+      } else {                     /* 推着购物篮 */
+        R(ctx, px + 5, py + 4, 7, 5, '#a8815a');
+        for (let k = 0; k < 3; k++) R(ctx, px + 6 + k * 2, py + 4, 1, 5, '#e2cba4');
+      }
     });
   }
 
@@ -1245,19 +1492,23 @@
       case 'yl2FacadePaynow': facadePaynow(ctx, p, t); break;
       case 'yl2Slogan': slogan(ctx, p, t); break;
       case 'yl2PlazaSmall': plazaSmall(ctx, p, t); break;
-      case 'yl2WdFloor': wdFloor(ctx, x, y, w, h); break;
-      case 'yl2WdWall': wdWall(ctx, x, y, w, h, p.floor); break;
+      case 'yl2WdFloor': wdFloor(ctx, x, y, w, h, p.floor, t); break;
+      case 'yl2WdWall': wdWall(ctx, x, y, w, h, p.floor, t); break;
       case 'yl2WdLamp': wdLamp(ctx, x, y, w, h, t); break;
-      case 'yl2WdRack': wdRack(ctx, x, y, w, h, p.seed || 0, t); break;
-      case 'yl2WdHanger': wdHanger(ctx, x, y, w, h, p.seed || 0); break;
+      case 'yl2WdZone': wdZone(ctx, p); break;
+      case 'yl2WdRack': wdRack(ctx, x, y, w, h, p.seed || 0, t, p.slot); break;
+      case 'yl2WdHanger': wdHanger(ctx, x, y, w, h, p.seed || 0, p.slot); break;
       case 'yl2WdTable': wdTable(ctx, x, y, w, h); break;
-      case 'yl2WdMannequin': wdMannequin(ctx, x, y, w, h, p.seed || 0); break;
-      case 'yl2WdMirror': wdMirror(ctx, x, y, w, h); break;
+      case 'yl2WdMannequin': wdMannequin(ctx, p, t); break;
+      case 'yl2WdMirror': wdMirror(ctx, p); break;
       case 'yl2WdFitting': wdFitting(ctx, x, y, w, h, p.idx || 0, t); break;
       case 'yl2WdEsc': wdEsc(ctx, x, y, w, h, p.up, t); break;
       case 'yl2WdCounter': wdCounter(ctx, x, y, w, h, { paynow: p.paynow, floor: p.floor }, t); break;
       case 'yl2WdBasket': wdBasket(ctx, x, y, w, h); break;
       case 'yl2WdPoster': wdPoster(ctx, x, y, w, h, p.floor); break;
+      case 'yl2WdSale': wdSale(ctx, p); break;
+      case 'yl2WdLine': wdLine(ctx, p); break;
+      case 'yl2WdDisplay': wdDisplay(ctx, p); break;
       case 'yl2WdPeople': wdPeople(ctx, x, y, w, h, t); break;
       case 'yl2WdGown': wdGown(ctx, x, y, w, h); break;
       case 'yl2PnFloor': pnFloor(ctx, x, y, w, h); break;
@@ -1329,25 +1580,10 @@
     PC.State.logMsg('霍尔德比：乘自动扶梯到 ' + to + 'F');
   }
   function fittingRoom(pt) {
-    const St = PC.State, UI = PC.UI, d = St.d();
-    const mirror = !!(pt && pt.mirror);
-    const owned = Object.keys(d.bag || {}).filter(k => k && (PC.ITEMS[k] || {}).tag === 'clothes').length;
-    UI.showDialog({
-      title: mirror ? '🪞 霍尔德比 · 全身镜' : '🚪 霍尔德比 · 试衣间',
-      text: (mirror ? '镜子里的人转了一圈，玻璃外墙外是迂龙路的车流。\n' :
-        '帘子拉上，挂钩上有三件刚从货架取下来的衣服。\n') +
-        '衣柜里已有 ' + owned + ' 件衣服　·　' + ((pt && pt.floor) || 1) + 'F\n' +
-        '试衣间外挂着「FITTING ROOM」的小牌，使用中会亮红灯。',
-      options: [
-        { label: '挑一件试穿（心情 +3）', onPick: () => {
-          St.change('mood', 3); PC.Audio.sfx('use'); St.save(); UI.updateHUD();
-          St.logMsg('霍尔德比 ' + ((pt && pt.floor) || 1) + 'F 试衣间：试了一件' + CL[Math.floor(Math.random() * CL.length)] + '色新款');
-          return '镜子里还挺合身。心情 +3，衣服叠好放回货架了。';
-        } },
-        { label: '去收银台看看货架', onPick: () => { UI.openShop('y_wardrobe'); return '__close'; } },
-        { label: '再逛逛', onPick: () => '__close' }
-      ]
-    });
+    /* v3.18.0：不再只是弹一句「试了一件」，而是进独立试衣间场景；
+       镜子点仍直接打开衣柜，方便随手换。 */
+    if (PC.AvatarScenes && PC.AvatarScenes.enterFitting) PC.AvatarScenes.enterFitting(pt);
+    else PC.AvatarUI.open('fitting');
   }
   function homeEs5() {
     const St = PC.State, UI = PC.UI, d = St.d();

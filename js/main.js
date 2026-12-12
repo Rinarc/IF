@@ -52,7 +52,7 @@
   function musicKey(id) {
     if (id.indexOf('floor:') === 0 || id.indexOf('sroom:') === 0) return 'campus';
     /* v3.15.2：霍尔德比 1F / 2F 是同一家店的两个室内，统一接到该店专属配乐槽位 */
-    if (id.indexOf('wardrobe:') === 0 || id === 'shop:y_wardrobe') return 'shop:y_wardrobe';
+    if (id.indexOf('wardrobe:') === 0 || id === 'shop:y_wardrobe' || id === 'fitting') return 'shop:y_wardrobe';
     return id;
   }
   /* 黑屏转场：淡出 → 切场景 → 淡入（靠近教学楼门洞进楼内用） */
@@ -132,6 +132,8 @@
     /* 坐有轨电车到站走的是 goDistrict，到达旗标与剧情入场也得在这里触发 */
     if (id === 'beach' && PC.Beach && PC.Beach.onEnter) PC.Beach.onEnter();
     PC.Music.update(musicKey(id), t.night, St.weather().id);
+    /* v3.17.1：出店 / 坐车到站走的是 goDistrict，剧情入场也得在这里触发 */
+    if (PC.VLStory && PC.VLStory.onEnterScene) PC.VLStory.onEnterScene(id);
   }
   function goStreet(pos) { goDistrict('street', pos); }
   function savePos() {
@@ -149,6 +151,7 @@
     PC.Music.update(musicKey(scene.id), t.night, St.weather().id);
     if (id === 'beach' && PC.Beach && PC.Beach.onEnter) PC.Beach.onEnter();
     if (PC.Story && PC.Story.onEnterScene) PC.Story.onEnterScene(id);
+    if (PC.VLStory && PC.VLStory.onEnterScene) PC.VLStory.onEnterScene(id);
   }
   function enterShop(shopId) {
     const shop = PC.SHOP_BY_ID[shopId];
@@ -613,6 +616,20 @@
       goDistrict('yulong', { x: tx * C.TILE, y: 15 * C.TILE });
       UI.toast('出了店，回到迂龙路'); PC.Audio.sfx('exit'); St.save(); return;
     }
+    /* v3.18.0：出试衣间回霍尔德比 1F；出理发店回迂龙路涂鸦墙那面 */
+    if (was === 'fitting') {
+      fadeTo(() => { setScene('wardrobe:1'); UI.toast('出了试衣间 · 回到霍尔德比 1F'); });
+      St.save(); return;
+    }
+    if (was === 'shop:y_barbershop') {
+      goDistrict('yulong', { x: 66 * C.TILE, y: 15 * C.TILE });
+      UI.toast('推门出来，转角理发店的转灯还在转'); PC.Audio.sfx('exit'); St.save(); return;
+    }
+    /* v3.17.0：出 Livehouse 回到地下街街尾，而不是直接跳回地面 */
+    if (was === 'livehouse') {
+      fadeTo(() => { setScene('underground', { spawn: { x: 38 * C.TILE, y: 14 * C.TILE } }); UI.toast('推门出来，地下街的蒸汽味又扑过来'); });
+      St.save(); return;
+    }
     if (was === 'train') { alight(); return; }
     if (was === 'metro') {
       goDistrict(rideFrom, STATION_EXIT[rideFrom] || returnPos);
@@ -882,7 +899,17 @@
       /* v3.15 有轨电车 / 霍尔德比 / 游趣 / 家里 ES5 */
       case 'yl2Tram': PC.YulongV315.tramRide(pt); break;
       case 'wardrobeFloor': PC.YulongV315.wardrobeFloor(pt); break;
-      case 'fittingRoom': PC.YulongV315.fittingRoom(pt); break;
+      case 'fittingRoom': PC.AvatarScenes.enterFitting(pt); break;
+      /* v3.18.0 主角形象：试衣间 / 理发店 / 两套独立购买界面 */
+      case 'avatarShop':    PC.AvatarScenes.openShop(); break;
+      case 'avatarShelf':   PC.AvatarShop.openShelf(pt.slot, pt.floor); break;
+      case 'avatarGuide':   PC.AvatarShop.guide(); break;
+      case 'avatarReceipt': PC.AvatarShop.receipt(); break;
+      case 'avatarFitting': PC.AvatarScenes.openFittingPanel(); break;
+      case 'avatarSalon':   PC.AvatarScenes.openSalon(); break;
+      case 'avatarExit':
+        fadeTo(() => { setScene('wardrobe:1'); UI.toast('出了试衣间 · 回到霍尔德比 1F'); });
+        break;
       case 'homeEs5': PC.YulongV315.homeEs5(); break;
       case 'counter': UI.openShop(scene.shop ? scene.shop.id : 'mart'); break;
       case 'exit': exitScene(); break;
@@ -910,6 +937,10 @@
       case 'villaDoor': villaDoorDialog(pt); break;
       case 'park': setScene('park'); UI.toast('🏛 林景园 · LINJING GARDEN 小区'); break;
       case 'underground': setScene('underground'); UI.toast('⬇ 顺着斜线楼梯走下去，来到了地下小吃一条街'); break;
+      /* v3.17.1：《虚拟实体实非虚》剧情交互点 */
+      case 'vlStory': if (PC.VLStory) PC.VLStory.handle(pt); break;
+      /* v3.17.0：地下街街尾的歌手舞台 */
+      case 'livehouse': setScene('livehouse'); UI.toast('🎤 推门下几级台阶 · 阿弦的地下 Livehouse'); break;
       case 'tramGate': tramGateDialog(); break;
       case 'tramPlatform': tramPlatformDialog(); break;
       case 'beachTram': beachTramDialog(); break;
@@ -995,6 +1026,8 @@
       } else St.logMsg('又回到' + (scene.id === 'yulong' ? '迂龙路' : '曙光路') + '了。');
       St.save();
       UI.updateHUD();
+      /* v3.18.3：重开游戏时，把上次没播完的唱片店剧情接回来 */
+      if (PC.VLStory && PC.VLStory.restore) { try { PC.VLStory.restore(); } catch (e) { } }
     }
   }
   function drawIntroFx() {
@@ -1198,20 +1231,27 @@
   let startId = 'street';
   if (saved && saved.scene) {
     const sid = saved.scene;
-    if (['street', 'yulong', 'park', 'home', 'campus', 'metro', 'underground', 'yuanyu', 'beach'].indexOf(sid) >= 0) startId = sid;
+    /* v3.18.3：唱片店 / Livehouse 也算可恢复场景，退出时停在店里重开直接回店里 */
+    if (['street', 'yulong', 'park', 'home', 'campus', 'metro', 'underground', 'yuanyu', 'beach',
+         'shop:y_virtualland', 'livehouse'].indexOf(sid) >= 0) startId = sid;
     else if (sid.indexOf('floor:') === 0 || sid.indexOf('sroom:') === 0) startId = sid;
     else if (sid.indexOf('villa:') === 0 && E0.owned(sid.slice(6))) startId = sid;
   }
   scene = W.build(startId);
   player = E.createPlayer(scene);
-  districtFrom = startId === 'yulong' ? 'yulong' : startId === 'beach' ? 'beach' : 'street';
+  districtFrom = (startId === 'yulong' || startId === 'shop:y_virtualland' || startId === 'livehouse')
+    ? 'yulong' : startId === 'beach' ? 'beach' : 'street';
   homeFrom = 'park';
   if (saved && saved.scene === startId && saved.x && saved.y) { player.x = saved.x; player.y = saved.y; }
   const f0 = followCam(); cam.x = f0.x; cam.y = f0.y;
   UI.setTicker('');
 
   UI.init({
-    start: beginIntro,
+    /* v3.18.0：第一次进游戏先选主角性别，选完照常播瞬移入场 */
+    start: () => {
+      if (PC.Avatar && PC.Avatar.startOrChoose) PC.Avatar.startOrChoose(beginIntro);
+      else beginIntro();
+    },
     interact,
     hasTarget: () => !!currentTarget
   });

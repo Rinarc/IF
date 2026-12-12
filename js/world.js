@@ -117,13 +117,16 @@
     /* 上排门面：霍尔德比（两层玻璃）/ 游趣（实体游戏店） */
     s.props.push({ kind: 'yl2FacadeWardrobe', x: 23, y: 3, w: 18, h: 11 });
     s.props.push({ kind: 'yl2FacadePaynow', x: 52, y: 3, w: 9, h: 11 });
-    /* v3.15.1：设计稿上「MN 柳 SALE!」「迂龙交通 1L」只是墙上手写字，不是店铺。
-       保留原字做涂鸦墙，不设门点、不做室内、不放商品，墙体不可穿行。 */
-    s.props.push({ kind: 'yl2Graffiti', x: 42, y: 3, w: 9, h: 11,
-      a: 'MN 柳 SALE!', b: '600FF / EMPIRE →', c: 'PAY NOW! · 划掉的价签' });
-    s.props.push({ kind: 'yl2Graffiti', x: 62, y: 3, w: 8, h: 11,
-      a: '迂龙交通 1L', b: 'AB 1号线 · 票价 2元', c: '1 / 2 号线 线路图（涂鸦）' });
-    [[42, 3, 9, 11], [62, 3, 8, 11]].forEach(r => {
+    /* v3.17.0 · 虚拟实体实非虚：x42~51 那面写「MN 柳 SALE!」的砖墙改成
+       Virtualland 唱片音乐店。建筑 / 门点由 LAYOUT_YULONG 生成，
+       砖墙门面、霓虹招牌、橱窗 CD 与门口长队交给 PC.VLScene 绘制。 */
+    s.props.push({ kind: 'vlFacade', x: 42, y: 3, w: 9, h: 11 });
+    s.props.push({ kind: 'vlQueue', x: 42, y: 14, w: 10, h: 6 });
+    /* v3.18.0 · 另一面涂鸦墙改成「转角理发店」：红蓝白转灯柱、玻璃门、价目牌，
+       右下角留一小块原稿手写字作彩蛋。建筑 / 门点由 LAYOUT_YULONG 生成。 */
+    s.props.push({ kind: 'avSalonFacade', x: 62, y: 3, w: 8, h: 11,
+      a: '迂龙交通 1L', b: 'AB 1号线 · 票价 2元' });
+    [[62, 3, 8, 11]].forEach(r => {
       for (let yy = r[1]; yy < r[1] + r[3]; yy++)
         for (let xx = r[0]; xx < r[0] + r[2]; xx++) s.solid[yy][xx] = 1;
     });
@@ -158,8 +161,19 @@
         pt.label = '👗 进入 霍尔德比 Honor Wardrobe · 两层 / 扶梯 / 试衣间';
       } else if (pt.id === 'door_y_paynow') {
         pt.label = '🎮 进入 PAY NOW 游趣 · 拳皇实体光碟 / ES5 主机';
+      } else if (pt.id === 'door_y_virtualland') {
+        pt.label = '🎧 进入 Virtualland · 虚拟歌手音乐店（豆沙包先生新专辑开售）';
+      } else if (pt.id === 'door_y_barbershop') {
+        pt.label = '💈 进入 转角理发店 · 12 款发型 / 12 种发色，先看样式';
       }
     });
+    /* v3.17.0：剧本开头「一堆喧闹的人声」—— 门口排队的粉丝与路过的大爷 */
+    s.npcs.push({ name: '排队的粉丝 1', color: '#c05b86', x: 44 * T, y: 16 * T, stationary: true, dir: 3, frame: 0, id: 'vl_fan1' });
+    s.npcs.push({ name: '排队的粉丝 2', color: '#d99b1f', x: 46 * T, y: 17 * T, stationary: true, dir: 3, frame: 0, id: 'vl_fan2' });
+    s.npcs.push({ name: '排队的粉丝 3', color: '#4fb8a8', x: 48 * T, y: 16 * T, stationary: true, dir: 3, frame: 0, id: 'vl_fan3' });
+    s.npcs.push({ name: '路过的大爷', color: '#8f92b5', x: 51 * T, y: 18 * T, stationary: true, dir: 1, frame: 0, id: 'vl_uncle' });
+    s.points.push({ id: 'yVirtuallandQueue', type: 'sign', x: px(50), y: px(18),
+      label: 'Virtualland 门口的长队 · 听听粉丝在聊什么' });
     s.points.push({ id: 'yTelecomShow', type: 'sign', x: px(42), y: px(49),
       label: '星降电信 · 仅作街景展示，不受理业务、不能进入' });
     /* 左右两座有轨电车站台：买票上车 */
@@ -217,16 +231,17 @@
 
   /* ---------------- 地下小吃一条街：真的在地下 ---------------- */
   function underground() {
-    const s = baseScene('underground', 34, 20, 'pave');
+    /* v3.17.0：往东再拓 8 格，街尾新开「阿弦的地下 Livehouse」 */
+    const s = baseScene('underground', 42, 20, 'pave');
     s.indoor = true; s.floorColor = '#8e8a7c';
     s.shop = PC.SHOP_BY_ID.y_snackstreet;
     border(s);
     // 吊顶与墙
-    s.props.push({ kind: 'wall', x: 0, y: 0, w: 34, h: 2, color: '#3b3b52', trim: '#5b4fb3' });
-    s.props.push({ kind: 'kickline', x: 0, y: 18, w: 34, h: 1, color: '#c9a97e' });
+    s.props.push({ kind: 'wall', x: 0, y: 0, w: 42, h: 2, color: '#3b3b52', trim: '#5b4fb3' });
+    s.props.push({ kind: 'kickline', x: 0, y: 18, w: 42, h: 1, color: '#c9a97e' });
     for (let y = 0; y < s.h; y++) { s.solid[y][0] = 1; s.solid[y][s.w - 1] = 1; }
     // 一排吊顶灯
-    for (let i = 0; i < 6; i++) s.props.push({ kind: 'underLamp', x: 3 + i * 5, y: 2 });
+    for (let i = 0; i < 8; i++) s.props.push({ kind: 'underLamp', x: 3 + i * 5, y: 2 });
     // 下沉楼梯（左上有光）
     s.props.push({ kind: 'downStairs', x: 2, y: 3, w: 6, h: 5 });
     // 一排小吃摊
@@ -245,10 +260,21 @@
     s.props.push({ kind: 'photoSpot', x: 17, y: 17, w: 2, h: 2 });
     s.points.push({ id: 'gachaU', type: 'gacha', x: 31 * T, y: 15 * T, label: '🎰 地下街扭蛋机 · ¥20 抽一次' });
     s.points.push({ id: 'photoU', type: 'photo', x: 18 * T, y: 17 * T, label: '📸 打卡 · 地下小吃一条街', spot: 'underground' });
+    /* v3.17.0 · 地下歌手舞台：街尾一道红布帘，推门下几级台阶就是现场 */
+    s.props.push({ kind: 'vlStageDoor', x: 34, y: 3, w: 8, h: 9 });
+    s.props.push({ kind: 'vlLiveArrow', x: 31, y: 12, w: 3, h: 4 });
+    s.props.push({ kind: 'vlLivePoster', x: 34, y: 13, w: 3, h: 4 });
+    for (let yy = 3; yy < 12; yy++) for (let xx = 34; xx < 42; xx++) s.solid[yy][xx] = 1;
+    for (let yy = 13; yy < 17; yy++) for (let xx = 34; xx < 37; xx++) s.solid[yy][xx] = 1;
+    s.points.push({ id: 'uLive', type: 'livehouse', x: px(39), y: px(14),
+      label: '🎤 阿弦的地下 Livehouse · 推门进去听现场' });
+    s.points.push({ id: 'uLiveStage', type: 'sign', x: px(32), y: px(15),
+      label: 'Livehouse 门口的破海报 · 看一眼' });
+    s.npcs.push({ name: '散场还站着的观众', color: '#c05b86', x: 38 * T, y: 16 * T, stationary: true, dir: 1, frame: 0, id: 'u_live1' });
     s.npcs.push({ name: '摊主', color: '#d99b1f', x: 12 * T, y: 10 * T, stationary: true, dir: 0, frame: 0, id: 'u1' });
     s.npcs.push({ name: '端着碗的客人', color: '#e2564d', x: 22 * T, y: 10 * T, stationary: true, dir: 3, frame: 0, id: 'u2' });
     s.spawn = { x: 4 * T, y: 7 * T };
-    s.label = '地下小吃一条街 · 下沉街';
+    s.label = '地下小吃一条街 · 下沉街 / 街尾有现场';
     return s;
   }
 
@@ -283,6 +309,20 @@
      店铺专属室内配置（文案 / 家具 / 配色均来自手绘设计稿）
      ================================================================ */
   const KITS = {
+    /* v3.17.0 Virtualland：专属室内优先；万一走通用 interior，也有木柜台与唱片墙 */
+    record: {
+      floor: '#d9c8ae', wall: '#4a3348', trim: '#8a6a3e',
+      title: 'VIRTUALLAND RECORDS', sign: '虚拟歌手 · 实体专辑', poster: ['VIRTUALLAND', 'NEW ALBUM'], lamp: '#ffe6a8',
+      counter: { x: 20, y: 3, w: 8, h: 2 }, clerk: { x: 22, y: 2, name: '林老板' },
+      solids: [[20, 3, 8, 2], [3, 6, 6, 2], [12, 6, 6, 2]],
+      props: [
+        { kind: 'vlCdWall', x: 3, y: 6, w: 6, h: 2 },
+        { kind: 'vlCdWall', x: 12, y: 6, w: 6, h: 2 },
+        { kind: 'vlGramophone', x: 5, y: 11, w: 3, h: 3 },
+        { kind: 'banner', x: 8, y: 1, text: 'VIRTUALLAND · 豆沙包先生 新专辑开售' },
+        { kind: 'priceTag', x: 10, y: 9, text: '实体碟 ¥58' }
+      ]
+    },
     /* ===== 第二张设计稿 · 迂龙路专属室内 ===== */
     snackstreet: {
       floor: '#d8c9a0', wall: '#8a5b3b', trim: '#c98a4b',
@@ -1248,6 +1288,15 @@
     /* v3.15 有轨电车走廊 / 法院 / 总部 / 上排店铺 / 霍尔德比两层 / 家里 ES5 */
     if (PC.YulongV315 && typeof p.kind === 'string' && p.kind.indexOf('yl2') === 0) {
       PC.YulongV315.prop(ctx, p, t); return;
+    }
+    /* v3.17.0 Virtualland 门面 / 店内 / 地下 Livehouse 舞台 */
+    if (PC.VLScene && typeof p.kind === 'string' && p.kind.indexOf('vl') === 0) {
+      PC.VLScene.prop(ctx, p, t); return;
+    }
+    /* v3.18.0 试衣间 / 转角理发店门面与室内道具 */
+    if (PC.AvatarScenes && typeof p.kind === 'string' &&
+        p.kind.indexOf('av') === 0 && PC.AvatarScenes.knows(p.kind)) {
+      PC.AvatarScenes.prop(ctx, p, t); return;
     }
     const x = p.x * T, y = p.y * T, w = (p.w || 1) * T, h = (p.h || 1) * T;
     const K = P.ink;
@@ -4636,6 +4685,16 @@
     else if (id === 'shop:y_wardrobe' || id === 'shop:y_paynow' || id.indexOf('wardrobe:') === 0) {
       const k = id; s = cache[k] || (cache[k] = PC.YulongV315.build(id));
     }
+    /* v3.18.0 试衣间 / 转角理发店：独立场景，不走通用 interior() */
+    else if ((id === 'fitting' || id === 'shop:y_barbershop') && PC.AvatarScenes) {
+      const k = id; s = cache[k] || (cache[k] = PC.AvatarScenes.build(id));
+    }
+    else if (id === 'shop:y_virtualland' && PC.VLScene) {
+      const k = id; s = cache[k] || (cache[k] = PC.VLScene.interior());
+    }
+    else if (id === 'livehouse' && PC.VLScene) {
+      const k = id; s = cache[k] || (cache[k] = PC.VLScene.stage());
+    }
     else if (id.indexOf('shop:') === 0) {
       const k = id; s = cache[k] || (cache[k] = interior(id.slice(5), opts));
     }
@@ -4644,6 +4703,10 @@
     /* 剧情层按当前进度注入 NPC / 交互点 / 施工围挡（幂等，缓存场景也安全） */
     if (PC.Story && PC.Story.decorate) {
       try { PC.Story.decorate(id, s); } catch (e) {}
+    }
+    /* v3.17.1：新剧情的聊天点 / 回想点（幂等，缓存场景也安全） */
+    if (PC.VLStory && PC.VLStory.decorate) {
+      try { PC.VLStory.decorate(id, s); } catch (e) {}
     }
     return safeScene(s);
   }

@@ -12,6 +12,8 @@
   }
 
   function updatePlayer(p, input, dt, scene) {
+    /* v3.18.0：形象界面 / 性别选择层打开时，别让摇杆带着主角在背后乱走 */
+    if (PC.AvatarUI && PC.AvatarUI.isOpen && PC.AvatarUI.isOpen()) return;
     let dx = input.dx || 0, dy = input.dy || 0;
     const len = Math.hypot(dx, dy);
     p.moving = false;
@@ -76,7 +78,9 @@
       D.rect(ctx, e.x - 5, e.y - 1, 10, 1, o.npc ? 'rgba(20,20,50,.22)' : 'rgba(255,210,90,.65)');
       if (!o.npc) {
         D.rect(ctx, e.x - 6, e.y - 17, 12, 1, P.gold);
-        A.person(ctx, e.x - 6, e.y - 15, e.dir, e.frame, e.colors, 1);
+        /* v3.18.0：主角形象（性别 / 衣服 / 发型 / 配饰）全部由 Avatar 引擎绘制 */
+        if (PC.Avatar && PC.Avatar.drawPlayer) PC.Avatar.drawPlayer(ctx, e, { skin: '#f2c39a' });
+        else A.person(ctx, e.x - 6, e.y - 15, e.dir, e.frame, e.colors, 1);
       } else {
         A.person(ctx, e.x - 6, e.y - 15, e.dir, e.frame,
           { body: e.color, hair: e.hair || '#2a2a3e', skin: e.skin || '#f2c39a' }, 1);

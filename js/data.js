@@ -271,6 +271,8 @@
     fountainPt: { t: '喷水池 · 林景园中轴', body: '从南门一路走到北端花坛，正中间就是这座喷泉。设计稿只写了「林景园 Neighbourhood」，小区是照着那四个字长出来的。' },
     notice: { t: '渊迂市汾阳中学 · 校园 / 六层楼内', body: '作息：早上 7:40 一大群学生从校门涌进来，往教学楼走；下午 18:00 放学，学生们都往校门走、回家。门口有作息钟，按 A 可以直接跳到这两个时刻看人潮。\n铁栅栏围住整片校园，操场、2×2 四宫格篮球场、花园都在栅栏里。校门在南、教学楼在北，中间一大段前庭林荫道，进校后镜头会拉近。\n教学楼就是沿街那一整栋红砖楼，样子没变；门前只加了一小段浅色门廊与门牌，走近按 A 才黑屏进楼内，没有用黑块代替楼体。\n楼内总共六层，按 0010 / 0100 平面图复原：一层层回字形外廊围着中庭，米色墙、红砖腰线、白立柱、成排深色门窗、绿色安全出口灯和红色消防箱，房间一间间紧挨着，不再是一个个白盒子。1F 中间是中心花园，靠花园一侧是开放式柱廊；2F 是种了花草的空中花园与六角「听雨亭」；3~5F 是挑空天井，往下看到的砖栏板圈数随楼层增加；6F 是天台排球场，四周高隔离网防止球飞走。每一层只有左下角一组厕所：左边女厕所、右边男厕所（二楼原来漏了男厕所，现在补上），别处不再放厕所；右侧没有「出入口」这种房间，各层右侧一律敞开，没有花园通道。六楼天台上面一侧是屋顶花园、下面一侧只有一个排球场。每一间标注过的房间都能进去，室内按用途重画过（黑板课桌 / 办公桌电脑 / 实验台 / 餐桌 / 书架 / 钢琴画架 / 隔间洗手台……），两扇门，左边教室从右边出门、其他同理。楼里还能遇到袁雪、张雨京、洪果、严继国、严啸鸣、李徐、惠影湖、秦章、戴欣星九位老师。平面图右侧就是大门方向。\n沿街这栋楼本体仍是 2026 年重修完工的那一整栋：就这一整栋楼，左右两翼、中央连廊、底层山墙是连成一片的红砖，中间没有天空缝，不要看成两座塔。\n贯通全楼的米色腰线和逐层横窗把两翼与连廊拉成同一层高；两翼外侧削圆角、靠中庭内侧各一列弧形玻璃窗，左翼竖排金字「汾阳中学」，右翼「激发潜能」，连廊顶上还有一道玻璃天桥。\n当中一堵褐红弧形山墙，挂的是学校真正的校徽——土金外环、深蓝环，上半弧「渊迂市汾阳中学」、下半弧 YUANYU FENYANG HIGH SCHOOL，酒红内圆里一只白鸽落在一枚青绿心形上。\n底下是深绿电动推拉门、黑铁栅栏、米色石柱门墩和门前黑黄隔离柱。\n校徽是特意改的深蓝金边真校徽，一个像素没动。值日生还是把 PASS ALL EXAM 写在黑板报上。' },
     track: { t: '操场 · 校园左后侧', body: '红色跑道围着一块绿地，在校园左后侧，和四片篮球场一样都在铁栅栏里面。\n设计稿写的是「汾阳中学 · 新校门 50m」，走过来其实要两分钟。' },
+    yVirtuallandQueue: { t: 'Virtualland · 新专辑开售', body: '「马上就能买到专辑了好期待啊。」\n「啊啊啊好激动，马上能听到偶像的新歌了！」\n「听说这次连实体碟都出了，收藏党狂喜。」\n（队伍拐了个弯，一位大爷路过：小姑娘，你们在排什么队啊？）' },
+    uLiveStage: { t: '阿弦的地下 Livehouse', body: '昏暗、闷热、满身汗味，音响有点破。\n「完美不需要被原谅，所以也不会被记住。」\n会心动的，永远是不完美里的那点真。' },
     basketball: { t: '四宫格篮球场 · 2×2 / 秦磷老师的半场', body: '篮球场上站着体育老师秦磷，找他能打一场半场街头篮球：选难度、黑屏换场、2K 式双摇杆、投篮条、会弹会飞的球。\n四片场地拼成一个田字：共用外框，中间十字走道隔开，2×2 四宫格，不是一字横排。每片都有白线中圈、三分弧、罚球区和两端篮架。\n从校门进来左手边靠前就是它们；再往里（左后侧）才是操场。四片都在铁栅栏里面，属于学校内部。' }
   };
 
@@ -448,13 +450,32 @@
     yJudgement: { name: '判决查询打印件', price: 8, desc: 'Judgement · 为人民服务', eff: { knowledge: 6 }, tag: 'read' },
     yJobAd: { name: 'We are hiring! 报名表', price: 3, desc: '公司招人！广告招租', eff: { knowledge: 2, fame: 1 }, tag: 'read' },
     yTramTicket: { name: '迂龙有轨电车 1号线票', price: 2, desc: '下一站 中华门 ZHONGHUA', eff: { mood: 3, knowledge: 1 }, tag: 'card' },
-    yAtlas: { name: '迂龙路轨交图', price: 12, desc: '迂龙南路 / 迂龙路 / 龙川路 / 迂龙北', eff: { knowledge: 9, mood: 2 }, tag: 'read' }
+    yAtlas: { name: '迂龙路轨交图', price: 12, desc: '迂龙南路 / 迂龙路 / 龙川路 / 迂龙北', eff: { knowledge: 9, mood: 2 }, tag: 'read' },
+    /* v3.17.0 · 虚拟实体实非虚 · Virtualland 唱片音乐店 */
+    vlAlbum: { name: '《我是一只小仓鼠》实体专辑', price: 58, desc: 'Virtualland Records · 豆沙包先生 · 收藏党狂喜', eff: { mood: 16, knowledge: 2 }, tag: 'music' },
+    vlPoster: { name: '豆沙包先生海报', price: 25, desc: '小满抱着一摞周边，问老板能不能留一张', eff: { mood: 9 }, tag: 'read' },
+    vlVip: { name: 'Virtualland VIP 试听卡', price: 30, desc: '「听完整曲还要 VIP」——主角搜完歌愣了一下', eff: { mood: 6, knowledge: 3 }, tag: 'card' },
+    vlDemo: { name: '二十年前的 Demo 碟', price: 0, desc: '林老板打烊后放的那张，沙沙底噪、会跑调 · 非卖品', eff: { mood: 20 }, tag: 'music' },
+    hamsterSingle: { name: '我是一只小仓鼠 · 单曲', price: 0, desc: '《虚拟实体实非虚》通关奖励 · 通关后才在曲库出现', eff: { mood: 12 }, tag: 'music' }
   });
 
   S.push(
     { id: 'y_snackstreet', name: '小吃一条街', en: 'SNACK STREET', type: 'snackstreet', color: '#d99b1f', icon: 'burger', door: 'bottom', sign: '小吃一条街', blurb: '十几家摊子连成一排，蒸笼的白气把招牌熏得发黄。', counter: '「先吃后付，别跑就行。」', items: ['ySkewer', 'yNoodle', 'onigiri', 'chips'] },
     { id: 'y_netbar', name: '星晨网吧', en: 'MORNING NETBAR', type: 'netbar', color: '#3b3b8f', icon: 'gamepad', door: 'bottom', sign: '未满18禁止上网！18 LIMITED · VIP 80%', blurb: '一排屏幕全亮着，门口贴着「未满 18 禁止上网」，里面却没人查。', counter: '「开机按左边那个键，别按电源。」', items: ['yNetCard', 'yVipCard', 'cola', 'energy'] },
     { id: 'y_wardrobe', name: '霍尔德比 Honor Wardrobe', en: 'HONER WARDROBE · TWO FLOORS', type: 'wardrobe', color: '#c05b86', icon: 'shirt', door: 'bottom', sign: '两层玻璃外墙 · 自动扶梯 ↑ 2F · 试衣间', twoFloor: true, blurb: '两个店铺宽的两层玻璃卖场，像现实里的优衣库：一排排叠好的衣服、挂衣杆、模特、自助购物篮，乘自动扶梯上二楼还有礼服和试衣间。', counter: '「楼上还有一排，扶梯在右边，试衣间在左边。」', items: ['wdTee', 'wdCoat', 'wdPants', 'yHoner', 'iceJacket', 'hoodie', 'wdDress'] },
+    /* v3.17.0：原稿 x42~51 那面「MN 柳 SALE!」砖墙涂鸦，改成真正的唱片音乐店 */
+    { id: 'y_virtualland', name: 'Virtualland 虚拟歌手音乐店', en: 'VIRTUALLAND RECORDS', type: 'record', color: '#6b4fbf', icon: 'book', door: 'bottom',
+      sign: '豆沙包先生 新专辑《我是一只小仓鼠》· 实体碟今日开售',
+      blurb: '木质柜台、一整墙 CD，角落偏偏摆着一台老式唱片机。虚拟歌手出实体专辑，门口排着长队。老板姓林，端着一杯茶。',
+      counter: '「第一次听豆沙包？每个人听完都是这个表情。」',
+      items: ['vlAlbum', 'vlPoster', 'vlVip', 'postcard'] },
+    /* v3.18.0：另一面涂鸦墙改成理发店 · 购买走独立的「发型册」界面，
+       不走通用货架，所以 items 留空；剪发 / 染发价格写在 avatar-data.js */
+    { id: 'y_barbershop', name: '转角理发店 Corner Barber', en: 'CORNER BARBER · CUT & COLOR', type: 'salon', color: '#b62026', icon: 'scissors', door: 'bottom',
+      sign: 'CUT ¥16+ · COLOR ¥12+ · 12 发型 / 12 发色 · 先看样式再动手',
+      blurb: '原来那面写着「迂龙交通 1L」的涂鸦墙，现在开了家理发店。红蓝白转灯柱在门口慢慢转，玻璃门里两把理发椅、一整面色卡。',
+      counter: '「先翻发型册，镜子里能看到剪完什么样。满意了再坐上来。」',
+      items: [] },
     { id: 'y_paynow', name: 'PAY NOW 游趣', en: 'PAY NOW! GAME SHOP', type: 'arcade', color: '#5b4fb3', icon: 'gamepad', door: 'bottom', sign: '拳皇吴铭玄 实体光碟版 · EnjoyStation 5 (ES5) 主机', blurb: '电子游戏店。柜台上码着一排红色光碟盒，玻璃展柜里立着白色 ES5 主机。买回家装到电视柜上，就能在客厅打拳皇。', counter: '「光碟和主机一起拿？装好就能在家开打。」', items: ['kofDisc', 'es5', 'arcadeToken', 'chips'] },
     { id: 'y_court', name: '渊迂市高级人民法院', en: 'HIGH PEOPLE COURT', type: 'court', color: '#8f92b5', icon: 'book', door: 'bottom', sign: '立案 Register · 判决查询 Judgement · 为人民服务', blurb: '台阶很高，门厅里挂着「为人民服务」。立案和判决查询各一个窗口。', counter: '「材料带齐了吗？表格在左边。」', items: ['yRegForm', 'yJudgement', 'newsPaper', 'pen'] },
     /* v3.15.4：「迂龙路 北中 · 51」就是迂龙路地铁站本身，不是单独一家到站屏店铺。
@@ -486,9 +507,12 @@
       { shop: 'y_netbar', x: 13, y: 3, w: 9, h: 11 },
       /* 稿子上星辰网吧右边两格连在一起，是同一家两层服装店 */
       { shop: 'y_wardrobe', x: 23, y: 3, w: 18, h: 11 },
-      /* v3.15.1：x42~51 / x62~70 只是设计稿上的手写字，不是店铺 ——
-         由 yl2Graffiti 涂鸦墙绘制，不设建筑、不生成门点、不做室内。 */
+      /* v3.17.0：x42~51 那面砖墙改成 Virtualland 唱片音乐店（有门点、有店内）。
+         v3.18.0 起 x62~70 改成转角理发店，门面右下角仍留着那行手写字。 */
+      { shop: 'y_virtualland', x: 42, y: 3, w: 9, h: 11 },
       { shop: 'y_paynow', x: 52, y: 3, w: 9, h: 11 },
+      /* v3.18.0：x62~70 原稿涂鸦墙 → 转角理发店（门面由 avSalonFacade 覆盖绘制） */
+      { shop: 'y_barbershop', x: 62, y: 3, w: 8, h: 11 },
       /* x:71~80 是有轨电车竖直轨道 + 站台 + 进站口的空地，不设建筑 */
       { shop: 'y_court', x: 80, y: 3, w: 14, h: 14 },   /* v3.15 扩成轨道右侧上半整块庄严法院 */
       /* v3.14：底排整排上移，最底下 y57~63 留给 ACW 高架车站 */

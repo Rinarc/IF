@@ -9,7 +9,7 @@
   const $ = id => document.getElementById(id);
 
   const VER = PC.VERSION = {
-    v: 'v3.16.1',
+    v: 'v3.18.3',
     build: 'BUILD 2026.11.29 · REAL LEAGUE FINAL',
     engine: 'HTML5 / CANVAS 2D',
     title: '无限極人生'
@@ -32,6 +32,38 @@
 
   /* ---------- 轮播页数据 ---------- */
   const UPDATES = [
+    '◆ 修复：唱片店剧情中途退出再打开，会自动回到原场景接着播，不用再找门口的续播点',
+    '◆ 区分「退出时没播完」与「主动稍后再看」；老存档搁下的剧情也能自动接回',
+    '◆ 继续进度没丢：进度 / A-B 选择 / 心态 / 隐藏思绪 / 奖励解锁全部随存档保留',
+    '◆ 街上、唱片店内、Livehouse 三处都有常驻「继续剧情」点；重开还会提示下一步去哪',
+    '◆ 修复买衣服界面竖屏：立绘不再被压成一条，按钮不再溢出面板底部',
+    '◆ 竖屏改分类横滑 + 列表 / 预览 / 操作三段独立滚动，选性别与理发店同样适配',
+    '◆ 主角像素精绘：每格拆成 2×2 子像素（24×32），笔触数 ×2.7~3.1，尺寸一点没变',
+    '◆ 补眉眼/眼神光/鼻影/唇线/耳/腮红、一缕缕发丝、领口罗纹、门襟纽扣、口袋缝线',
+    '◆ 补鞋带/鞋头高光、裤缝与裙褶、手指分隔、衣服体积高光与布料细点',
+    '◆ 单品小图标同步细化；街区小人（sc=1）自动回退整格，逐像素与旧版一致',
+    '◆ PC.Avatar.setDetail(false) 可一键切回老观感，方便自己 A/B 对比',
+    '◆ 霍尔德比内部精绘：地砖导视动线 / 品牌墙 / 玻璃橱窗反光 / 暖光锥',
+    '◆ 十排货架按 A~F 六区摆开，分区吊牌 + 价签 + 促销立牌，走到哪排试哪排',
+    '◆ 货架前按 A 直接打开对应分区衣柜；真人模特穿的就是能买到的那一件',
+    '◆ 全身镜实时映出主角当前这身；2F 加玻璃礼服展柜与限定礼服台',
+    '◆ 收银台精绘 POS / 扫码枪 / 购物袋 / 会员牌 / 一米线，另有店员推荐与购物小票',
+    '◆ 大动作：主角形象可变 —— 进游戏先选性别，男女各一套标志形象',
+    '◆ 霍尔德比新增「形象衣柜」：56 件上衣 / 下装 / 帽子 / 鞋子 / 腰带 / 配饰',
+    '◆ 购买界面能实时看到像素样式：点一件先试穿，满意再买、买下自动穿上',
+    '◆ 独立试衣间场景：三间帘子 / 三面镜 / 衣架，换已购衣服、存三套搭配',
+    '◆ 迂龙路另一面涂鸦墙改成「转角理发店」：12 发型 + 12 发色，头部特写预览',
+    '◆ 全部形象、已购清单与搭配自动存档，换设备也在；旧存档自动补默认形象',
+    '◆ 单曲奖励锁定：通关前曲库里不出现、点不响，更新日志也不剧透歌名',
+    '◆ 通关那一刻才把剧情单曲放进手机「音乐」，老存档自动补回',
+    '◆ 新剧情《虚拟实体实非虚》接完：进迂龙路自动触发，八段剧本全程可玩',
+    '◆ 两处 A/B 选项：凑热闹/社恐、不过是程序/又哼一遍（心态 -5 + 隐藏思绪）',
+    '◆ 三段特殊演出：整曲播完（可选真 mp3）、手机搜歌结果页、二十年前 Demo',
+    '◆ 稍后再看留续播点、剧情回想可只读重读；结局解锁一首剧情单曲',
+    '◆ 新剧情《虚拟实体实非虚》第一轮：迂龙路砖墙改成 Virtualland 唱片音乐店',
+    '◆ 地下小吃街街尾新开「阿弦的地下 Livehouse」，能推门进去看舞台',
+    '◆ 预留剧情音乐档位，通关后自动出现在手机曲库',
+    '◆ 店内木质柜台 / 老式唱片机 / 一整墙 CD，舞台有破音响、麦架与光锥',
     '◆ 手机底部加「放下手机」：触屏上也能真关掉，不用找 ESC 或再点 HUD',
     '◆ 主界面留一个画出来的手机符号 +「手机」二字，一眼认得出来（仍不是 emoji）',
     '◆ 发过的帖子单独永久存档：極刻新增「我的」页，能翻回历史帖、看配图与赞评转',
@@ -82,11 +114,12 @@
       ['学识', Math.round(d.knowledge)],
       ['体魄', Math.round(d.fitness)],
       ['声望', 'Lv.' + (PC.Fame ? PC.Fame.level(d) : Math.round(d.fame))],
+      ['形象', (() => { try { const a = PC.Avatar.summary(); return (a.gender === 'f' ? '女' : a.gender === 'm' ? '男' : '未选') + ' · 已购 ' + a.owned + ' 件'; } catch (e) { return '—'; } })()],
       ['今日赚', '¥' + Math.round(d.earnedToday || 0)],
       ['累计赚', '¥' + Math.round(d.earnedTotal || 0)],
       ['街区', (() => {
         const id = PC.Main && PC.Main.scene ? PC.Main.scene.id : 'street';
-        return ({ yulong: '迂龙路', underground: '地下小吃街', yuanyu: '渊迂中学', metro: '地铁站', train: '列车车厢', campus: '汾阳中学', park: '林景园小区', home: '林景园 · 我家' })[id] || (id.indexOf('villa:') === 0 ? '林景园 · 别墅' : '曙光路');
+        return ({ yulong: '迂龙路', underground: '地下小吃街', livehouse: '地下 Livehouse', 'shop:y_virtualland': 'Virtualland', fitting: '霍尔德比 · 试衣间', 'shop:y_barbershop': '转角理发店', yuanyu: '渊迂中学', metro: '地铁站', train: '列车车厢', campus: '汾阳中学', park: '林景园小区', home: '林景园 · 我家' })[id] || (id.indexOf('villa:') === 0 ? '林景园 · 别墅' : '曙光路');
       })()],
       ['外卖', ((d.phone && d.phone.orders) || []).length + ' 单'],
       ['探索', (PC.Minimap && PC.Main && PC.Main.scene ? PC.Minimap.exploredPct(PC.Main.scene) : 0) + '%'],
@@ -102,7 +135,7 @@
 
   const PAGES = [
     { key: 'VERSION', tag: 'SYSTEM', title: '无限極人生', en: 'INFINITY LIVES / TITLE SCREEN' },
-    { key: 'UPDATE', tag: 'PATCH', title: '本次更新', en: 'WHAT IS NEW IN v3.16.1' },
+    { key: 'UPDATE', tag: 'PATCH', title: '本次更新', en: 'WHAT IS NEW IN v3.18.3' },
     { key: 'STATUS', tag: 'SAVE', title: '主角状态', en: 'PLAYER STATUS / LOCAL SAVE' }
   ];
 
