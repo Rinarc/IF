@@ -15,6 +15,8 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/job-games.css">
 <link rel="stylesheet" href="css/story.css">
+<link rel="stylesheet" href="css/virtualland-story.css">
+<link rel="stylesheet" href="css/avatar.css">
   <link rel="stylesheet" href="css/match.css">
   <link rel="stylesheet" href="css/kof.css">
 </head>
@@ -101,6 +103,30 @@
     <div class="st-recap-head"><span>📖 剧情回想 · 汾阳中学线</span><button id="recapClose">×</button></div>
     <div class="st-recap-list" id="recapList"></div>
     <div class="st-recap-foot">点任意一段重读 · 不影响当前进度</div>
+  </div>
+
+  <!-- 📖《虚拟实体实非虚》独立剧情层：不共用汾阳中学线的 state / 任务索引 -->
+  <div id="vlOverlay" class="hidden">
+    <div class="vl-bg"></div>
+    <div class="vl-chapter" id="vlChapter">虚拟实体实非虚<small></small></div>
+    <div class="vl-mind" id="vlMind">心态 <b>70</b></div>
+    <div class="vl-portrait off" id="vlPortraitWrap"><canvas id="vlPortrait" width="180" height="220"></canvas></div>
+    <div class="vl-nameplate hidden" id="vlNameplate"></div>
+    <div class="vl-box" id="vlBox">
+      <button class="vl-close" id="vlClose">稍后再看 ×</button>
+      <div class="vl-text" id="vlText"></div>
+      <div class="vl-hint hidden" id="vlHint">▾ 点击 / 空格 继续</div>
+      <div class="vl-opts hidden" id="vlOpts"></div>
+    </div>
+    <div class="vl-special hidden" id="vlSpecial"></div>
+  </div>
+  <div class="vl-intertitle hidden" id="vlIntertitle"><b></b><span></span></div>
+
+  <!-- 📖 剧情回想 · 虚拟实体实非虚 -->
+  <div id="vlRecap" class="hidden">
+    <div class="vl-recap-head"><span>📖 剧情回想 · 虚拟实体实非虚</span><button id="vlRecapClose">×</button></div>
+    <div class="vl-recap-body" id="vlRecapBody"></div>
+    <div class="vl-recap-foot">点任意一段重读 · 不影响当前进度</div>
   </div>
 
   <div id="panel" class="hidden">
@@ -296,6 +322,41 @@
   </div>
 </div>
 
+<!-- v3.18.0 · 第一次进游戏：选主角性别（男女各一套标志形象） -->
+<div id="avatarChoose" class="hidden">
+  <div class="avc-wrap">
+    <h2>先选一个主角</h2>
+    <span class="avc-sub">这决定了标志形象与体型；衣服、发型、发色之后在霍尔德比和转角理发店随便换。<br>选完随时能改，搭配会自动存档。</span>
+    <div class="avc-cards" id="avcCards"></div>
+    <div class="avc-foot">
+      <small>按 1 / 2 也能选 · 两套都是默认整装，进街区就能直接穿走</small>
+      <button class="avc-btn" id="avcConfirm">就以「男」主角进街区 ▸</button>
+    </div>
+  </div>
+</div>
+
+<!-- v3.18.0 · 形象衣柜 / 发型册：左侧分类、中间单品缩略、右侧实时像素预览 -->
+<div id="avatarOverlay" class="hidden">
+  <div class="av-wrap">
+    <div class="av-head">
+      <h2>霍尔德比 · 形象衣柜</h2><small>点一件先试穿</small>
+      <span class="av-money"></span><button class="av-close" id="avClose">×</button>
+    </div>
+    <!-- v3.18.1 · 收银台小票：一张针式打印纸，翻回最近买过什么 -->
+    <div class="av-receipt hidden" id="avReceipt"></div>
+    <div class="av-body">
+      <div class="av-tabs" id="avTabs"></div>
+      <div class="av-list" id="avList"></div>
+      <div class="av-stage">
+        <canvas id="avPreview" width="250" height="250"></canvas>
+        <div class="av-cur" id="avCur"></div>
+        <div class="av-actions" id="avActions"></div>
+      </div>
+    </div>
+    <div class="av-foot"><span>点列表先看样式 · 确认才花钱 · 穿上即存档</span><span>ESC / × 关闭</span></div>
+  </div>
+</div>
+
 <!-- 开场：只有视频，没有任何按钮 / 文字；点按或任意键可跳过，播完自动渐显标题 -->
 <div id="opening" aria-hidden="true">
   <video id="openingVideo" src="media/opening.mp4" autoplay playsinline webkit-playsinline
@@ -333,9 +394,16 @@
 <script src="js/music-resume.js"></script>
 <script src="js/music-extra.js"></script>
 <script src="js/music-player.js"></script>
+<script src="js/virtualland-scene.js"></script>
+<script src="js/virtualland.js"></script>
+<script src="js/virtualland-story.js"></script>
 <script src="js/events.js"></script>
 <script src="js/blueprint.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/avatar-data.js"></script>
+<script src="js/avatar.js"></script>
+<script src="js/avatar-scenes.js"></script>
+<script src="js/avatar-panel.js"></script>
 <script src="js/minimap.js"></script>
 <script src="js/social.js"></script>
 <script src="js/phone.js"></script>
