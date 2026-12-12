@@ -1,0 +1,166 @@
+/* ================================================================
+   virtualland-story.css —— v3.17.1 ·《虚拟实体实非虚》剧情层
+   独立于「汾阳中学线」，不共用 #storyOverlay / 任务索引，互不污染存档。
+   Galgame：像素立绘 + 名牌 + 打字机 + 带小注的选项；
+   另有三段特殊演出：整曲播完 / 手机搜歌 / 二十年前的 Demo。
+   ================================================================ */
+/* 剧情进行时把街区压暗一点，跟汾阳中学线同一套观感 */
+#app.vl-story-mode canvas{filter:brightness(.72)}
+#app.vl-story-mode #hud{opacity:.35}
+
+#vlOverlay{position:absolute;inset:0;z-index:62;color:#f4f1e4;
+  font-family:"Courier New","WenQuanYi Micro Hei","Microsoft YaHei",monospace;
+  animation:vlFade .28s ease}
+@keyframes vlFade{from{opacity:0}to{opacity:1}}
+.vl-bg{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(8,6,22,.52) 0%,rgba(8,6,22,.36) 36%,rgba(6,5,18,.94) 100%)}
+.vl-chapter{position:absolute;left:1.1em;top:2.95em;z-index:2;font-size:.92em;letter-spacing:.1em;
+  color:#ffd25a;text-shadow:0 0 8px rgba(255,210,90,.45);border-left:3px solid #ffd25a;
+  padding:.18em .75em;background:rgba(10,8,30,.66)}
+.vl-chapter small{display:block;font-size:.72em;color:#b9b5f5;letter-spacing:.03em;margin-top:.18em}
+.vl-mind{position:absolute;right:.9em;top:2.95em;z-index:2;font-size:.78em;letter-spacing:.06em;
+  color:#7fe0c8;background:rgba(10,8,30,.66);border:1px solid rgba(127,224,200,.45);
+  padding:.22em .7em;border-radius:1em}
+.vl-mind b{color:#fff3c4}
+
+/* 说话人像素立绘 */
+.vl-portrait{position:absolute;left:2.4em;bottom:30.5%;z-index:2;width:10.5em;height:13em;
+  filter:drop-shadow(0 0 14px rgba(195,191,255,.35));
+  animation:vlBreath 2.9s ease-in-out infinite alternate}
+@keyframes vlBreath{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.vl-portrait canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.vl-portrait.off{display:none}
+.vl-portrait.enter{animation:vlIn .3s ease both}
+@keyframes vlIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+.vl-nameplate{position:absolute;left:2.2em;bottom:28.8%;z-index:3;
+  background:linear-gradient(90deg,rgba(42,32,78,.96),rgba(42,32,78,.12));
+  border-left:4px solid var(--who,#7fe0c8);padding:.3em 1.2em .3em .6em;
+  font-size:1.12em;font-weight:bold;letter-spacing:.08em;color:#fff3c4;
+  text-shadow:0 0 6px rgba(0,0,0,.85);white-space:nowrap}
+.vl-nameplate small{font-size:.6em;font-weight:normal;color:#c3bfff;letter-spacing:.02em;margin-left:.6em}
+
+/* 大对话框 */
+.vl-box{position:absolute;left:3%;right:3%;bottom:2.4%;min-height:29%;max-height:40%;z-index:2;
+  background:rgba(9,7,26,.95);border:3px solid var(--who,#5b4fb3);
+  box-shadow:5px 5px 0 #050617;padding:.85em 1em .7em;box-sizing:border-box;
+  display:flex;flex-direction:column}
+.vl-box:before{content:'';position:absolute;left:-3px;top:-3px;width:2.6em;height:3px;background:var(--who,#5b4fb3)}
+.vl-box.narr{border-color:#5b4fb3;background:rgba(7,6,22,.94)}
+.vl-close{position:absolute;right:.5em;top:-2.15em;z-index:3;background:rgba(20,16,48,.94);
+  color:#c3bfff;border:2px solid #5b4fb3;padding:.28em .75em;font-size:.82em;
+  box-shadow:2px 2px 0 #050617;letter-spacing:.05em;cursor:pointer;font-family:inherit}
+.vl-close:hover{color:#ffd25a;border-color:#ffd25a}
+.vl-text{font-size:1em;line-height:1.75;letter-spacing:.02em;color:#f4f1e4;
+  white-space:pre-wrap;word-break:break-word;flex:1;min-height:3.2em;
+  text-shadow:0 1px 0 rgba(0,0,0,.8)}
+.vl-text .cur{color:#ffd25a;animation:vlCur .7s steps(2) infinite}
+@keyframes vlCur{50%{opacity:0}}
+.vl-narr .vl-text{color:#c3bfff;font-style:italic}
+.vl-hint{font-size:.76em;color:#8f8ccc;text-align:right;margin-top:.25em;flex:none}
+.vl-opts{display:flex;flex-direction:column;gap:.36em;margin-top:.4em;max-height:9.6em;overflow:auto;flex:none}
+.vl-opt{background:rgba(34,26,76,.94);color:#fff3c4;border:2px solid #7fe0c8;
+  box-shadow:2px 2px 0 #050617;text-align:left;padding:.4em .6em;cursor:pointer;
+  font-family:inherit;font-size:.9em;line-height:1.35}
+.vl-opt:hover{background:rgba(127,224,200,.18);border-color:#ffd25a}
+.vl-opt:active{transform:translate(2px,2px);box-shadow:none}
+.vl-opt .idx{color:#ffd25a;margin-right:.55em;font-weight:bold}
+.vl-opt-main{font-weight:bold}
+.vl-opt-note{display:block;margin:.14em 0 0 2.05em;font-size:.76em;color:#b9b5f5;font-weight:normal;letter-spacing:.01em}
+.vl-opt:hover .vl-opt-note{color:#fff3c4}
+
+/* 特殊演出：整曲 / 搜歌 / Demo */
+.vl-special{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:6;
+  width:min(30em,88vw);max-height:76%;overflow:auto;background:rgba(8,7,24,.97);
+  border:3px solid #c3bfff;box-shadow:6px 6px 0 #050617;padding:.85em;box-sizing:border-box}
+.vl-sp-head{display:flex;justify-content:space-between;align-items:center;color:#ffd25a;
+  font-size:.86em;letter-spacing:.08em;border-bottom:1px solid #5b4fb3;padding-bottom:.35em;margin-bottom:.5em}
+.vl-sp-head small{color:#8f8ccc;font-size:.8em;letter-spacing:0}
+.vl-sp-foot{display:flex;gap:.5em;justify-content:flex-end;margin-top:.6em}
+.vl-btn{background:#2a2a5e;color:#e9e6ff;border:2px solid #5b4fb3;padding:.32em .8em;
+  font-family:inherit;font-size:.82em;cursor:pointer;box-shadow:2px 2px 0 #050617}
+.vl-btn:hover{border-color:#ffd25a;color:#ffd25a}
+.vl-btn.main{background:#ffd25a;color:#2a2a5e;border-color:#ffe6a8;font-weight:bold}
+.vl-btn:active{transform:translate(2px,2px);box-shadow:none}
+
+/* 唱片机 + 歌词 */
+.vl-song{display:flex;gap:.8em;align-items:flex-start}
+.vl-disc{width:5.4em;height:5.4em;flex:none;border-radius:50%;
+  background:radial-gradient(circle,#3a2b58 0 12%,#141020 13% 46%,#241c3e 47% 100%);
+  border:2px solid #5b4fb3;position:relative;animation:vlSpin 2.6s linear infinite}
+.vl-disc:after{content:'';position:absolute;left:50%;top:50%;width:.7em;height:.7em;
+  transform:translate(-50%,-50%);border-radius:50%;background:#ffd25a}
+@keyframes vlSpin{to{transform:rotate(360deg)}}
+.vl-lyrics{flex:1;min-height:6.2em;font-size:.9em;line-height:1.9;color:#c3bfff}
+.vl-lyrics div{opacity:.22;transition:opacity .25s}
+.vl-lyrics div.on{opacity:1;color:#fff3c4}
+.vl-lyrics div.on:before{content:'♪ ';color:#ffd25a}
+.vl-prog{height:5px;background:#2a2a5e;margin-top:.6em;border:1px solid #5b4fb3}
+.vl-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fe0c8,#ffd25a);transition:width .3s linear}
+.vl-song-note{font-size:.74em;color:#8f8ccc;margin-top:.4em;line-height:1.5}
+
+/* 手机搜歌结果页 */
+.vl-browser{background:#f4f1e4;color:#26265a;border:2px solid #2a2a5e;box-shadow:3px 3px 0 #050617}
+.vl-browser-bar{background:#2a2a5e;color:#c3bfff;font-size:.72em;padding:.3em .6em;
+  display:flex;justify-content:space-between;align-items:center}
+.vl-browser-bar i{display:inline-block;width:.55em;height:.55em;background:#e2564d;border-radius:50%;margin-right:.25em}
+.vl-browser-body{padding:.6em .75em;font-size:.82em;line-height:1.7}
+.vl-search-q{border:1px solid #8f8ccc;background:#fff;padding:.25em .5em;color:#3b3b8f;margin-bottom:.5em}
+.vl-result{border-left:3px solid #6b4fbf;padding-left:.55em;margin:.35em 0}
+.vl-result b{font-size:1.02em;color:#4a2c78}
+.vl-result small{color:#6b6b8c}
+.vl-vip{display:inline-block;background:#ffd25a;color:#2a2a5e;font-size:.72em;padding:0 .4em;margin-left:.35em}
+.vl-page-extra{background:#e9e6d8;border:1px dashed #6b4fbf;padding:.45em .55em;margin:.45em 0;
+  font-size:.8em;line-height:1.6;color:#4a2c78}
+.vl-browser-foot{display:flex;justify-content:flex-end;gap:.45em;padding:0 .75em .65em}
+
+/* 二十年前的 Demo 磁带 */
+.vl-tape{background:#241c2e;border:2px solid #8a6a3e;padding:.6em;position:relative;overflow:hidden}
+.vl-tape:before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.18;
+  background-image:radial-gradient(#fff 1px,transparent 1px);background-size:5px 5px}
+.vl-tape-label{color:#c9a97e;font-size:.76em;letter-spacing:.12em;margin-bottom:.4em}
+.vl-tape-line{font-size:.92em;line-height:1.9;color:#e9e0cc;position:relative}
+.vl-tape-line.on{color:#ffd25a}
+
+/* 过场字幕 */
+.vl-intertitle{position:absolute;inset:0;z-index:70;background:#050610;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:.7em;
+  animation:vlInter 2.15s ease both}
+.vl-intertitle b{font-size:1.5em;letter-spacing:.35em;color:#f4f1e4}
+.vl-intertitle span{font-size:.82em;color:#8f8ccc;letter-spacing:.1em}
+@keyframes vlInter{0%{opacity:0}18%{opacity:1}78%{opacity:1}100%{opacity:0}}
+
+/* 剧情回想面板 */
+#vlRecap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:66;
+  width:min(30em,90vw);max-height:78%;background:#0b0924;color:#f4f1e4;
+  border:3px solid #c3bfff;box-shadow:6px 6px 0 #050617;display:flex;flex-direction:column;
+  font-family:"Courier New","WenQuanYi Micro Hei",monospace}
+.vl-recap-head{display:flex;justify-content:space-between;align-items:center;padding:.5em .7em;
+  border-bottom:2px solid #5b4fb3;color:#ffd25a;font-size:.9em;letter-spacing:.06em}
+.vl-recap-head button{background:#b62026;color:#fff;border:2px solid #fff;width:1.7em;height:1.7em;
+  line-height:1;padding:0;cursor:pointer;font-family:inherit}
+.vl-recap-body{overflow:auto;padding:.6em .7em;font-size:.84em;line-height:1.6}
+.vl-recap-stat{color:#b9b5f5;margin-bottom:.5em}
+.vl-recap-stat b{color:#7fe0c8}
+.vl-thought{background:rgba(255,210,90,.10);border-left:3px solid #ffd25a;padding:.4em .55em;
+  color:#fff3c4;margin:.4em 0 .6em;font-size:.88em}
+.vl-thought.locked{background:rgba(143,140,204,.08);border-color:#5b4fb3;color:#8f8ccc}
+.vl-recap-group{color:#7fe0c8;font-size:.76em;letter-spacing:.12em;margin:.55em 0 .25em}
+.vl-recap-item{display:block;width:100%;text-align:left;background:rgba(30,26,76,.9);
+  color:#fff3c4;border:2px solid #5b4fb3;padding:.35em .55em;margin:.22em 0;cursor:pointer;font-family:inherit;font-size:.88em}
+.vl-recap-item:hover{border-color:#ffd25a;background:rgba(127,224,200,.14)}
+.vl-recap-item small{display:block;color:#b9b5f5;font-size:.78em;margin-top:.1em}
+.vl-recap-item.lock{opacity:.45;cursor:default}
+.vl-recap-item.cue{border-color:#ffd25a;background:rgba(255,210,90,.12)}
+.vl-recap-foot{padding:.35em .7em;border-top:2px solid #5b4fb3;color:#8f8ccc;font-size:.76em;text-align:center}
+
+/* 小屏（手机竖屏 / 640 画布缩放） */
+@media (max-width:720px){
+  .vl-portrait{left:1em;width:7.4em;height:9.2em;bottom:31%}
+  .vl-nameplate{left:.9em;font-size:.95em}
+  .vl-box{left:2%;right:2%;bottom:1.6%;min-height:31%;padding:.7em .75em .55em}
+  .vl-text{font-size:.9em;line-height:1.65}
+  .vl-chapter{left:.6em;top:2.6em;font-size:.8em}
+  .vl-mind{right:.6em;top:2.6em;font-size:.7em}
+  .vl-opt{font-size:.84em;padding:.35em .5em}
+  .vl-opt-note{font-size:.72em}
+}
