@@ -652,8 +652,10 @@
       h += '<div class="row"><div><span class="name">总音量</span><span class="desc">' + Math.round(M.volume * 100) + '%</span></div>' +
         '<input id="musicVol" type="range" min="0" max="100" value="' + Math.round(M.volume * 100) + '" style="width:10em;max-width:55%"></div>';
       h += '<div class="row" style="background:rgba(255,210,90,.18)"><div><span class="name">已配置 ' + st.configured + ' / ' + st.total + ' 个槽位</span>' +
-        '<span class="desc">也可以直接编辑 <code>js/music.js</code> 顶部的 SLOTS，把 src 写死在代码里。</span></div></div>';
-      ['街区', '场景', '店铺'].forEach(g => {
+        '<span class="desc">也可以直接编辑 <code>js/music-slots.js</code> 的总表，把 src 写死在代码里。</span></div></div>';
+      /* v3.18.4：分组从总表动态收集，小游戏 / 剧情不再被漏掉 */
+      const groups = []; M.slots.forEach(s => { if (groups.indexOf(s.group) < 0) groups.push(s.group); });
+      groups.forEach(g => {
         const list = M.slots.filter(s => s.group === g);
         h += '<div class="section-t">' + g + ' · ' + list.length + ' 个槽位</div>';
         list.forEach(s => {

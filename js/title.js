@@ -9,7 +9,7 @@
   const $ = id => document.getElementById(id);
 
   const VER = PC.VERSION = {
-    v: 'v3.18.3',
+    v: 'v3.18.4',
     build: 'BUILD 2026.11.29 · REAL LEAGUE FINAL',
     engine: 'HTML5 / CANVAS 2D',
     title: '无限極人生'
@@ -32,6 +32,10 @@
 
   /* ---------- 轮播页数据 ---------- */
   const UPDATES = [
+    '◆ 全部音乐档位收进 js/music-slots.js：59 档一行一条，填第 4 个引号即可',
+    '◆ 你给的 music.js / music-extra.js 逐字节未动，启动时由总表统一接管',
+    '◆ 旧配乐面板补齐「小游戏 / 剧情」分组；手机曲库 58 档按五组全显示',
+    '◆ 剧情奖励单曲仍通关前锁定；拳皇大厅 / 对战 BGM 档位也留好并接上线',
     '◆ 修复：唱片店剧情中途退出再打开，会自动回到原场景接着播，不用再找门口的续播点',
     '◆ 区分「退出时没播完」与「主动稍后再看」；老存档搁下的剧情也能自动接回',
     '◆ 继续进度没丢：进度 / A-B 选择 / 心态 / 隐藏思绪 / 奖励解锁全部随存档保留',
@@ -135,7 +139,7 @@
 
   const PAGES = [
     { key: 'VERSION', tag: 'SYSTEM', title: '无限極人生', en: 'INFINITY LIVES / TITLE SCREEN' },
-    { key: 'UPDATE', tag: 'PATCH', title: '本次更新', en: 'WHAT IS NEW IN v3.18.3' },
+    { key: 'UPDATE', tag: 'PATCH', title: '本次更新', en: 'WHAT IS NEW IN v3.18.4' },
     { key: 'STATUS', tag: 'SAVE', title: '主角状态', en: 'PLAYER STATUS / LOCAL SAVE' }
   ];
 

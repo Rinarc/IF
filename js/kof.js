@@ -22,6 +22,23 @@
   let ui = { screen: 'menu', tab: 'match' }, G = null;
   let keys = {}, buf = [], hist = [], padsBound = false, queueT = null;
   const onDown = e => onKey(e, true), onUp = e => onKey(e, false);
+
+  /* v3.18.4 · 拳皇专属 BGM 档位（js/music-slots.js 里 kof.menu / kof.battle）。
+     不填就完全静默、不碰原有配乐；玩家自己在手机音乐 App 点了歌也不覆盖。 */
+  let kofMusicOwned = false;
+  function kofBgm(key) {
+    const M = PC.Music;
+    if (!M || !M.request || !M.enabled || !M.srcFor || !M.srcFor(key)) return;
+    if (M.isManual && M.isManual() && !(M.manualKey && String(M.manualKey()).indexOf('kof.') === 0)) return;
+    try { M.request(key); kofMusicOwned = true; } catch (e) { }
+  }
+  function kofBgmRelease() {
+    const M = PC.Music;
+    if (kofMusicOwned && M && M.release && M.manualKey && String(M.manualKey()).indexOf('kof.') === 0) {
+      try { M.release(); } catch (e) { }
+    }
+    kofMusicOwned = false;
+  }
   /* 街机式选单：方向键换模式、Enter / A 确认、Esc 退出（只在菜单屏生效） */
   const onMenuKey = e => {
     if (!active || ui.screen !== 'menu') return;
@@ -507,11 +524,14 @@
       '<span><b>E</b> 格挡　<b>Q</b> 冲刺　<b>G+E</b> 防反　<b>H</b> MAX　·　后退不再自动格挡</span>';
     sfx('coin'); beep(880, .10, 'square', .04);
     if (cv) cv.focus && cv.focus();
+    kofBgm('kof.battle');
   }
   function backToMenu() {
     ui.screen = 'menu'; G = null; keys = {}; buf = [];
     $('kfFight').classList.add('hidden'); $('kfResult').classList.add('hidden');
     $('kfMenu').classList.remove('hidden'); renderMenu(); drawPortrait(); drawHeroArt();
+    if (PC.Music && PC.Music.srcFor && PC.Music.srcFor('kof.menu')) kofBgm('kof.menu');
+    else kofBgmRelease();
   }
 
   /* ================= 输入 ================= */
@@ -1364,6 +1384,7 @@
     renderMenu(); drawPortrait(); drawHeroArt();
     try { PC.Orientation && PC.Orientation.hide && PC.Orientation.hide(); } catch (e) {}
     last = performance.now(); raf = requestAnimationFrame(loop);
+    kofBgm('kof.menu');
   }
   function close() {
     if (!active) return;
@@ -1376,6 +1397,7 @@
       if (wrap._help) { const h = $('help'); h && h.classList.remove('hidden'); } }
     try { PC.Orientation && PC.Orientation.sync && PC.Orientation.sync(); } catch (e) {}
     $('kfFight').classList.add('hidden'); $('kfResult').classList.add('hidden');
+    kofBgmRelease();          // 退出机台，恢复按场景本该播放的曲子
   }
 
   PC.KOF = {

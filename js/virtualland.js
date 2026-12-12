@@ -15,15 +15,14 @@
   const HAMSTER_ALT = 'music/I_m_a_little_hamster.mp3';
   const KEY = 'story.hamster';
 
-  /* 现场环境音是场景配乐槽位，照常注册（src 留空 = 静默，不剧透歌名）。
-     奖励单曲的槽位**只在通关后才 push 进曲库**：通关前手机「音乐」App、
-     配乐面板、随机播放都遍历 M.slots，压根看不到这个条目，
-     也就谈不上「提前听到」或「提前知道有这首歌」。 */
-  const LIVE_SLOT = {
+  /* v3.18.4：所有档位定义统一放在 js/music-slots.js 里，这里只按 key 取。
+     现场环境音常驻；奖励单曲带 locked，通关前不注册进曲库（保持不剧透）。 */
+  const SLOTS = PC.MusicSlots;
+  const LIVE_SLOT = (SLOTS && SLOTS.get('livehouse')) || {
     key: 'livehouse', name: '阿弦的地下 Livehouse · 现场', group: '剧情', src: '',
     hint: '预留：破音响 / 闷热现场环境音，留空则静默'
   };
-  const REWARD_SLOT = {
+  const REWARD_SLOT = (SLOTS && SLOTS.get(KEY)) || {
     key: KEY, name: '我是一只小仓鼠 · 豆沙包先生', group: '剧情', src: HAMSTER,
     hint: '《虚拟实体实非虚》结局奖励 · 通关后才出现在曲库'
   };
@@ -62,7 +61,9 @@
     SHOP: 'y_virtualland',
     STAGE: 'livehouse',
     MUSIC: {
-      hamster: HAMSTER, hamsterAlt: HAMSTER_ALT, key: KEY,
+      /* 取总表里填的路径：你在 music-slots.js 改了文件名，剧情里整曲播完也跟着变 */
+      get hamster() { const s = SLOTS && SLOTS.get(KEY); return (s && s.src) || HAMSTER; },
+      hamsterAlt: HAMSTER_ALT, key: KEY,
       shopSlot: 'shop:y_virtualland', liveSlot: 'livehouse'
     },
     ensure,
@@ -71,7 +72,8 @@
     /* 通关后才把奖励槽位放进曲库；幂等，可在 grantReward / 老存档加载时反复调 */
     revealHamster() {
       if (!this.hasReward()) return false;
-      pushSlot(REWARD_SLOT);
+      if (SLOTS && SLOTS.reveal) SLOTS.reveal(KEY);
+      else pushSlot(REWARD_SLOT);
       return true;
     },
     /* 曲库里此刻是否看得见这首歌（UI / 测试用） */
