@@ -198,43 +198,85 @@
     <div class="kf-wrap">
       <div class="kf-bar">
         <div class="kf-bar-mark">KOF<span>'WMX</span></div>
-        <div class="kf-bar-mid">ARCADE NETWORK　//　ONLINE VERSUS　·　SEASON S1</div>
+        <div class="kf-tags">
+          <span class="kf-tag">服务器 <b>汾阳竞技场 · S1</b></span>
+          <span class="kf-tag">选手 <b>吴铭玄</b></span>
+          <span class="kf-tag">在线 <b id="kfOnline">1024</b></span>
+          <span class="kf-tag kf-season" id="kfSeason">赛季剩余 —</span>
+        </div>
+        <button class="kf-icon" id="kfSound" type="button" title="音效开关">♪</button>
         <button id="kfExit" type="button">← 返回街区 / EXIT</button>
       </div>
 
       <div id="kfMenu" class="kf-menu">
+        <!-- v3.18.7：红色主调 · 赤月夜空 / 网格 / 火星 -->
+        <canvas id="kfAmbient" class="kf-ambient"></canvas>
         <div class="kf-grid-bg"></div>
-        <div class="kf-watermark">拳</div>
+        <div class="kf-vig"></div>
         <div class="kf-scan"></div>
 
-        <div class="kf-stage">
-          <!-- 左：街机标题 + 模式选择 -->
-          <section class="kf-left">
-            <canvas id="kfHeroArt" width="300" height="380" class="kf-char"></canvas>
-            <div class="kf-logo">
-              <div class="kf-logo-top">THE KING OF FIGHTERS</div>
-              <div class="kf-logo-main">拳皇<span>'WMX</span></div>
-              <div class="kf-logo-sub">吴 铭 玄　/　INFINITY LIVES ARCADE</div>
-            </div>
-            <nav class="kf-modes" id="kfModes"></nav>
-            <div class="kf-left-foot">↑↓ SELECT　·　ENTER CONFIRM　·　ESC EXIT</div>
-          </section>
+        <!-- 左上：标题 -->
+        <div class="kf-brand">
+          <div class="kf-en">THE KING OF FIGHTERS · WMX</div>
+          <h1>拳皇吴铭玄</h1>
+          <div class="kf-sub">汾 阳 乱 舞　·　街 头 格 斗</div>
+          <div class="kf-ver">Ver 3.18.7　/　2D PIXEL FIGHTING</div>
+          <div class="kf-seal">汾阳竞技场　赛季 S1 已启</div>
+        </div>
 
-          <!-- 右：模式情报（内容可滚动，永远不撑破屏幕） -->
-          <section class="kf-right">
-            <div class="kf-deco" aria-hidden="true">
-              <span class="vs">VS</span>
-              <div class="bars"><i></i><i></i></div>
-              <span class="p1">1P　吴铭玄</span><span class="p2">2P　?????</span>
-              <span class="credit">CREDIT 01　·　A S D F / G / H / E / Q</span>
+        <!-- 左中：公告（就三行，不堆内容） -->
+        <div class="kf-notice pxbox">
+          <div class="kf-nt">◆ 公告 / NEWS</div>
+          <div class="kf-nl">· 版本 3.18.7：主界面简化 · 红色主调</div>
+          <div class="kf-nl">· 编号按键选模式，对手增加到十二位</div>
+          <div class="kf-nl">· 吴铭玄居中，横竖都一样</div>
+          <div class="kf-marq"><span id="kfMarqTxt"></span></div>
+        </div>
+
+        <!-- 正中：吴铭玄（横竖屏都居中、都清晰） -->
+        <canvas id="kfHeroArt" width="300" height="380" class="kf-char"></canvas>
+
+        <!-- 右侧：名牌 + 极简「开启对局」选择区 -->
+        <div class="kf-side">
+          <div class="kf-charcard pxbox">
+            <button class="kf-charbtn" id="kfCharBtn" type="button">吴 铭 玄　<span>1 / 1</span></button>
+            <div class="kf-nm"><b id="kfcTitle">—</b><em class="stars">★★★★★</em></div>
+            <div class="kf-skillrow" id="kfSkills"></div>
+            <div class="kf-skilltip" id="kfSkillTip"></div>
+            <div class="kf-chips"><span>战力 <b id="kfcPower">0</b></span><span>连击 <b id="kfcCombo">0</b></span><span>连胜 <b id="kfcStreak">0</b></span></div>
+          </div>
+          <div class="kf-pick kf-intel">
+            <div class="kf-pick-head">
+              <span class="kf-pick-no" id="kfModeNo">01</span>
+              <span class="kf-pick-tt"><b id="kfModeTitle">排位匹配</b><i id="kfModeEn">RANKED MATCH</i></span>
+              <span class="kf-pick-tag">MODE</span>
             </div>
-            <div class="kf-intel-head">
-              <span class="kf-intel-no" id="kfModeNo">01</span>
-              <span class="kf-intel-tt"><b id="kfModeTitle">排位匹配</b><i id="kfModeEn">RANKED MATCH</i></span>
-              <span class="kf-intel-tag">MODE SELECT</span>
-            </div>
-            <div class="kf-intel-body" id="kfPanel"></div>
-          </section>
+            <div class="kf-pick-body" id="kfPanel"></div>
+          </div>
+        </div>
+        <!-- 极简「开启对局」：只列对手，点一行就开打 -->
+        <div class="kf-rivalpick hidden" id="kfRivalPick">
+          <div class="kf-rp-head"><span>◈ 选择对手 / SELECT RIVAL</span><button id="kfRpClose" type="button">×</button></div>
+          <div class="kf-rp-list" id="kfRpList"></div>
+          <div class="kf-rp-foot">点对手直接开房　·　ESC 关闭</div>
+        </div>
+        <!-- 难度画像：按用户要求从界面去掉，仅保留数据接口 -->
+        <div class="kf-diffbar kf-compat" id="kfDiffbar"></div>
+        <div class="kf-deco" aria-hidden="true"><span class="vs">VS</span>
+          <span class="credit">CREDIT 01　·　A S D F / G / H / E / Q</span></div>
+
+        <!-- 底部：01 02 03 编号按钮排 + 金色开始对战 -->
+        <div class="kf-menu-bar">
+          <nav class="kf-modes" id="kfModes"></nav>
+          <button class="kf-startbtn" id="kfStartBtn" type="button">开始对战<small>START BATTLE</small></button>
+        </div>
+        <!-- 养成细条（只一行，不占菜单） -->
+        <div class="kf-growth">
+          <span class="gchip">等级 <b id="kgLv">1</b></span>
+          <div class="kexp"><i id="kgExp"></i></div>
+          <span class="gchip">胜点 <b id="kgLp">0</b></span>
+          <span class="gchip">竞技币 <b id="kgCoin">0</b></span>
+          <span class="gchip">最高连击 <b id="kgBest">0</b></span>
         </div>
 
         <!-- 底部机台状态条 -->
@@ -252,11 +294,11 @@
         <!-- v3.15.3：操作层改成直接叠在战斗画面上的虚拟按键（不再占文档流、不会被屏底裁掉） -->
         <div class="kf-pad">
           <div class="kf-pad-left">
-            <div class="kf-stick">
+            <div class="kf-stick" id="kfStick">
               <div class="kf-knob" id="kfKnob"></div>
               <div class="kf-dir u" id="kfUp">↑</div><div class="kf-dir l" id="kfLeft">←</div>
               <div class="kf-dir r" id="kfRight">→</div><div class="kf-dir d" id="kfDown">↓</div>
-              <div class="cap">MOVE</div>
+              <div class="cap">MOVE · 拖动</div>
             </div>
             <div class="kf-mini">
               <div class="kf-fkey" id="kfJump">↑<small>JUMP 空格</small></div>
@@ -265,16 +307,21 @@
             </div>
           </div>
           <div class="kf-pad-right">
-            <div class="kf-skills">
-              <div class="kf-skill" id="kfA"><span class="key">A</span><span class="ic">拳</span><small>轻拳</small><i class="cd"></i></div>
-              <div class="kf-skill b" id="kB"><span class="key">B</span><span class="ic">崩</span><small>重拳</small><i class="cd"></i></div>
-              <div class="kf-skill c" id="kfC"><span class="key">C</span><span class="ic">腿</span><small>轻脚</small><i class="cd"></i></div>
-              <div class="kf-skill d" id="kfD"><span class="key">D</span><span class="ic">蹴</span><small>重脚</small><i class="cd"></i></div>
-              <div class="kf-skill sp" id="kfSP"><span class="key">G</span><span class="ic">奥</span><small>必杀</small><i class="cd"></i></div>
-              <div class="kf-skill gd" id="kfGCR"><span class="key">G+E</span><span class="ic">盾</span><small>防反</small><i class="cd"></i></div>
+            <div class="kf-func">
+              <div class="kf-fchip" id="kfSP">奥<small>G 必杀</small></div>
+              <div class="kf-fchip gd" id="kfGCR">盾<small>G+E 防反</small></div>
             </div>
-            <div class="kf-maxwrap" id="kfMaxWrap">
-              <div class="kf-max" id="kfMAX">MAX<small>汾阳乱舞</small></div>
+            <div class="kf-skills">
+              <div class="kf-skill slA" id="kfA"><span class="kb">A</span><span class="ic">拳</span><small>轻拳</small><i class="cd"></i></div>
+              <div class="kf-skill b" id="kB"><span class="kb">B</span><span class="ic">崩</span><small>重拳</small><i class="cd"></i></div>
+              <div class="kf-skill c" id="kfC"><span class="kb">C</span><span class="ic">腿</span><small>轻脚</small><i class="cd"></i></div>
+              <div class="kf-skill d" id="kfD"><span class="kb">D</span><span class="ic">蹴</span><small>重脚</small><i class="cd"></i></div>
+              <div class="kf-skill ult" id="kfMAX" style="--charge:0">
+                <span class="ulttag">ULTIMATE</span><span class="kb">H</span>
+                <span class="ic">奥</span><span class="rdylabel">奥义 READY</span>
+                <small>汾阳乱舞</small>
+                <div class="kf-maxwrap" id="kfMaxWrap"><div class="charge"><i></i></div></div>
+              </div>
             </div>
           </div>
         </div>
@@ -380,6 +427,7 @@
 <script src="js/art.js"></script>
 <script src="js/rail-logo.js"></script>
 <script src="js/world.js"></script>
+<script src="js/metro-ride.js"></script>
   <script src="js/yulong-acw.js"></script>
   <script src="js/yulong-v315.js"></script>
 <script src="js/beach.js"></script>
@@ -417,6 +465,7 @@
   <script src="js/kof-sprite.js"></script>
   <script src="js/kof-fx.js"></script>
   <script src="js/kof.js"></script>
+  <script src="js/kof-lobby.js"></script>
 <script src="js/orientation.js"></script>
 <script src="js/job-games.js"></script>
 </body>
