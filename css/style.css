@@ -44,12 +44,18 @@ button{font-family:inherit;cursor:pointer}
 /* ---------- 摇杆 / 按钮 ---------- */
 #stickWrap{position:absolute;left:1em;bottom:2.4em;width:7em;height:7em;z-index:10;touch-action:none}
 #stickBase{width:100%;height:100%;border:2px solid #7d77d8;background:rgba(28,30,72,.48);
-  box-shadow:inset 0 0 0 2px rgba(10,10,30,.5);position:relative;opacity:.85}
+  box-shadow:inset 0 0 0 2px rgba(10,10,30,.5);position:relative;opacity:.85;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+  transition:border-color .12s,background .12s}
+#stickBase.stick-active{border-color:#ffd25a;background:rgba(48,46,110,.62);opacity:1}
 #stickBase::before,#stickBase::after{content:'';position:absolute;background:rgba(170,165,235,.32)}
 #stickBase::before{left:50%;top:0;bottom:0;width:1px}
 #stickBase::after{top:50%;left:0;right:0;height:1px}
 #stickKnob{position:absolute;left:50%;top:50%;width:2.6em;height:2.6em;margin:-1.3em 0 0 -1.3em;
-  background:#ffd25a;border:2px solid #2a2a5e;box-shadow:2px 2px 0 #2a2a5e}
+  background:#ffd25a;border:2px solid #2a2a5e;box-shadow:2px 2px 0 #2a2a5e;
+  will-change:transform;pointer-events:none}
+/* 拖动时无过渡（完全跟手），松手移除 stick-active 后柔和回中 */
+#stickBase:not(.stick-active) #stickKnob{transition:transform .14s ease-out}
 #stickKnob::after{content:'';position:absolute;left:50%;top:50%;width:.55em;height:.55em;
   margin:-.275em 0 0 -.275em;background:#2a2a5e}
 #actionBtns{position:absolute;right:1em;bottom:2.4em;z-index:10;display:grid;
@@ -216,7 +222,10 @@ button{font-family:inherit;cursor:pointer}
 
 @media (max-width:420px){
   #hud{font-size:.78em}#actionBtns{grid-template-columns:repeat(2,3.2em)}
-  .pbtn{width:3.2em;height:3.2em}#stickWrap{width:6em;height:6em}
+  /* v3.18.10 竖屏摇杆加大、抬高，拇指有足够行程，不再一点就冲到底 */
+  .pbtn{width:3.2em;height:3.2em}
+  #stickWrap{width:7.4em;height:7.4em;left:1.2em;bottom:2.9em}
+  #stickKnob{width:2.9em;height:2.9em;margin:-1.45em 0 0 -1.45em}
   #help{padding:.5em}
   .title-card{max-height:96%}
   .title-topbar{font-size:.56em;padding:.3em .5em;letter-spacing:.08em}
