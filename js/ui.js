@@ -134,22 +134,51 @@
           else { PC.Music.preview(src); this.toast('试听中（不会写入配置）'); }
         }
       });
-      // 摇杆
+      // 摇杆 v3.18.10：手指按哪就以哪为原点（动态摇杆），带死区与奔跑迟滞
       const base = $('stickBase'), knob = $('stickKnob');
-      let active = false, pid = null;
+      const DEAD = .14, RUN_ON = .72, RUN_OFF = .60;
+      let active = false, pid = null, ox = 0, oy = 0;
+      const joy = this.joy;
+      const resetKnob = () => { knob.style.transform = ''; base.classList.remove('stick-active'); };
       const set = (e) => {
         const r = base.getBoundingClientRect();
-        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-        let dx = (e.clientX - cx) / (r.width * .38), dy = (e.clientY - cy) / (r.height * .38);
+        const maxR = r.width * .42;                 // 满偏半径：竖屏也够拇指走
+        let dx = (e.clientX - ox) / maxR, dy = (e.clientY - oy) / maxR;
         const len = Math.hypot(dx, dy);
-        if (len > 1) { dx /= len; dy /= len; }
-        this.joy.dx = dx; this.joy.dy = dy; this.joy.run = Math.hypot(dx, dy) > .86;
-        knob.style.transform = 'translate(' + (dx * r.width * .3) + 'px,' + (dy * r.height * .3) + 'px)';
+        if (len > 1) { dx /= len; dy /= len; }     // 限制在单位圆，斜向不超速
+        const mag = Math.hypot(dx, dy);
+        /* 死区外线性映射到 0~1：起步不再一碰就冲，也不丢微操 */
+        const out = mag <= DEAD ? 0 : (mag - DEAD) / (1 - DEAD);
+        const k = mag > 0 ? out / mag : 0;
+        joy.dx = dx * k; joy.dy = dy * k;
+        joy.run = joy.run ? out > RUN_OFF : out > RUN_ON;   // 迟滞，临界不抖
+        /* knob 跟手指实际位移走（不套死区），视觉与手一致；按在哪就从哪出发 */
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        knob.style.transform = 'translate(' + (ox - cx + dx * maxR * .62) + 'px,' +
+          (oy - cy + dy * maxR * .62) + 'px)';
       };
-      base.addEventListener('pointerdown', e => { active = true; pid = e.pointerId; base.setPointerCapture(pid); PC.Audio.init(); set(e); e.preventDefault(); });
+      const end = () => {
+        if (!active) return;
+        active = false; pid = null;
+        joy.dx = 0; joy.dy = 0; joy.run = false;
+        resetKnob();
+      };
+      base.addEventListener('pointerdown', e => {
+        if (this.isOpen()) return;                 // 对话 / 面板期间不抢摇杆
+        active = true; pid = e.pointerId;
+        ox = e.clientX; oy = e.clientY;
+        base.setPointerCapture(pid);
+        base.classList.add('stick-active');
+        PC.Audio.init(); set(e); e.preventDefault();
+      });
       base.addEventListener('pointermove', e => { if (active && e.pointerId === pid) set(e); });
-      const end = e => { if (!active) return; active = false; this.joy.dx = 0; this.joy.dy = 0; this.joy.run = false; knob.style.transform = ''; };
-      base.addEventListener('pointerup', end); base.addEventListener('pointercancel', end); base.addEventListener('lostpointercapture', end);
+      base.addEventListener('pointerup', end);
+      base.addEventListener('pointercancel', end);
+      base.addEventListener('lostpointercapture', end);
+      window.addEventListener('blur', end);
+      /* 弹窗一开就松手，避免关掉对话后角色还朝着上次方向走 */
+      this.releaseStick = end;
+      this.stick = { get active() { return active; }, end };
       // 键盘关闭
       window.addEventListener('keydown', e => {
         if (e.key === 'Escape') { if (this.bpOpen) this.closeBlueprint(); else if (this.dialogOpen) this.closeDialog(); else if (this.panelOpen) this.closePanel(); }
@@ -196,7 +225,8 @@
         if (s.id === 'street') place = '曙光路 · 中心街';
         else if (s.id === 'yulong') place = '迂龙路 · YULONG ROAD';
         else if (s.id === 'metro') place = '地铁站 · 1号线站台';
-        else if (s.id === 'train') place = (s.ride ? s.ride.name : '列车') + ' · 行驶中';
+        else if (s.id === 'train') place = (s.ride ? s.ride.name : '列车') +
+          (PC.MetroRide && PC.MetroRide.arrived() ? ' · 已到站' : ' · 行驶中');
         else if (s.id === 'beach') place = '海滩 · HAITAN BEACH · 1号线终点';
         else place = s.label;
       }
@@ -211,6 +241,7 @@
 
     /* ---- 对话框 ---- */
     showDialog(cfg) {
+      if (this.releaseStick) this.releaseStick();
       this.closePanel();
       this.dialogOpen = true; $('dialog').classList.remove('hidden');
       $('dlgTitle').textContent = cfg.title || '对话';
@@ -241,6 +272,7 @@
 
     /* ---- 通用面板 ---- */
     openPanel(title, body, foot) {
+      if (this.releaseStick) this.releaseStick();
       /* v3.16.0：面板标题已去 emoji，手机模式改按「手机」二字判定（兼容旧 📱 标题） */
       $('panel').classList.toggle('phone-mode', /手机|📱/.test(String(title)));
       this.dialogOpen = false; $('dialog').classList.add('hidden');
@@ -694,6 +726,7 @@
     bpPage: null,
     toggleBlueprint() { if (this.bpOpen) this.closeBlueprint(); else this.openBlueprint(); },
     openBlueprint(page) {
+      if (this.releaseStick) this.releaseStick();
       this.closeDialog(); this.closePanel();
       if (page) this.bpPage = page;
       if (!this.bpPage) this.bpPage = (PC.Main && PC.Main.scene && PC.Main.scene.id === 'yulong') ? 'yulong' : 'street';

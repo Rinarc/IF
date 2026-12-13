@@ -206,9 +206,12 @@
       en: BEACH_LINE.en, car: BEACH_LINE.car, to, mins: BEACH_LINE.mins, note: BEACH_LINE.note
     });
     districtFrom = to;
-    rideSecs = 4.6;
+    rideSecs = 10;   /* v3.18.8：车程拉长，站序播报 / LCD / 窗外站台才有节奏 */
     arriveAt = performance.now() + rideSecs * 1000;
     arriveHinted = false;
+    if (PC.MetroRide) PC.MetroRide.begin(Object.assign({}, BEACH_LINE, {
+      from: districtFrom, to, secs: rideSecs, name: to === 'beach' ? '迂龙有轨电车 1 号线 · 海滩方向' : '迂龙有轨电车 1 号线 · 迂龙路方向'
+    }));
     d.flags.rodeBeachTram = true;
     St.save(); UI.updateHUD();
   }
@@ -272,9 +275,12 @@
     UI.closeDialog();
     setScene('train', { name: L.name, en: L.en, car: L.car, to, mins: L.mins, note: L.note });
     districtFrom = to;                        // 到站后属于另一个街区
-    rideSecs = L.id === 'tram' ? 4.6 : L.id === 's1' ? 2.6 : 3.4;
+    rideSecs = L.id === 'tram' ? 10 : L.id === 's1' ? 6.5 : 9;
     arriveAt = performance.now() + rideSecs * 1000;
     arriveHinted = false;
+    if (PC.MetroRide) PC.MetroRide.begin(Object.assign({}, L, {
+      from: rideFrom, to, secs: rideSecs, en: L.en, car: L.car, mins: L.mins
+    }));
     UI.updateHUD(); St.save();
   }
   function forceArrive() { arriveAt = 0; }
@@ -481,6 +487,20 @@
     UI.toast('🏠 林景园 · ' + unit.name + ' · 到家了');
     St.save();
   }
+  /* v3.18.10：不叫车也能回家 —— 走路到小区南门，自己走到自家楼下按 A 推门 */
+  function walkHome() {
+    if (intro.phase !== 'play') { UI.toast('先点「开始游戏」进街区'); return; }
+    if (scene.id === 'park') { UI.toast('已经在林景园小区里了，往北走到自家楼下按 A'); return; }
+    setScene('park');
+    const gate = scene.points.find(q => q.id === 'exit');
+    if (gate) { player.x = gate.x; player.y = gate.y - 18; }
+    savePos();
+    PC.Audio.sfx('scene');
+    UI.toast('🚶 顺着街走回林景园 · 从南门进小区，自家楼在北边，走过去按 A 推门');
+    St.logMsg('走路回林景园 · 从南门进小区，没叫车');
+    St.save();
+  }
+
   function leaveHome() {
     // 家在林景园小区里，出门一律回到小区内对应的楼门 / 别墅门口
     const E2 = PC.Estate, unit = E2.homeUnit();
@@ -917,6 +937,11 @@
       case 'ticket': ticketDialog(); break;
       case 'ride': chooseLine(); break;
       case 'alight': alight(); break;
+      /* v3.18.8 车厢交互：到站屏 / 线路图 / 车门 / 紧急设备 */
+      case 'metroScreen':    if (PC.MetroRide) { PC.Audio.sfx('screen'); PC.MetroRide.screenDialog(); } break;
+      case 'metroMap':       if (PC.MetroRide) { PC.Audio.sfx('screen'); PC.MetroRide.mapDialog(); } break;
+      case 'metroDoor':      if (PC.MetroRide) { PC.Audio.sfx('click'); PC.MetroRide.doorDialog(); } break;
+      case 'metroEmergency': if (PC.MetroRide) { PC.Audio.sfx('click'); PC.MetroRide.emergencyDialog(); } break;
       case 'carPhone': PC.Phone.open('feed'); break;
       case 'underpass': underpassTeleport(); break;
       case 'estate': estateDialog(); break;
@@ -946,7 +971,22 @@
       case 'beachTram': beachTramDialog(); break;
       case 'screenY': screenYDialog(pt); break;
       /* v3.16.0：不再一键瞬移回家，改成在手机里叫一辆顺路车 */
-      case 'home': if (PC.Phone && PC.Phone.hailRide) PC.Phone.hailRide(); else goHome(); break;
+      /* v3.18.10：亲自走到自家楼下（park 的 apt3Door）直接推门进屋，不再弹手机叫车；
+         街区上的「打辆便车 / 顺路回林景园」点才给走路与叫车两种选择。 */
+      case 'home':
+        if (scene.id === 'park') { goHome(); break; }
+        if (PC.Phone && PC.Phone.hailRide) UI.showDialog({
+          title: '🏠 回林景园 · 怎么走？',
+          text: '路不远，走回去也行，不花钱；不想走就在手机里叫辆顺路车。\n' +
+            '走路回去：从小区南门进林景园，自己走到自家楼下按 A 推门。',
+          options: [
+            { label: '🚶 走路回林景园（不花钱）', onPick: () => { walkHome(); return null; } },
+            { label: '🚗 打开手机 · 叫顺路车', onPick: () => { PC.Phone.hailRide(); return null; } },
+            { label: '先不回去', onPick: () => null }
+          ]
+        });
+        else goHome();
+        break;
       case 'homeAction': homeAction(pt); break;
       case 'train': PC.Events.trigger('bus'); break;
       case 'vending': UI.openShop('vending'); break;
@@ -1103,9 +1143,16 @@
   });
   window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
-  function getInput() {
-    let dx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0) + UI.joy.dx;
-    let dy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0) + UI.joy.dy;
+  let sDx = 0, sDy = 0;
+  function getInput(dt) {
+    /* v3.18.10：摇杆低通平滑（约 40ms 跟上手），消除竖屏下方向突跳与卡手；
+       键盘是离散按键，不走平滑，保持即时响应。 */
+    const k = 1 - Math.exp(-(dt || .016) * 26);
+    sDx += (UI.joy.dx - sDx) * k; sDy += (UI.joy.dy - sDy) * k;
+    if (Math.abs(sDx) < .008) sDx = 0;
+    if (Math.abs(sDy) < .008) sDy = 0;
+    let dx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0) + sDx;
+    let dy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0) + sDy;
     const len = Math.hypot(dx, dy);
     if (len > 1) { dx /= len; dy /= len; }
     return { dx, dy, run: !!keys.run || UI.joy.run };
@@ -1149,6 +1196,7 @@
     if (started) {
       /* 列车进站：自动播报一次，车门灯转绿，玩家走到车门按 A 下车 */
       t.arrived = scene.id === 'train' && !!arriveAt && performance.now() >= arriveAt;
+      if (scene.id === 'train' && PC.MetroRide) PC.MetroRide.onPhase();
       if (t.arrived && !arriveHinted) {
         arriveHinted = true;
         const to = (scene.ride && scene.ride.to) === 'yulong' ? '迂龙路'
@@ -1160,7 +1208,7 @@
       const open = UI.isOpen();
       if (PC.Story) PC.Story.tick();
       if (!open && !bb) {
-        const input = getInput();
+        const input = getInput(dt);
         E.updatePlayer(player, input, dt, scene);
         E.updateNPCs(scene, dt, t);
         if (player.moving) St.d().stats.steps += dt * (player.run ? 2 : 1);
@@ -1258,11 +1306,14 @@
 
   PC.Main = {
     get scene() { return scene; }, get player() { return player; },
-    teleport, goStreet, goDistrict, setScene, enterShop, exitScene, interact, goHome, leaveHome,
+    teleport, goStreet, goDistrict, setScene, enterShop, exitScene, interact, goHome, walkHome, leaveHome,
     enterMetro, chooseLine, board, alight, forceArrive, ticketDialog, underpassTeleport,
     rideTram, beachTramDialog, tramGateDialog, tramPlatformDialog, screenYDialog,
     estateDialog, estateGymDialog, estatePondDialog, aptDoorDialog, villaDoorDialog,
     get districtFrom() { return districtFrom; }, get rideFrom() { return rideFrom; },
+    get rideSecs() { return rideSecs; }, get arriveAt() { return arriveAt; },
+    rideProgress: () => arriveAt ? U.clamp(1 - (arriveAt - performance.now()) / (rideSecs * 1000), 0, 1) : 1,
+    rideArrived: () => !arriveAt || performance.now() >= arriveAt,
     get started() { return started; }, get intro() { return intro; }, fadeTo, syncSchoolRush, schoolPhase, basketballDialog, skinDialog
   };
   requestAnimationFrame(frame);

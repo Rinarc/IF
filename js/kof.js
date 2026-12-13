@@ -39,15 +39,46 @@
     }
     kofMusicOwned = false;
   }
+  /* v3.18.7 · 开启对局：只列对手，点一行就开打（极简，不像网页） */
+  function renderRivalPick() {
+    const list = $('kfRpList'), box = $('kfRivalPick');
+    if (!list || !box) return;
+    const d = load();
+    list.innerHTML = RIVALS.map((r, i) =>
+      '<button class="kf-rp-row" data-rp="' + i + '">' +
+      '<span class="no">' + String(i + 1).padStart(2, '0') + '</span>' +
+      '<span class="nm">' + (d.beaten[r.id] ? '✓ ' : '') + r.name + '</span>' +
+      '<span class="df" style="color:' + DIFFS[r.diff].col + '">' + DIFFS[r.diff].name + '</span></button>').join('');
+    list.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => {
+      closeRivalPick(); sfx('coin');
+      startFight(RIVALS[+b.dataset.rp], 'challenge');
+    });
+  }
+  function openRivalPick() {
+    const box = $('kfRivalPick'); if (!box) return;
+    renderRivalPick(); box.classList.remove('hidden'); sfx('click');
+    if (PC.KOFLobby && PC.KOFLobby.burst) { try { PC.KOFLobby.burst(W2() * .5, H2() * .5, '#ff5a45', 30); } catch (e) {} }
+  }
+  function closeRivalPick() { const box = $('kfRivalPick'); if (box) box.classList.add('hidden'); }
+  function W2() { const a = $('kfAmbient'); return a ? a.getBoundingClientRect().width : 640; }
+  function H2() { const a = $('kfAmbient'); return a ? a.getBoundingClientRect().height : 360; }
+  function rivalPickOpen() { const b = $('kfRivalPick'); return !!b && !b.classList.contains('hidden'); }
+
   /* 街机式选单：方向键换模式、Enter / A 确认、Esc 退出（只在菜单屏生效） */
   const onMenuKey = e => {
     if (!active || ui.screen !== 'menu') return;
+    if (rivalPickOpen()) {
+      if (e.key === 'Escape') { e.preventDefault(); closeRivalPick(); }
+      return;
+    }
     const i = Math.max(0, MODES.findIndex(m => m.id === ui.tab));
     if (e.key === 'Escape') { e.preventDefault(); close(); return; }
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'w' || e.key === 's') {
       e.preventDefault();
       const step = (e.key === 'ArrowDown' || e.key === 's') ? 1 : MODES.length - 1;
-      ui.tab = MODES[(i + step) % MODES.length].id; sfx('click'); renderMenu(); return;
+      ui.tab = MODES[(i + step) % MODES.length].id; sfx('click');
+      if (PC.KOFLobby && PC.KOFLobby.setTab) PC.KOFLobby.setTab(ui.tab);
+      renderMenu(); return;
     }
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'a') {
       const cta = document.querySelector('#kfPanel [data-cta]');
@@ -198,7 +229,20 @@
     { id: 'r5', name: '秦磷', tag: '汾阳中学 / 体育组', color: '#c9a227', hair: '#191922', skin: '#8d5a3c', diff: 3, bounty: 190,
       line: '场上归学生，街机上可没这条规矩。', special: { name: '全场紧逼 · 哨响', color: '#ffcf6a', kind: 'rush' } },
     { id: 'r6', name: '??? · 天梯霸主', tag: '赛季 S1 / 榜首', color: '#7a2a4a', hair: '#101018', skin: '#c98b6a', diff: 4, bounty: 300,
-      line: '这台服务器从九七年就没关过。', special: { name: '九七 · 无限连', color: '#ff7ad0', kind: 'dragon' } }
+      line: '这台服务器从九七年就没关过。', special: { name: '九七 · 无限连', color: '#ff7ad0', kind: 'dragon' } },
+    /* v3.18.7 新增六位：街区各处的人，难度从强手铺到名人堂 */
+    { id: 'r7', name: '电玩店 · 老板娘', tag: '像素电玩 / 柜台', color: '#c8343a', hair: '#2a1420', skin: '#f0c8a4', diff: 1, bounty: 105,
+      line: '投币之前，先看看自己剩几枚。', special: { name: '零钱雨 · 连击', color: '#ffb36a', kind: 'rush' } },
+    { id: 'r8', name: '夜班司机 · 老周', tag: '曙光路 / 末班车', color: '#2a4a6a', hair: '#202028', skin: '#d8a880', diff: 2, bounty: 140,
+      line: '末班车不等人，出拳也一样。', special: { name: '末班车 · 冲撞', color: '#8fd8ff', kind: 'rush' } },
+    { id: 'r9', name: '天台 · 风纪委员', tag: '汾阳中学 / 六楼', color: '#d8d2c0', hair: '#3a2430', skin: '#e8bc98', diff: 2, bounty: 155,
+      line: '天台风大，站不稳的先下去。', special: { name: '风纪 · 回旋踢', color: '#dfe8ff', kind: 'tornado' } },
+    { id: 'r10', name: '赤羽 · 假面客', tag: '地下擂台 / 红面具', color: '#8f1420', hair: '#101018', skin: '#c98b6a', diff: 3, bounty: 215,
+      line: '戴上面具，就不用报名字了。', special: { name: '赤羽 · 烈焰', color: '#ff5a45', kind: 'dragon' } },
+    { id: 'r11', name: '汾阳 · 老队长', tag: '校队 / 退役 4 号', color: '#c9a227', hair: '#191922', skin: '#c98b6a', diff: 3, bounty: 240,
+      line: '4 号不是谁都能穿的。', special: { name: '队长 · 全场紧逼', color: '#ffcf6a', kind: 'wave' } },
+    { id: 'r12', name: '九七 · 守机人', tag: '无限起程 / 最里面那台', color: '#3a0a14', hair: '#08080c', skin: '#b87a5e', diff: 4, bounty: 360,
+      line: '这台机器，从九七年就没关过。', special: { name: '守机 · 无限连', color: '#ff3b30', kind: 'dragon' } }
   ];
   const DIFFS = [
     { name: '入门', en: 'ROOKIE', col: '#7fe0a8',
@@ -308,13 +352,19 @@
     const lo = t.lp, hi = nxt.lp > lo ? nxt.lp : lo + 1, prog = clamp((d.lp - lo) / (hi - lo) * 100, 0, 100);
     const M = MODES.find(m => m.id === ui.tab) || MODES[0];
 
-    /* ① 左侧模式选择（↑↓ 可选、点按可切） */
+    /* ① v3.18.5：五个立体菜单按钮排（旧类名 .kf-mode 保留兼容） */
     $('kfModes').innerHTML = MODES.map(m =>
-      '<button class="kf-mode' + (ui.tab === m.id ? ' on' : '') + '" data-tab="' + m.id + '">' +
+      '<button class="kf-mode kf-mbtn' + (ui.tab === m.id ? ' on' : '') + '" data-tab="' + m.id + '">' +
       '<span class="no">' + m.no + '</span><span class="nm">' + m.name + '</span>' +
-      '<span class="en">' + m.en + '</span><span class="ar">▶</span></button>').join('');
+      '<small>' + m.en + '</small><span class="ar">▶</span></button>').join('');
     $('kfModes').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
-      ui.tab = b.dataset.tab; sfx('click'); renderMenu();
+      ui.tab = b.dataset.tab; sfx('click');
+      if (PC.KOFLobby && PC.KOFLobby.setTab) {
+        const r = b.getBoundingClientRect(), a = $('kfAmbient'), w = a && a.getBoundingClientRect();
+        PC.KOFLobby.setTab(ui.tab, w ? r.left + r.width / 2 - w.left : undefined,
+          w ? r.top + r.height / 2 - w.top : undefined);
+      }
+      renderMenu();
     });
 
     /* ② 右侧情报头 */
@@ -436,6 +486,8 @@
     const cands = Array.prototype.slice.call(box.querySelectorAll('.kf-card,[data-r],[data-s],[data-up],[data-q]'));
     const first = cands.find(el => !el.disabled) || cands[0];
     if (first && !box.querySelector('[data-cta]')) first.setAttribute('data-cta', '1');
+    /* v3.18.5：把角色卡 / 养成条 / 难度画像 / 公告数值喂给大厅动态层 */
+    if (PC.KOFLobby && PC.KOFLobby.update) { try { PC.KOFLobby.update(d); } catch (e) { } }
   }
 
   /* 旧「难度阶梯」条已移除：五档难度并入 02 约战房间的对手列表，主界面不再堆卡片 */
@@ -602,9 +654,14 @@
       F.specialBurst(f.x + 30 * f.facing, GY - 70, f.special.color);
     }
     if (m.cinematic) {
+      /* v3.18.6：吴铭玄大招全套演出 —— Cut-in + 全屏多段 + 金蓝光刃 + 残影 */
       F.cutIn(SP().get('super', 4, f.pal), '吴铭玄');
-      F.superWave(f.x, GY - 90); G.slowmo = .45;
-      F.announce('汾阳乱舞 · MAX', '#ffd25a');
+      F.superSequence(f.x + 30 * f.facing, GY - 40, f.facing);
+      F.superWave(f.x, GY - 90); G.slowmo = .38;
+      for (let i = 1; i <= 5; i++)
+        F.ghost(SP().getSide('super', i * 2, f.pal), f.x - f.facing * i * 40, GY, f.facing,
+          i % 2 ? '#ffd25a' : '#8fd8ff');
+      F.flame(f.x + 20 * f.facing, GY - 30, f.facing, true);
     }
     if (id === 'wave') {
       G.shots.push({ x: f.x + 30 * f.facing, y: GY - 82, vx: 330 * f.facing, t: 0,
@@ -648,24 +705,49 @@
     if ('asdfgh'.indexOf(k) >= 0) buf.push({ k, t: G.t });
   }
   function bindPads() {
-    const dirs = { kfLeft: 'left', kfRight: 'right', kfUp: 'up', kfDown: 'down' };
+    /* v3.18.6：整盘拖拽摇杆，四个方向键只作刻度指示，不再点按 */
+    const stick = $('kfStick'), knob = $('kfKnob');
     const keyName = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown' };
-    const knobPos = { left: [-15, 0], right: [15, 0], up: [0, -15], down: [0, 15] };
-    Object.keys(dirs).forEach(id => {
-      const el = $(id); if (!el) return;
-      const k = dirs[id], kn = $('kfKnob');
-      el.addEventListener('pointerdown', e => {
-        e.preventDefault(); el.classList.add('on');
-        onKey({ key: keyName[k], preventDefault() {} }, true);
-        if (kn) kn.style.transform = 'translate(' + knobPos[k][0] + 'px,' + knobPos[k][1] + 'px)';
-      });
-      const off = e => {
-        e.preventDefault(); el.classList.remove('on');
-        onKey({ key: keyName[k], preventDefault() {} }, false);
-        if (kn) kn.style.transform = '';
+    const dirEl = { left: 'kfLeft', right: 'kfRight', up: 'kfUp', down: 'kfDown' };
+    if (stick) {
+      let pid = null;
+      const apply = (dx, dy) => {
+        const r = stick.getBoundingClientRect();
+        const max = r.width * .34, d = Math.hypot(dx, dy), k = d > max ? max / d : 1;
+        const ox = dx * k, oy = dy * k;
+        if (knob) knob.style.transform = 'translate(-50%,-50%) translate(' + ox.toFixed(1) + 'px,' + oy.toFixed(1) + 'px)';
+        const dead = r.width * .13;
+        const want = { left: ox < -dead, right: ox > dead, up: oy < -dead, down: oy > dead };
+        Object.keys(want).forEach(k2 => {
+          const el = $(dirEl[k2]); if (el) el.classList.toggle('on', want[k2]);
+          if (want[k2] && !keys[k2]) onKey({ key: keyName[k2], preventDefault() {} }, true);
+          else if (!want[k2] && keys[k2]) onKey({ key: keyName[k2], preventDefault() {} }, false);
+        });
       };
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, off));
-    });
+      const reset = () => {
+        pid = null; stick.classList.remove('dragging');
+        if (knob) knob.style.transform = '';
+        Object.keys(dirEl).forEach(k2 => {
+          const el = $(dirEl[k2]); if (el) el.classList.remove('on');
+          if (keys[k2]) onKey({ key: keyName[k2], preventDefault() {} }, false);
+        });
+      };
+      stick.addEventListener('pointerdown', e => {
+        e.preventDefault(); pid = e.pointerId;
+        try { stick.setPointerCapture(e.pointerId); } catch (er) {}
+        stick.classList.add('dragging');
+        const r = stick.getBoundingClientRect();
+        apply(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+      });
+      stick.addEventListener('pointermove', e => {
+        if (e.pointerId !== pid) return;
+        e.preventDefault();
+        const r = stick.getBoundingClientRect();
+        apply(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev =>
+        stick.addEventListener(ev, e => { if (pid === null || e.pointerId === pid) reset(); }));
+    }
     /* 独立功能键：JUMP / DASH / GUARD（按住） */
     const funcs = { kfJump: 'up', kfDash: 'dash' };
     Object.keys(funcs).forEach(id => {
@@ -705,8 +787,9 @@
       const cd = clamp(100 * (1 - P.atkT / total), 0, 100), el = $(m.btn);
       if (el) el.style.setProperty('--cd', Math.round(cd));
     }
-    const mw = $('kfMaxWrap');
+    const mw = $('kfMaxWrap'), ult = $('kfMAX');
     if (mw) { mw.style.setProperty('--charge', Math.round(P.meter)); mw.classList.toggle('ready', P.meter >= 100); }
+    if (ult) { ult.style.setProperty('--charge', Math.round(P.meter)); ult.classList.toggle('ready', P.meter >= 100); }
     const gcr = $('kfGCR');
     if (gcr) gcr.style.boxShadow = (P.block || P.blockLow) && P.meter >= 50 ? '0 0 22px rgba(127,224,240,.85)' : '';
   }
@@ -833,7 +916,11 @@
           if (step !== f._superStep && step < 6) { f._superStep = step;
             other.invul = 0; other.hitstun = 0; hit(f, other, m, m.dmg / 6);
             G.shots.length = 0; F.superWave(other.x + rnd(-20, 20), GY - 70);
-            F.ghost(SP().getSide('super', step, f.pal), other.x - f.facing * 40, GY, f.facing, '#ffd25a'); }
+            F.ghost(SP().getSide('super', step, f.pal), other.x - f.facing * 40, GY, f.facing,
+              step % 2 ? '#ffd25a' : '#8fd8ff');
+            F.beam(other.x, GY - 70, step % 2 ? '#ffd25a' : '#8fd8ff', -.4 - step * .12, 180, .3);
+            F.specialBurst(other.x, GY - 70, step % 2 ? '#ff9a3a' : '#8fd8ff');
+            F.speed(1); F.flash(.45); }
         }
       }
       if (f.atkT >= total) { f.attack = null; f.pose = 'idle'; f.hitDone = false; f.cancelT = 0; f.air = false; }
@@ -957,7 +1044,8 @@
     if (G.hitstop > 0) { G.hitstop -= dt; F.update(dt * .3); return; }
     G.t += dt;
     if (G.intro > 0) { G.intro -= dt; F.update(dt);
-      if (G.intro <= 0) { G.msg = 'FIGHT!'; G.msgT = .9; sfx('dragon'); }
+      if (G.intro <= 0) { G.msg = 'FIGHT!'; G.msgT = .9; sfx('dragon');
+        if (F.startBanner) F.startBanner('战 斗 开 始', 'FIGHT · ROUND 1 · ' + G.stage.name); }
       return; }
     G.time = Math.max(0, G.time - dt);
     if (!G.over) {
@@ -1291,7 +1379,7 @@
   }
   function loop(ts) {
     if (!active) return;
-    const dt = Math.min((ts - last) / 1000 || .016, .05); last = ts;
+    const dt = Math.min(Math.max((ts - last) / 1000 || .016, 0), .05); last = ts;
     if (ui.screen === 'fight') { update(dt); draw(); }
     else if (ui.screen === 'menu' && $('kfHeroArt')) {
       const t = ts / 1000;
@@ -1317,37 +1405,48 @@
     const t = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
 
     /* 红色径向光 */
-    const gr = c.createRadialGradient(w * .5, h * .56, 6, w * .5, h * .56, w * .78);
-    gr.addColorStop(0, 'rgba(255,74,52,.40)'); gr.addColorStop(.42, 'rgba(180,24,28,.18)');
-    gr.addColorStop(1, 'rgba(8,8,12,0)');
+    /* v3.18.7：赤金背光（红色主调） */
+    const gr = c.createRadialGradient(w * .5, h * .56, 6, w * .5, h * .56, w * .82);
+    gr.addColorStop(0, 'rgba(255,70,50,.36)'); gr.addColorStop(.40, 'rgba(180,24,28,.20)');
+    gr.addColorStop(.78, 'rgba(255,190,90,.08)'); gr.addColorStop(1, 'rgba(8,8,12,0)');
     c.fillStyle = gr; c.fillRect(0, 0, w, h);
 
     /* 斜向速度线（街机标题画面那种冲击线） */
     c.save(); c.translate(w / 2, h / 2); c.rotate(.34);
     for (let i = -14; i <= 14; i++) {
       const y = i * 17, a = .035 + (i % 3 === 0 ? .075 : 0);
-      c.fillStyle = i % 4 === 0 ? 'rgba(255,207,63,' + a + ')' : 'rgba(255,90,69,' + a + ')';
+      c.fillStyle = i % 4 === 0 ? 'rgba(255,207,63,' + a + ')' : 'rgba(130,210,255,' + a + ')';
       c.fillRect(-w, y, w * 2, i % 2 ? 1 : 2);
     }
     c.restore();
 
     /* 背后火焰光柱 */
-    c.fillStyle = 'rgba(232,35,42,.13)';
-    c.beginPath(); c.moveTo(w * .5, 4); c.lineTo(w * .14, h); c.lineTo(w * .86, h); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,74,52,.11)';
+    c.beginPath(); c.moveTo(w * .5, 4); c.lineTo(w * .16, h); c.lineTo(w * .84, h); c.closePath(); c.fill();
+    /* 金色内芯光柱 */
+    c.fillStyle = 'rgba(255,210,120,.075)';
+    c.beginPath(); c.moveTo(w * .5, 22); c.lineTo(w * .43, h); c.lineTo(w * .57, h); c.closePath(); c.fill();
 
     /* 地面：金色台座环 */
-    c.strokeStyle = 'rgba(255,207,63,.42)'; c.lineWidth = 2;
+    c.strokeStyle = 'rgba(255,150,110,.5)'; c.lineWidth = 2;
     c.beginPath(); c.ellipse(w / 2, h - 26, 84, 13, 0, 0, Math.PI * 2); c.stroke();
-    c.fillStyle = 'rgba(255,207,63,.10)';
+    c.fillStyle = 'rgba(255,150,110,.12)';
     c.beginPath(); c.ellipse(w / 2, h - 26, 84, 13, 0, 0, Math.PI * 2); c.fill();
 
-    /* 大立绘：挥拳爆发帧 */
-    const img = SP().get('wave', 5, SP().WMX), k = w / SP().W * 1.18;
-    c.save(); c.translate(w / 2, h - 20);
+    /* v3.18.5：大立绘随所选模式换动作帧，并带轻微呼吸缩放（参考里立绘是静态的） */
+    const tab = (PC.KOFLobby && PC.KOFLobby.tab) || 'match';
+    const POSE = { match: ['wave', 5], challenge: ['hp', 4], story: ['super', 7],
+      rank: ['win', 2], grow: ['idle', 2] }[tab] || ['wave', 5];
+    const breathe = 1 + .012 * Math.sin(t * 1.7);
+    const img = SP().get(POSE[0], POSE[1], SP().WMX), k = w / SP().W * 1.62 * breathe;
+    c.save(); c.translate(w / 2, h - 8);
     c.scale(k, k); c.drawImage(img, -SP().CX, -SP().FOOT); c.restore();
-    /* 轮廓红光 */
-    c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = .18;
-    c.translate(w / 2 + 3, h - 20); c.scale(k, k);
+    /* 双侧轮廓光：冷蓝 / 暖橙 */
+    c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = .16;
+    c.translate(w / 2 - 3, h - 8); c.scale(k, k);
+    c.drawImage(img, -SP().CX, -SP().FOOT); c.restore();
+    c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = .20;
+    c.translate(w / 2 + 4, h - 8); c.scale(k, k);
     c.drawImage(img, -SP().CX, -SP().FOOT); c.restore(); c.globalAlpha = 1;
 
     /* 火星粒子 */
@@ -1355,14 +1454,14 @@
       const a = i / 30 * Math.PI * 2 + t * .42, rr = 62 + (i % 6) * 15;
       const x = w / 2 + Math.cos(a) * rr, y = h * .58 + Math.sin(a) * rr * .8;
       c.globalAlpha = .22 + .4 * Math.abs(Math.sin(t * 2.2 + i));
-      c.fillStyle = i % 3 ? '#ff6a45' : '#ffcf3f';
+      c.fillStyle = i % 3 ? '#ff6a45' : '#ffd25a';
       c.fillRect(Math.round(x), Math.round(y), i % 4 ? 2 : 3, i % 4 ? 2 : 3);
     }
     c.globalAlpha = 1;
 
     /* 底部渐隐，融进黑底 */
     const fade = c.createLinearGradient(0, h - 54, 0, h);
-    fade.addColorStop(0, 'rgba(8,8,12,0)'); fade.addColorStop(1, 'rgba(8,8,12,.92)');
+    fade.addColorStop(0, 'rgba(12,3,6,0)'); fade.addColorStop(1, 'rgba(12,3,6,.92)');
     c.fillStyle = fade; c.fillRect(0, h - 54, w, 54);
   }
   function open() {
@@ -1377,6 +1476,16 @@
     const help = $('help');
     if (help && !help.classList.contains('hidden')) { help.classList.add('hidden'); wrap._help = 1; }
     $('kfExit').onclick = close;
+    const sb = $('kfStartBtn');
+    if (sb && !sb._bound) { sb._bound = 1; sb.onclick = () => openRivalPick(); }
+    const rpc = $('kfRpClose');
+    if (rpc && !rpc._bound) { rpc._bound = 1; rpc.onclick = closeRivalPick; }
+    closeRivalPick();
+    /* 点浮层外的空白处也能关掉 */
+    const rpx = $('kfRivalPick');
+    if (rpx && !rpx._bound) { rpx._bound = 1; rpx.addEventListener('pointerdown', e => {
+      if (e.target === rpx) closeRivalPick();
+    }); }
     document.addEventListener('keydown', onDown, true);
     document.addEventListener('keyup', onUp, true);
     document.addEventListener('keydown', onMenuKey);
@@ -1384,6 +1493,7 @@
     renderMenu(); drawPortrait(); drawHeroArt();
     try { PC.Orientation && PC.Orientation.hide && PC.Orientation.hide(); } catch (e) {}
     last = performance.now(); raf = requestAnimationFrame(loop);
+    if (PC.KOFLobby && PC.KOFLobby.start) { try { PC.KOFLobby.start(); } catch (e) { } }
     kofBgm('kof.menu');
   }
   function close() {
@@ -1397,6 +1507,7 @@
       if (wrap._help) { const h = $('help'); h && h.classList.remove('hidden'); } }
     try { PC.Orientation && PC.Orientation.sync && PC.Orientation.sync(); } catch (e) {}
     $('kfFight').classList.add('hidden'); $('kfResult').classList.add('hidden');
+    if (PC.KOFLobby && PC.KOFLobby.stop) { try { PC.KOFLobby.stop(); } catch (e) { } }
     kofBgmRelease();          // 退出机台，恢复按场景本该播放的曲子
   }
 
@@ -1404,8 +1515,8 @@
     open, close, startFight, backToMenu, renderMenu, startQueue, load, save, power, build,
     get active() { return active; }, get game() { return G; }, get ui() { return ui; },
     get keys() { return keys; },
-    RIVALS, SKILLS, EQUIPS, STATS, MOVES, TIERS, QUESTS, STORY, tierOf, questAdd, storyCheck, storyUnlocked,
-    drawHeroArt, renderQuickBar,
+    RIVALS, SKILLS, EQUIPS, STATS, MOVES, TIERS, DIFFS, QUESTS, STORY, tierOf, questAdd, storyCheck, storyUnlocked,
+    drawHeroArt, renderQuickBar, openRivalPick, closeRivalPick, rivalPickOpen, renderRivalPick,
     _tick: dt => { if (G) { update(dt); draw(); } },
     _key: (k, down) => onKey({ key: k, preventDefault() {} }, down),
     _hit: (who, move, dmg) => { if (G) hit(G[who], G[who === 'p' ? 'e' : 'p'], MOVES[move], dmg); },

@@ -965,44 +965,80 @@
     return s;
   }
 
-  /* ---------------- 列车车厢：真的「坐」一段地铁 ---------------- */
+  /* ---------------- 列车车厢 · v3.18.8 真实地铁体验 ----------------
+     48×20 tile 的长大车厢：顶棚灯带/空调/喇叭 → LED 走字屏 → 车窗（隧道灯流动，
+     到站真的出现站台）→ 车门上方双 LCD（到站屏 + 动态线路图）→ 分段纵向座椅 /
+     优先席 / 吊环扶手 → 防滑地板走道 → 三组塞拉门 / 门上屏 / 紧急设备 / 贯通道。
+     到站信息由 PC.MetroRide 按乘车进度实时驱动，不是一张静态贴纸。 */
   function train(opts) {
-    const s = baseScene('train', 30, 14, 'roomFloor');
+    const s = baseScene('train', 48, 20, 'roomFloor');
     s.indoor = true; s.floorColor = '#b9becb';
     s.ride = opts || { name: '1 号线', car: '#4fb8a8', to: 'yulong', mins: 6 };
     border(s);
-    s.props.push({ kind: 'wall', x: 0, y: 0, w: 30, h: 2, color: '#2b2c48', trim: s.ride.car || '#4fb8a8' });
-    s.props.push({ kind: 'kickline', x: 0, y: 12, w: 30, h: 1, color: '#8f92b5' });
     for (let y = 0; y < s.h; y++) { s.solid[y][0] = 1; s.solid[y][s.w - 1] = 1; }
-    // 车顶灯带、空调格栅、地板导向线
-    s.props.push({ kind: 'carCeiling', x: 1, y: 0, w: 28, h: 2 });
-    s.props.push({ kind: 'carFloor', x: 1, y: 9, w: 28, h: 4 });
-    // 车窗（隧道灯带在窗外流动，偶尔掠过站台）
-    [[3, 2], [9, 2], [15, 2], [21, 2]].forEach(q => s.props.push({ kind: 'carWindow', x: q[0], y: q[1] }));
-    // 广告框、线路屏、线路图
-    s.props.push({ kind: 'carAd', x: 3, y: 5, w: 5 });
-    s.props.push({ kind: 'carAd', x: 22, y: 5, w: 5 });
-    s.props.push({ kind: 'carStrip', x: 1, y: 1, w: 28 });
-    s.props.push({ kind: 'carMap', x: 12, y: 5, w: 8 });
-    s.props.push({ kind: 'carNumber', x: 26, y: 1, w: 3 });
-    // 座椅（含优先座）、扶手、吊环
-    [[2, 7], [8, 7], [16, 7], [22, 7]].forEach(q => s.props.push({ kind: 'carSeat', x: q[0], y: q[1] }));
-    s.props.push({ kind: 'prioritySeat', x: 2, y: 7, w: 5 });
-    [[6, 4], [13, 4], [20, 4], [27, 4]].forEach(q => s.props.push({ kind: 'carPole', x: q[0], y: q[1] }));
-    s.props.push({ kind: 'carRings', x: 1, y: 3, w: 28 });
-    s.props.push({ kind: 'carBin', x: 28, y: 9 });
-    // 车门
-    s.props.push({ kind: 'carDoor', x: 13, y: 10, w: 4 });
-    s.props.push({ kind: 'carDoor', x: 25, y: 3, w: 3 });
-    fill(s.solid, { x: 13, y: 10, w: 4, h: 2 }, 1);
-    s.points.push({ id: 'alight', type: 'alight', x: 15 * T, y: 9 * T, label: '🚪 到站下车' });
-    s.points.push({ id: 'carWindowPt', type: 'sign', x: 5 * T, y: 5 * T, label: '看看窗外 · 隧道里一格一格的灯' });
-    s.points.push({ id: 'carStripPt', type: 'sign', x: 15 * T, y: 3 * T, label: '线路屏 · 下一站' });
-    s.points.push({ id: 'carPhone', type: 'carPhone', x: 9 * T, y: 9 * T, label: '📱 车上刷会儿手机' });
-    s.npcs.push({ name: '打瞌睡的乘客', color: '#5b4fb3', x: 4 * T, y: 8 * T, stationary: true, dir: 1, frame: 0, id: 'p1' });
-    s.npcs.push({ name: '看手机的乘客', color: '#e2564d', x: 23 * T, y: 8 * T, stationary: true, dir: 3, frame: 0, id: 'p2' });
-    s.spawn = { x: 15 * T, y: 7 * T };
-    s.label = s.ride.name + ' · 行驶中 → ' +
+
+    /* 顶棚：灯带 / 空调出风口 / 广播喇叭 / 监控 */
+    s.props.push({ kind: 'mrCeiling', x: 1, y: 0, w: 46, h: 2 });
+    s.props.push({ kind: 'mrStrip', x: 1, y: 2, w: 46, h: 1 });
+
+    /* 上墙：车窗（隧道灯流动 / 到站出现站台）+ 车载电视 + 安全标识 */
+    [[2, 6], [10, 6], [20, 5], [27, 6], [37, 6]].forEach(q =>
+      s.props.push({ kind: 'mrWindow', x: q[0], y: 3, w: q[1], h: 3 }));
+    [[16, 4], [33, 4]].forEach(q => s.props.push({ kind: 'mrTv', x: q[0], y: 3, w: q[1], h: 3 }));
+    s.props.push({ kind: 'mrSigns', x: 8, y: 3, w: 2, h: 3, top: 'NOTICE', icon: 'noLean', label: '禁止倚靠' });
+    s.props.push({ kind: 'mrSigns', x: 25, y: 3, w: 2, h: 3, top: 'SAFE', icon: 'hammer' });
+    s.props.push({ kind: 'mrSigns', x: 43, y: 3, w: 2, h: 3, top: 'SAFE', icon: 'ext' });
+
+    /* 车厢中部：车门上方那排长条 LCD —— 到站屏 / 线路图 / 再到站屏（5 tile 高，信息不叠字） */
+    s.props.push({ kind: 'mrTv', x: 1, y: 6, w: 4, h: 5 });
+    s.props.push({ kind: 'mrLcd', x: 5, y: 6, w: 14, h: 5 });
+    s.props.push({ kind: 'mrRoute', x: 19, y: 6, w: 9, h: 5 });
+    s.props.push({ kind: 'mrLcd', x: 28, y: 6, w: 14, h: 5 });
+    s.props.push({ kind: 'mrTv', x: 42, y: 6, w: 5, h: 5 });
+
+    /* 上排座椅：分段纵向长椅 + 优先席 + 轮椅位 / 紧急通话器 */
+    [[2, 7], [9, 6], [16, 6], [26, 6], [33, 6], [40, 5]].forEach((q, i) =>
+      s.props.push({ kind: 'mrSeat', x: q[0], y: 11, w: q[1], h: 2, priority: i === 0 }));
+    s.props.push({ kind: 'mrSigns', x: 23, y: 11, w: 2, h: 2, top: 'HELP', icon: 'wheel' });
+    s.props.push({ kind: 'mrSigns', x: 45, y: 11, w: 2, h: 2, top: 'SOS', icon: 'phone' });
+
+    /* 走道：吊环横杆 + 竖扶手 + 防滑地板 + 小标识 */
+    s.props.push({ kind: 'mrFloor', x: 1, y: 13, w: 46, h: 3 });
+    s.props.push({ kind: 'mrRings', x: 1, y: 13, w: 46, h: 2 });
+    [8, 15, 27, 39].forEach(x => s.props.push({ kind: 'mrPole', x, y: 12, w: 1, h: 4 }));
+    s.props.push({ kind: 'mrSigns', x: 20, y: 13, w: 2, h: 2, top: 'SAFE', icon: 'ext' });
+
+    /* 门区：三组塞拉门，每扇门上方一条到站走字屏，两端车厢连接处 */
+    s.props.push({ kind: 'mrGangway', x: 1, y: 16, w: 3, h: 3 });
+    s.props.push({ kind: 'mrGangway', x: 44, y: 16, w: 3, h: 3 });
+    [[8, 5], [22, 5], [35, 5]].forEach((q, i) => {
+      s.props.push({ kind: 'mrStrip', x: q[0], y: 15, w: q[1], h: 1 });
+      s.props.push({ kind: 'mrDoor', x: q[0], y: 16, w: q[1], h: 3, no: String(i + 1).padStart(2, '0') });
+    });
+    [[4, 4], [15, 6], [29, 5], [40, 3]].forEach(q =>
+      s.props.push({ kind: 'mrSeat', x: q[0], y: 16, w: q[1], h: 3 }));
+    s.props.push({ kind: 'mrSigns', x: 13, y: 16, w: 2, h: 3, top: 'NOTICE', icon: 'noLean', label: '请勿倚靠' });
+    s.props.push({ kind: 'mrSigns', x: 27, y: 16, w: 2, h: 3, top: 'SOS', icon: 'phone' });
+    fill(s.solid, { x: 8, y: 16, w: 5, h: 3 }, 1);
+    fill(s.solid, { x: 22, y: 16, w: 5, h: 3 }, 1);
+    fill(s.solid, { x: 35, y: 16, w: 5, h: 3 }, 1);
+
+    /* 车厢广播字幕：压在贯穿走字屏右段，与播报同步 */
+    s.props.push({ kind: 'mrAnnounce', x: 34, y: 2, w: 13, h: 1 });
+
+    /* ---- 交互点 ---- */
+    s.points.push({ id: 'alight', type: 'alight', x: 24 * T, y: 16 * T, label: '🚪 到站下车 · 请先下后上' });
+    s.points.push({ id: 'mrScreenPt', type: 'metroScreen', x: 12 * T, y: 12 * T, label: '🖥 看车厢到站显示屏' });
+    s.points.push({ id: 'mrRoutePt', type: 'metroMap', x: 23 * T, y: 12 * T, label: '🗺 看动态线路图 · 站序' });
+    s.points.push({ id: 'mrDoorPt', type: 'metroDoor', x: 10 * T, y: 17 * T, label: '🚪 车门 · 开门侧 / 指示灯' });
+    s.points.push({ id: 'mrSosPt', type: 'metroEmergency', x: 45 * T, y: 12 * T, label: '🆘 紧急通话器 / 安全设备' });
+    s.points.push({ id: 'carWindowPt', type: 'sign', x: 5 * T, y: 4 * T, label: '看看窗外 · 隧道灯带 / 到站站台' });
+    s.points.push({ id: 'carPhone', type: 'carPhone', x: 31 * T, y: 14 * T, label: '📱 车上刷会儿手机' });
+    s.npcs.push({ name: '打瞌睡的乘客', color: '#5b4fb3', x: 6 * T, y: 12 * T, stationary: true, dir: 1, frame: 0, id: 'p1' });
+    s.npcs.push({ name: '看手机的乘客', color: '#e2564d', x: 36 * T, y: 12 * T, stationary: true, dir: 3, frame: 0, id: 'p2' });
+    s.npcs.push({ name: '扶吊环的上班族', color: '#4fb8a8', x: 18 * T, y: 14 * T, stationary: true, dir: 1, frame: 0, id: 'p3' });
+    s.spawn = { x: 24 * T, y: 14 * T };
+    s.label = (s.ride.name || '1 号线') + ' · 行驶中 → ' +
       (s.ride.to === 'yulong' ? '迂龙路' : s.ride.to === 'beach' ? '海滩站' : '曙光路');
     return s;
   }
@@ -1292,6 +1328,10 @@
     /* v3.17.0 Virtualland 门面 / 店内 / 地下 Livehouse 舞台 */
     if (PC.VLScene && typeof p.kind === 'string' && p.kind.indexOf('vl') === 0) {
       PC.VLScene.prop(ctx, p, t); return;
+    }
+    /* v3.18.8 地铁车厢：到站 LCD / 线路图 / 内饰全部交给 PC.MetroRide */
+    if (PC.MetroRide && typeof p.kind === 'string' && p.kind.indexOf('mr') === 0) {
+      PC.MetroRide.prop(ctx, p, t); return;
     }
     /* v3.18.0 试衣间 / 转角理发店门面与室内道具 */
     if (PC.AvatarScenes && typeof p.kind === 'string' &&
