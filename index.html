@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="无限極人生">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/shop-interior.css">
 <link rel="stylesheet" href="css/job-games.css">
 <link rel="stylesheet" href="css/story.css">
 <link rel="stylesheet" href="css/virtualland-story.css">
@@ -75,6 +76,13 @@
 
   <!-- 🎮 v3.18.13 健身小游戏覆盖层：区间保持 / 时机条 / 稳重心 -->
   <div id="fitGame" class="hidden"></div>
+
+  <!-- ✉ v3.18.21 来短信提示：屏幕右侧滑出的来信卡 -->
+  <div id="smsToast" class="hidden">
+    <span class="sms-t-icon">✉</span>
+    <span class="sms-t-body"><b>新信息 · 点击查看</b><span id="smsToastFrom"></span><small id="smsToastText"></small></span>
+    <button id="smsToastOpen" type="button">查看 ›</button>
+  </div>
 
   <div id="toast"></div>
   <div id="ticker"><span id="tickerText">无限極人生 · 欢迎来到曙光路</span></div>
@@ -482,6 +490,8 @@
 <script src="js/virtualland-story.js"></script>
 <script src="js/events.js"></script>
 <script src="js/blueprint.js"></script>
+<script src="js/item-art.js"></script>
+<script src="js/shop-interior.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/avatar-data.js"></script>
 <script src="js/avatar.js"></script>
@@ -490,6 +500,7 @@
 <script src="js/minimap.js"></script>
 <script src="js/social.js"></script>
 <script src="js/phone-icons.js"></script>
+<script src="js/save-transfer.js"></script>
 <script src="js/phone.js"></script>
 <script src="js/main.js"></script>
 <script src="js/title.js"></script>
@@ -503,5 +514,6 @@
   <script src="js/kof-lobby.js"></script>
 <script src="js/orientation.js"></script>
 <script src="js/job-games.js"></script>
+<script src="js/sms-notify.js"></script>
 </body>
 </html>
