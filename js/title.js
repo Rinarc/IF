@@ -9,7 +9,7 @@
   const $ = id => document.getElementById(id);
 
   const VER = PC.VERSION = {
-    v: 'v3.18.20',
+    v: 'v3.18.22',
     build: 'BUILD 2026.11.29 · REAL LEAGUE FINAL',
     engine: 'HTML5 / CANVAS 2D',
     title: '无限極人生'
@@ -31,7 +31,32 @@
   function measure(ctx, str, size) { font(ctx, size, false); return ctx.measureText(str).width; }
 
   /* ---------- 轮播页数据 ---------- */
-  const UPDATES = [
+  /* v3.18.21 本轮更新内容：版本更新短信直接用这份清单，
+     不再靠「前几条」这种会随版本漂移的取法。 */
+  const RELEASE = [
+    '◆ 3.2 大版本 · 全店铺沉浸式内装：24 家店全部重做店内：19 家通用店内不再是空墙加柜台',
+    '◆ 每家店都有地面拼花 / 天花灯槽 / 墙面挂饰 / 消防监控 / 绿植 / 价签 / 吊旗',
+    '◆ 按店型重画专属软装：咖啡机 / 挂衣杆 / 书架 / 钥匙墙 / 烤炉 / 机台 / 沙盘 等等',
+    '◆ 专属动态氛围：蒸汽 / 屏闪 / 霓虹 / 水波 / 火花 / 火苗 / 浮尘，跟着同一台钟动',
+    '◆ 店里多了逛动的顾客与店员台词，进店有门铃、欢迎横幅、氛围字幕与来访记录',
+    '◆ 每店 3 个「细看」点：像素拍立得 + 氛围文字 + 3 件小事；5 家精绘店也补齐',
+    '◆ 动作会改心情 / 体力 / 学识 / 体魄，写进日志，也照旧喂给極刻',
+    '◆ 新增「店内见闻」图鉴：72 处见闻 / 24 家店 / 82 位顾客，来访与做过的小事都记在存档里'
+  ];
+
+  /* 上一轮（v3.18.21）的 8 条，留在枕木轮播的历史页里，不进本轮短信 */
+  const PREV_RELEASE = [
+    '◆ 存档转移改成全量打包：名字 / 雪人 / 预报 / 短信 / 相册 / 帖子都在主存档里',
+    '◆ 探索迷雾 / 曲库链接 / 拳皇战绩 / 篮球进度 / 剧情解锁这些散落的键也一起带走',
+    '◆ 导入时老存档自动补齐新字段，导入前连散落键一起备份，一键恢复能全量撤回',
+    '◆ 手机设置里新增「本包清单」，逐项显示这一包到底带上了什么',
+    '◆ 给每件商品画了专属像素小图：货架 / 背包 / 外卖 / 摆摊都看得到实物图案',
+    '◆ 新增来短信提示：任意来信时屏幕右侧滑出一张来信卡，带提示音 / 震动 / 查看',
+    '◆ 每次版本更新自动发一条「更新内容」短信，正文就是这轮的更新日志',
+    '◆ 信息气泡支持换行，版本短信逐条列清楚；已发版本记进存档，升级后才再发'
+  ];
+
+  const UPDATES = RELEASE.concat(PREV_RELEASE, [
     '◆ 老界面全面升级：商店 / 背包 / 房产 / 目标 / 兼职等统一成卡片式货架',
     '◆ 购买页重做：店内头卡 / 当季限定横幅 / 两列商品卡 / 品类色徽标 / 金色买下键',
     '◆ 买完不再弹回顶部：同一面板重绘保留滚动位置，卡片上闪一下「已入袋」',
@@ -210,7 +235,7 @@
     '◆ 左上迂龙地下通道重做：装饰大门 + 精细透视台阶 / 扶手 / 灯带 / 霓虹',
     '◆ 霍尔德比：两格宽两层玻璃外墙；内部两层卖场，扶梯互通、试衣间可试穿',
     '◆ 游趣改卖「拳皇吴铭玄 实体光碟版」与 ES5 主机；买回家安装后可在家打拳皇'
-  ];
+  ]);
 
   function playerRows() {
     const St = PC.State;
@@ -245,7 +270,7 @@
 
   const PAGES = [
     { key: 'VERSION', tag: 'SYSTEM', title: '无限極人生', en: 'INFINITY LIVES / TRACK DISPLAY' },
-    { key: 'UPDATE', tag: 'PATCH', title: '本次更新', en: 'WHAT IS NEW IN v3.18.20' },
+    { key: 'UPDATE', tag: 'PATCH', title: '本次更新', en: 'WHAT IS NEW IN v3.18.22' },
     { key: 'STATUS', tag: 'SAVE', title: '主角状态', en: 'PLAYER STATUS / LOCAL SAVE' }
   ];
 
@@ -522,7 +547,7 @@
   }
 
   /* 便于控制台查看 / 以后改版本与更新日志 */
-  PC.Title = { VER, PAGES, UPDATES, playerRows, draw, batches, tripOf, batchAt, PERIOD, SLEEPERS };
+  PC.Title = { VER, PAGES, UPDATES, RELEASE, playerRows, draw, batches, tripOf, batchAt, PERIOD, SLEEPERS };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

@@ -570,6 +570,8 @@
     p.sms = p.sms.slice(0, 30);
     St.save();
     if (screen === 'sms') draw();
+    /* v3.18.21：来信时右侧滑出提示卡，玩家不用自己翻手机 */
+    if (PC.SmsNotify && PC.SmsNotify.notify) PC.SmsNotify.notify(item);
     return true;
   }
 
@@ -590,7 +592,7 @@
     h += '<div class="section-t">今日可送　·　配送费 ¥4</div>';
     menu().forEach(m => {
       const price = m.it.price + 4;
-      h += '<div class="row"><div><span class="name">' + U.escape(m.it.name) + '</span>' +
+      h += '<div class="row"><canvas class="item-art" data-art="' + m.id + '"></canvas><div><span class="name">' + U.escape(m.it.name) + '</span>' +
         '<span class="desc">' + U.escape(m.shop) + ' · ' + U.escape(m.it.desc) + '</span></div>' +
         '<div style="text-align:right"><span class="price">' + U.money(price) + '</span><br>' +
         '<button class="mini" data-ph="order:' + m.id + '"' + (p.pending || d.money < price ? ' disabled' : '') + '>' +
@@ -1055,7 +1057,7 @@
     if (!keys.length) h += '<div class="ph-empty">空空的。</div>';
     keys.forEach(id => {
       const it = PC.ITEMS[id]; if (!it) return;
-      h += '<div class="row"><div><span class="name">' + U.escape(it.name) + ' ×' + d.bag[id] +
+      h += '<div class="row"><canvas class="item-art" data-art="' + id + '"></canvas><div><span class="name">' + U.escape(it.name) + ' ×' + d.bag[id] +
         '</span><span class="desc">' + U.escape(it.desc) + '</span></div>' +
         '<button class="mini" data-ph="useitem:' + id + '">使用</button></div>';
     });
@@ -1135,7 +1137,11 @@
     const d = St.d();
     return JSON.stringify({
       app: '无限極人生 · 像素街区', ver: PC.Title.VER.v, at: new Date().toISOString(),
-      day: d.day, time: St.timeStr(), data: d
+      day: d.day, time: St.timeStr(), data: d,
+      /* v3.18.21：散落在别的 localStorage 键里的进度也一起打包 */
+      extras: (PC.SaveTransfer && PC.SaveTransfer.snapshot) ? PC.SaveTransfer.snapshot() : {},
+      includes: ['identity', 'snowmen', 'forecast', 'phone.sms', 'phone.album',
+        'explored', 'music', 'kof', 'bball', 'story']
     });
   }
   function doExport() {
@@ -1183,9 +1189,23 @@
       PC.UI.toast('存档格式不对，认不出这是本游戏的进度'); PC.Audio.sfx('error'); return false;
     }
     try {
-      /* 先备份当前进度，导错了能一键撤回 */
+      /* 先备份当前进度，导错了能一键撤回（主存档 + 散落键一起备） */
       localStorage.setItem(SAVE_KEY + '_backup', JSON.stringify(St.d()));
+      if (PC.SaveTransfer) PC.SaveTransfer.backup();
+      /* 老存档缺的字段先补齐，免得导入后只认得出钱和背包 */
+      const def = {
+        owned: [], members: [], coupons: {}, flags: {}, log: [], phone: {}, story: {},
+        identity: null, snowmen: [], snowmenSeq: 1, forecast: null, forecastDay: null,
+        body: null, bank: 0, earnedToday: 0, earnedTotal: 0, smsVersion: ''
+      };
+      Object.keys(def).forEach(k => {
+        if (d[k] === undefined || d[k] === null && k !== 'identity' && k !== 'body' &&
+            k !== 'forecast' && k !== 'snowmen') d[k] = def[k];
+      });
+      if (!d.phone) d.phone = {};
+      if (!Array.isArray(d.phone.sms)) d.phone.sms = [];
       localStorage.setItem(SAVE_KEY, JSON.stringify(d));
+      if (PC.SaveTransfer) PC.SaveTransfer.restore(o.extras);
     } catch (e) { PC.UI.toast('这台设备存不下（空间不足）'); PC.Audio.sfx('error'); return false; }
     PC.UI.toast((label || '导入') + '成功，正在重新进入街区…');
     PC.Audio.sfx('ach');
@@ -1197,6 +1217,8 @@
       const b = localStorage.getItem(SAVE_KEY + '_backup');
       if (!b) { PC.UI.toast('还没有导入前的备份'); PC.Audio.sfx('error'); return; }
       localStorage.setItem(SAVE_KEY, b);
+      /* v3.18.21：散落键也跟着撤回到导入之前 */
+      if (PC.SaveTransfer && PC.SaveTransfer.restoreBackup) PC.SaveTransfer.restoreBackup();
       PC.UI.toast('已恢复导入前的进度，正在重新进入…');
       setTimeout(() => { try { location.reload(); } catch (e) { } }, 650);
     } catch (e) { PC.UI.toast('恢复失败'); }
@@ -1206,8 +1228,20 @@
     let kb = '—';
     try { kb = (new Blob([savePayload()]).size / 1024).toFixed(1); } catch (e) { }
     let h = '<div class="ph-set-group save-group"><div class="ph-set-title">存档 · 换设备继续玩</div>' +
-      '<div class="ph-desc">把整条街打包带走：现金、房子、相册、我发过的帖子、極刻时间线都在里面。' +
-      '另一台设备导入后，接着 D' + d.day + ' ' + St.timeStr() + ' 继续逛。</div>';
+      '<div class="ph-desc">整条街一次带走：主存档里的名字、雪人、预报、短信、相册、帖子，' +
+      '和散落在别处的探索迷雾 / 曲库链接 / 拳皇战绩 / 篮球进度 / 剧情解锁，' +
+      '全都打进同一个包。导入后接着 D' + d.day + ' ' + St.timeStr() + ' 继续逛。</div>';
+    /* v3.18.21 存档体检：逐项显示「这一包里有没有」 */
+    if (PC.SaveTransfer) {
+      const inv = PC.SaveTransfer.inventory(d);
+      const ext = PC.SaveTransfer.snapshot();
+      const items = inv.concat(PC.SaveTransfer.KEYS.map(x => ({ label: x.label, ok: !!ext[x.k], n: 0 })));
+      h += '<div class="save-inv-t">本包清单 · ' + items.filter(q => q.ok).length + '/' + items.length + ' 项已带上</div>';
+      h += '<div class="save-inv">' + items.map(q =>
+        '<span class="save-inv-i' + (q.ok ? ' ok' : '') + '">' + (q.ok ? '✓ ' : '— ') +
+        U.escape(q.label) + (q.n > 1 ? ' ×' + q.n : '') + '</span>').join('') + '</div>';
+      h += '<div class="ph-desc">导入时这些会一并写回新设备；导入前自动全量备份，导错了能一键恢复。</div>';
+    }
     h += '<div class="ph-set-row"><span>当前进度</span><b>D' + d.day + ' · ' + kb + ' KB</b></div>';
     h += '<div class="ph-ops"><button class="mini" data-ph="saveexport">导出存档文件</button>' +
       '<button class="mini" data-ph="savecode">生成存档码</button>' +

@@ -303,7 +303,7 @@
       let out = null;
       for (let i = 0; i < 12 && !out; i++) {
         /* v3.18.13 四季：冬季雪景 / 好冷，夏季海滩，秋季落叶，春季花开 */
-        const st = PC.Seasons && Math.random() < .5 ? PC.Seasons.postTemplate() : null;
+        const st = PC.Seasons && Math.random() < .62 ? PC.Seasons.postTemplate() : null;
         const tpl = st || (useWorld ? pick(WORLD) : pick(AMBIENT));
         out = push(d, {
           text: fill(tpl, v), kind: st ? 'season' : (useWorld ? 'world' : 'ambient'),
@@ -346,7 +346,7 @@
       const v = vars(d);
       let out = null;
       for (let j = 0; j < 12 && !out; j++) {
-        const st = PC.Seasons && Math.random() < .5 ? PC.Seasons.postTemplate() : null;
+        const st = PC.Seasons && Math.random() < .62 ? PC.Seasons.postTemplate() : null;
         out = push(d, { text: fill(st || pick(Math.random() < .3 ? WORLD : AMBIENT), v),
           kind: st ? 'season' : (Math.random() < .3 ? 'world' : 'ambient'),
           ac: account(null), topic: st && PC.Seasons ? PC.Seasons.topic() : v.topic });

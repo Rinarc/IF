@@ -154,6 +154,9 @@
     PC.Audio.sfx(id.indexOf('shop:') === 0 ? 'doorBell' : 'scene');
     savePos();
     PC.Music.update(musicKey(scene.id), t.night, St.weather().id);
+    /* 3.2 大版本：任何进店方式都走一遍欢迎演出（门铃之上的氛围层） */
+    if (id.indexOf('shop:') === 0 && PC.ShopInterior && PC.ShopInterior.onEnter)
+      PC.ShopInterior.onEnter(id.slice(5));
     if (id === 'beach' && PC.Beach && PC.Beach.onEnter) PC.Beach.onEnter();
     if (PC.Story && PC.Story.onEnterScene) PC.Story.onEnterScene(id);
     if (PC.VLStory && PC.VLStory.onEnterScene) PC.VLStory.onEnterScene(id);
@@ -937,6 +940,7 @@
         fadeTo(() => { setScene('wardrobe:1'); UI.toast('出了试衣间 · 回到霍尔德比 1F'); });
         break;
       case 'homeEs5': PC.YulongV315.homeEs5(); break;
+      case 'siLook':  if (PC.ShopInterior) PC.ShopInterior.look(pt); break;
       case 'counter': UI.openShop(scene.shop ? scene.shop.id : 'mart'); break;
       case 'exit': exitScene(); break;
       case 'metro': enterMetro(); break;

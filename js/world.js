@@ -689,6 +689,8 @@
       s.points.push({ id: 'kofGame', type: 'kofGame', x: gx * T, y: (gy + 1) * T,
         label: '🥊 拳皇吴铭玄 · 在线对战终端（排位 / 约战 / 剧情 / 天梯 / 养成）' });
     }
+    /* 3.2 大版本：硬装 / 软装 / 动态 / 顾客 / 细看点一次注入（缓存场景只跑一次） */
+    if (PC.ShopInterior && PC.ShopInterior.decorate) PC.ShopInterior.decorate(s, shopId);
     s.spawn = { x: 15 * T, y: 15 * T };
     return s;
   }
@@ -1316,6 +1318,11 @@
 
   /* ---------------- 道具绘制 ---------------- */
   function prop(ctx, p, t) {
+    /* 3.2 大版本：全店铺沉浸式内装（siEnv / siKit / siMotion / siCustomer） */
+    if (PC.ShopInterior && (p.kind === 'siEnv' || p.kind === 'siKit' ||
+        p.kind === 'siMotion' || p.kind === 'siCustomer')) {
+      PC.ShopInterior.prop(ctx, p, t); return;
+    }
     /* 海滩街区专属道具（站台 / 电车 / 浪拍礁石 …）交给 PC.Beach */
     if (PC.Beach && typeof p.kind === 'string' && p.kind.indexOf('beach') === 0) {
       PC.Beach.prop(ctx, p, t); return;
@@ -4855,6 +4862,10 @@
     /* 剧情层按当前进度注入 NPC / 交互点 / 施工围挡（幂等，缓存场景也安全） */
     if (PC.Story && PC.Story.decorate) {
       try { PC.Story.decorate(id, s); } catch (e) {}
+    }
+    /* 3.2 大版本：精绘过的专属店内场景也补上细看点 / 顾客（幂等） */
+    if (PC.ShopInterior && PC.ShopInterior.decorateAny) {
+      try { PC.ShopInterior.decorateAny(id, s); } catch (e) {}
     }
     /* v3.17.1：新剧情的聊天点 / 回想点（幂等，缓存场景也安全） */
     if (PC.VLStory && PC.VLStory.decorate) {

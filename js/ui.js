@@ -334,6 +334,8 @@
       bodyEl.innerHTML = body;
       $('panelFoot').innerHTML = foot || '';
       bodyEl.scrollTop = keep;
+      /* v3.18.21：面板里所有 [data-art] 的商品图案，重绘后即时补画 */
+      if (PC.ItemArt && PC.ItemArt.paintAll) PC.ItemArt.paintAll(bodyEl);
       /* 面板打开时收起横屏提示，别压在头卡上；关掉自动还回来 */
       if (PC.Orientation && PC.Orientation.sync) PC.Orientation.sync();
       if (!same) {
@@ -385,6 +387,7 @@
         h += '<div class="shop-card" data-item="' + id + '" style="--catc:' + cat[1] + '">' +
           '<div class="shop-card-top"><span class="shop-badge">' + cat[0] + '</span>' +
           '<span class="shop-card-idx">' + String(i + 1).padStart(2, '0') + '</span></div>' +
+          '<canvas class="shop-art" data-art="' + id + '" title="' + U.escape(it.name) + '"></canvas>' +
           '<div class="shop-card-name">' + U.escape(it.name) + '</div>' +
           '<div class="shop-card-desc">' + U.escape(it.desc) + '</div>' +
           '<div class="shop-card-foot"><div class="shop-card-price"><b>' + U.money(p) + '</b>' +
@@ -430,7 +433,7 @@
       if (!keys.length) h += '<p style="color:#8b87c0">空空的。去店里买点什么吧。</p>';
       keys.forEach(id => {
         const it = PC.ITEMS[id]; if (!it) return;
-        h += '<div class="row"><div><span class="name">' + U.escape(it.name) + ' ×' + d.bag[id] + '</span>' +
+        h += '<div class="row"><canvas class="item-art" data-art="' + id + '"></canvas><div><span class="name">' + U.escape(it.name) + ' ×' + d.bag[id] + '</span>' +
           '<span class="desc">' + U.escape(it.desc) + '</span></div>' +
           '<button class="mini" data-use="' + id + '">使用</button></div>';
       });
@@ -564,7 +567,7 @@
       if (!sellable.length) h += '<p style="color:#8b87c0">背包里没有能摆出来卖的东西。</p>';
       sellable.forEach(k => {
         const it = PC.ITEMS[k];
-        h += '<div class="row"><div><span class="name">' + U.escape(it.name) + ' ×' + d.bag[k] + '</span>' +
+        h += '<div class="row"><canvas class="item-art" data-art="' + k + '"></canvas><div><span class="name">' + U.escape(it.name) + ' ×' + d.bag[k] + '</span>' +
           '<span class="desc">原价 ' + U.money(it.price) + ' → 摆摊价 ' + U.money(Math.max(2, Math.round(it.price * .65))) + '</span></div></div>';
       });
       h += '<div class="row"><div><span class="name">预计收入</span></div><div class="price">' + U.money(v.sum) + '</div></div>';
