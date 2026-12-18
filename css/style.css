@@ -1600,3 +1600,63 @@ button{font-family:inherit;cursor:pointer}
 #toast{position:fixed;top:auto;left:50%;bottom:calc(3.5em + env(safe-area-inset-bottom));
   transform:translateX(-50%);z-index:70;
   box-shadow:0 8px 22px rgba(5,6,23,.42),0 0 0 3px rgba(255,255,255,.35)}
+
+/* ================================================================
+   v3.18.21 · 商品像素图案 / 存档清单 / 来短信提示
+   ================================================================ */
+
+/* ---------- 每件商品的像素小图 ---------- */
+canvas.item-art,canvas.shop-art{display:block;width:32px;height:32px;box-sizing:border-box;
+  image-rendering:pixelated;image-rendering:crisp-edges;background:#fff;
+  border:1px solid #ded9ee;border-radius:8px;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 2px 0 rgba(42,42,94,.08)}
+.row canvas.item-art{flex:none;margin-right:.15em}
+.shop-art{position:absolute;right:.6em;top:1.75em;width:40px;height:40px;border-radius:9px;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 2px 6px rgba(42,42,94,.14)}
+.shop-card-name,.shop-card-desc{padding-right:48px}
+@media (max-width:520px){
+  .shop-art{width:36px;height:36px;top:1.9em}
+  .shop-card-name,.shop-card-desc{padding-right:44px}
+}
+
+/* ---------- 设置页「本包清单」 ---------- */
+.save-inv-t{font-size:.76em;font-weight:bold;color:#2a2a5e;letter-spacing:.04em;margin:.5em 0 .3em}
+.save-inv{display:flex;flex-wrap:wrap;gap:.3em;margin-bottom:.45em}
+.save-inv-i{font-size:.66em;line-height:1.4;padding:.18em .5em;border-radius:999px;
+  background:#ece9fa;border:1px solid #d5d0eb;color:#8b87c0;white-space:nowrap}
+.save-inv-i.ok{background:#e8fbf3;border-color:#8ed4b4;color:#2c7d72;font-weight:bold}
+/* 版本更新短信正文是逐条换行的，气泡要保留换行 */
+.ph-bubble{white-space:pre-wrap;word-break:break-word}
+
+/* ---------- 来短信提示：屏幕右侧滑出的来信卡 ---------- */
+#smsToast{position:absolute;right:.7em;top:56%;z-index:29;
+  width:min(15.5em,60vw);box-sizing:border-box;display:flex;align-items:flex-start;gap:.55em;
+  padding:.6em .65em;border:2px solid #2a2a5e;border-radius:12px;
+  background:linear-gradient(150deg,#fffdf4,#efeadd);color:#26265a;
+  box-shadow:0 0 0 3px rgba(255,255,255,.4),0 10px 26px rgba(5,6,23,.5);
+  cursor:pointer;pointer-events:auto;opacity:0;transform:translateX(115%)}
+#smsToast.in{animation:smsIn .38s cubic-bezier(.2,.9,.3,1) forwards}
+#smsToast.out{animation:smsOut .3s ease forwards}
+@keyframes smsIn{0%{opacity:0;transform:translateX(115%) scale(.94)}
+  70%{opacity:1;transform:translateX(-4%) scale(1.02)}100%{opacity:1;transform:none}}
+@keyframes smsOut{from{opacity:1;transform:none}to{opacity:0;transform:translateX(115%) scale(.96)}}
+.sms-t-icon{position:relative;flex:none;width:2.1em;height:1.5em;margin-top:.1em;
+  border:2px solid #2c7d72;border-radius:4px;background:#e8fbf3;overflow:hidden}
+.sms-t-icon:after{content:'';position:absolute;inset:0;opacity:.9;
+  background:linear-gradient(to bottom right,transparent 48%,#4fb8a8 49%,#4fb8a8 51%,transparent 52%) 0 0/50% 100% no-repeat,
+    linear-gradient(to bottom left,transparent 48%,#4fb8a8 49%,#4fb8a8 51%,transparent 52%) 100% 0/50% 100% no-repeat}
+.sms-t-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:.12em}
+.sms-t-body b{font-size:.76em;letter-spacing:.04em;color:#2a2a5e}
+.sms-t-body span{font-size:.7em;color:#2c7d72;font-weight:bold;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sms-t-body small{font-size:.66em;line-height:1.45;color:#6f6ba3;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#smsToastOpen{flex:none;align-self:center;background:#ffd25a;color:#2a2a5e;
+  border:1px solid #d9a026;border-radius:8px;box-shadow:0 2px 0 #c28c1c;
+  font-family:inherit;font-size:.68em;font-weight:bold;padding:.3em .5em;cursor:pointer}
+#smsToastOpen:active{transform:translateY(2px);box-shadow:none}
+#app.intro-hide #smsToast,#app.opening-active #smsToast,#app.opening-fade #smsToast{display:none!important}
+@media (max-width:520px){
+  #smsToast{right:.5em;top:55%;width:min(14em,66vw);padding:.5em}
+  .sms-t-body small{font-size:.62em}
+}

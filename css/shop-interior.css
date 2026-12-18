@@ -1,0 +1,72 @@
+/* ================================================================
+   3.2 大版本 · 全店铺沉浸式内装：欢迎横幅 / 细看页 / 见闻图鉴
+   ================================================================ */
+
+/* ---------- 进店欢迎横幅：屏幕上方滑下，几秒后自己收起 ---------- */
+#siWelcome{position:absolute;left:50%;top:2.4em;z-index:28;width:min(20em,76vw);
+  box-sizing:border-box;display:flex;align-items:flex-start;gap:.6em;
+  padding:.65em .8em;border:2px solid #ffd25a;border-radius:12px;
+  background:linear-gradient(145deg,rgba(30,30,74,.96),rgba(18,18,48,.96));
+  box-shadow:0 0 0 3px rgba(255,210,90,.16),0 12px 30px rgba(5,6,23,.55);
+  color:#f4f1e4;opacity:0;transform:translate(-50%,-140%) scale(.96);pointer-events:none}
+#siWelcome.in{animation:siWIn .42s cubic-bezier(.2,.9,.3,1) forwards}
+#siWelcome.out{animation:siWOut .38s ease forwards}
+@keyframes siWIn{0%{opacity:0;transform:translate(-50%,-140%) scale(.96)}
+  72%{opacity:1;transform:translate(-50%,4%) scale(1.02)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes siWOut{from{opacity:1;transform:translate(-50%,0) scale(1)}
+  to{opacity:0;transform:translate(-50%,-140%) scale(.96)}}
+.si-w-icon{flex:none;width:2.1em;height:2.1em;line-height:2.1em;text-align:center;
+  border:2px solid #ffd25a;border-radius:8px;background:#3b3b8f;color:#ffd25a;
+  font-weight:bold;font-size:.9em}
+.si-w-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:.18em}
+.si-w-body b{font-size:.88em;letter-spacing:.04em;color:#ffd25a}
+.si-w-body small{font-size:.72em;line-height:1.45;color:#d8d4f0}
+.si-w-body em{font-size:.72em;line-height:1.4;color:#7fe0c8;font-style:normal}
+.si-w-tip{flex:none;align-self:center;font-size:.64em;color:#8f92b5;white-space:nowrap}
+#app.intro-hide #siWelcome,#app.opening-active #siWelcome,#app.opening-fade #siWelcome{display:none!important}
+
+/* ---------- 细看页 ---------- */
+.si-look{padding:.1em .1em .4em}
+.si-shot{position:relative;display:block;width:100%;max-width:19em;margin:0 auto .5em;
+  border-radius:10px;overflow:hidden;box-shadow:0 6px 18px rgba(20,20,60,.28)}
+.si-shot canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.si-shot-cap{display:block;font-size:.62em;color:#8b87c0;text-align:center;margin-top:-.1em}
+.si-head{display:flex;flex-direction:column;gap:.18em;margin:.4em 0}
+.si-kicker{font-size:.66em;color:#c3bfff;letter-spacing:.08em}
+.si-head b{font-size:1.02em;color:#2a2a5e}
+.si-amb{font-size:.74em;line-height:1.5;color:#6f6ba3;background:#f0eefb;
+  border-left:3px solid #c3bfff;border-radius:6px;padding:.4em .55em;margin:.3em 0}
+.si-text{font-size:.8em;line-height:1.65;color:#4a477e;margin:.4em 0}
+.si-clerk{font-size:.76em;color:#2c7d72;background:#e8fbf3;border-radius:8px;
+  padding:.4em .6em;margin:.35em 0}
+.si-new{font-size:.72em;color:#a07a20;background:#fff4d2;border:1px dashed #d9a026;
+  border-radius:8px;padding:.35em .6em;margin:.3em 0}
+.si-msg{font-size:.74em;color:#2a2a5e;background:#e3e9f7;border-radius:8px;
+  padding:.4em .6em;margin:.3em 0}
+.si-acts{display:flex;flex-direction:column;gap:.35em;margin:.4em 0 .6em}
+.si-act{display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%;
+  padding:.55em .7em;border:1px solid #d5d0eb;border-radius:10px;background:#fff;
+  color:#2a2a5e;font-family:inherit;font-size:.8em;font-weight:bold;cursor:pointer;
+  box-shadow:0 2px 0 rgba(42,42,94,.08)}
+.si-act small{font-size:.82em;color:#2c7d72;font-weight:normal}
+.si-act:hover{border-color:#8ed4b4;background:#f3fffa;transform:translateY(-1px)}
+.si-act:active{transform:translateY(2px);box-shadow:none}
+
+/* ---------- 见闻图鉴 ---------- */
+.si-book-head{font-size:.78em;line-height:1.55;color:#4a477e;background:#f0eefb;
+  border-radius:10px;padding:.6em .7em;margin-bottom:.6em}
+.si-book-head b{color:#c05b86;font-size:1.15em}
+.si-book-shop{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:.82em;color:#2a2a5e;border-bottom:1px dashed #d5d0eb;margin:.6em 0 .3em;padding-bottom:.2em}
+.si-book-shop span{font-size:.82em;color:#8b87c0}
+.si-book-grid{display:flex;flex-wrap:wrap;gap:.3em}
+.si-book-i{font-size:.68em;padding:.22em .5em;border-radius:999px;
+  background:#ece9fa;border:1px solid #d5d0eb;color:#8b87c0}
+.si-book-i.got{background:#e8fbf3;border-color:#8ed4b4;color:#2c7d72;font-weight:bold}
+
+@media (max-width:520px){
+  #siWelcome{top:2.1em;padding:.5em .6em}
+  .si-w-body small,.si-w-body em{font-size:.68em}
+  .si-w-tip{display:none}
+  .si-shot{max-width:100%}
+}
