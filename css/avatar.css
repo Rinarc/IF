@@ -214,3 +214,49 @@
   .av-receipt{margin:6px;padding:12px;flex:1;min-height:0;overflow-y:auto}
   .av-receipt::after{font-size:1.1em}
 }
+
+/* ================================================================
+   v3.18.20 · 形象衣柜 / 试衣间 / 理发店：老面板观感与手感升级
+   只加圆角、层次、过渡与按压反馈，不动栅格与按钮尺寸（竖屏不溢出）
+   ================================================================ */
+.av-wrap{border-radius:14px;overflow:hidden;box-shadow:0 0 0 3px rgba(10,12,34,.6),
+  0 18px 44px rgba(5,6,23,.6),4px 6px 0 rgba(5,6,23,.7)}
+.av-tabs{gap:7px;padding-right:2px;scrollbar-width:thin;scrollbar-color:#5b57ad transparent}
+.av-tabs::-webkit-scrollbar,.av-list::-webkit-scrollbar,.av-actions::-webkit-scrollbar,
+.av-receipt::-webkit-scrollbar{width:7px}
+.av-tabs::-webkit-scrollbar-thumb,.av-list::-webkit-scrollbar-thumb,
+.av-actions::-webkit-scrollbar-thumb,.av-receipt::-webkit-scrollbar-thumb{
+  background:#4a4d92;border-radius:7px}
+.av-tab{border-radius:9px;transition:transform .12s,border-color .15s,background .15s,box-shadow .15s;
+  box-shadow:0 2px 0 rgba(5,6,23,.4)}
+.av-tab:hover{transform:translateX(2px)}
+.av-tab.on{box-shadow:inset 3px 0 0 #ffd25a,0 0 12px rgba(255,210,90,.18)}
+.av-list{gap:7px}
+.av-row{border-radius:10px;background:linear-gradient(160deg,#171a42,#12152f);
+  border:1px solid #3b3b8f;box-shadow:0 2px 0 rgba(5,6,23,.4);
+  transition:transform .12s,border-color .15s,background .15s,box-shadow .15s}
+.av-row:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(5,6,23,.55)}
+.av-row.sel{background:linear-gradient(160deg,#2a2f6b,#1d2050);
+  box-shadow:inset 3px 0 0 #ffd25a,0 0 12px rgba(255,210,90,.2)}
+.av-row.worn .av-row-p{color:#7fe0c8}
+.av-row canvas{border-radius:5px;border:1px solid rgba(195,191,255,.22)}
+.av-row-p{font-size:.72em;padding:.14em .45em;border-radius:999px;
+  background:rgba(255,210,90,.1);border:1px solid rgba(255,210,90,.3)}
+.av-cur{border-radius:11px;border:1px solid #4a4d92;
+  background:linear-gradient(150deg,rgba(43,47,110,.85),rgba(21,24,60,.85))}
+.av-btn{border-radius:9px;transition:transform .1s,box-shadow .1s,filter .15s,border-color .15s;
+  background:linear-gradient(160deg,#33377a,#2a2a5e)}
+.av-btn:hover{filter:brightness(1.22)}
+.av-btn:active,.av-btn.tapped{transform:translateY(2px) scale(.98);box-shadow:none}
+.av-btn.main{background:linear-gradient(160deg,#ffdc78,#ffd25a);
+  box-shadow:0 3px 0 #c28c1c,0 0 14px rgba(255,210,90,.2);letter-spacing:.06em}
+.av-btn.main:active{box-shadow:none}
+.av-btn.ghost{border-radius:9px}
+.av-sep{background:linear-gradient(90deg,transparent,#5b57ad,transparent);height:1px}
+.av-label{letter-spacing:.08em;text-transform:uppercase}
+.av-preset{gap:5px}
+.av-empty{opacity:.75;line-height:1.8;font-size:.8em}
+/* 购物小票更像一张真票据 */
+.av-receipt{border-radius:10px}
+.av-receipt .rc-row{border-radius:6px;padding:.22em .3em}
+.av-receipt .rc-total{border-top:2px dashed #a8413f}
