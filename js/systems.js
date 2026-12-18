@@ -19,6 +19,10 @@
       estate: { owned: ['apt1'], home: 'apt1', rented: [], rentEarned: 0 },
       /* 手机：社区帖子 / 外卖订单 / 配送中 */
       phone: { feed: [], seen: [], likes: 0, comments: 0, shares: 0, orders: [], pending: null },
+      /* v3.18.12 身体机制：按天结算，不按游戏分钟 */
+      body: null,
+      /* v3.18.17 主角自定义名称：極刻个人中心里改，全游戏统一读 PC.Identity */
+      identity: null,
       /* 剧情模式（非强制）：汾阳中学线等，字段由 js/story.js 自行初始化 */
       story: {}
     };
@@ -46,12 +50,18 @@
         } catch (e) { this.data = defaults(); }
       }
       this.data.estate = Object.assign({}, def.estate, this.data.estate || {});
+      if (PC.Body) PC.Body.ensure(this.data);
       if (PC.Estate) PC.Estate.ensure(this.data);
       if (PC.JobSystem) {
         PC.JobSystem.ensure(this.data);
         if (!this.data.gigs || !this.data.gigs.length) PC.JobSystem.refreshGigs(this.data);
       }
       /* 旧存档迁移：把已有声望值换算成等级，不一次性补发历史奖励 */
+      /* v3.18.13 四季：新存档开局就落在当季天气里（冬天经常一开门就是雪） */
+      if (PC.Seasons && this.data.firstPlay) {
+        this.data.weatherIdx = PC.Seasons.weatherIdx();
+        this.data.temp = this.weather().temp + PC.Seasons.current().tempShift;
+      }
       if (PC.Fame) {
         PC.Fame.ensure(this.data);
         this.data.fameLevel = Math.max(this.data.fameLevel || 1, PC.Fame.level(this.data));
@@ -110,6 +120,7 @@
       const auto = it.eff && (it.eff.addFlag || it.eff.addMember || it.eff.addCoupon);
       if (auto) {
         this.applyEff(it.eff);
+        if (PC.Body) PC.Body.onEat(itemId); // 买下即生效的食物/卡也按进食算
         if (d.owned.indexOf(itemId) < 0) d.owned.push(itemId);
         this.logMsg('买下并激活「' + it.name + '」 ' + U.money(price));
       } else {
@@ -127,6 +138,7 @@
       d.bag[itemId]--;
       if (d.bag[itemId] <= 0) delete d.bag[itemId];
       this.applyEff(it.eff);
+      if (PC.Body) PC.Body.onEat(itemId);   // v3.18.12：只有食物算进食
       this.logMsg('使用了「' + it.name + '」');
       PC.Audio.sfx('use');
       return { ok: true, msg: '使用 ' + it.name + ' · ' + it.desc };
@@ -138,7 +150,7 @@
     hour() { return Math.floor(this.data.minute / 60) % 24; },
     weather() { return PC.WEATHERS[this.data.weatherIdx] || PC.WEATHERS[0]; },
     isNight() { const h = this.hour(); return h >= 19 || h < 6; },
-    isRain() { return this.weather().id === 'rain'; },
+    isRain() { return PC.Weather ? PC.Weather.isRainy(this.weather().id) : this.weather().id === 'rain'; },
     placeLabel() { return (PC.Main && PC.Main.scene && PC.Main.scene.label) || '曙光路'; },
     /* 迂龙路比曙光路暖 8 度（第二张设计稿：17°C vs 9°C）；车厢按目的地算 */
     isYulong(sceneId) {
@@ -152,6 +164,8 @@
     newDay() {
       const d = this.data;
       d.minute -= 1440; d.day++;
+      /* v3.18.18 三天预报跟着日子往前滚 */
+      if (PC.Weather) { try { PC.Weather.advanceDay(d); } catch (e) {} }
       d.earnedToday = 0;
       if (d.flags.shopOwner) {
         const v = 180 + (PC.Fame ? PC.Fame.level(d) : Math.round(d.fame)) * 12;
@@ -169,6 +183,7 @@
         if (PC.World && PC.World.respawnPickups) PC.World.respawnPickups();
       }
       if (d.flags.home) d.mood = U.clamp(d.mood + 6, 0, 100);
+      if (PC.Body) PC.Body.onNewDay(d);      // v3.18.12：饥饿 / 体脂按天缓慢变化
       if (PC.Play) PC.Play.newDay(d);
       if (PC.Story) PC.Story.onNewDay(d);        // 剧情：考试日 / 上课日 / 招标结果 / 工期
       this.logMsg('第 ' + d.day + ' 天，曙光路又亮了一次灯。委托板与街面回收物已刷新。');
@@ -195,9 +210,13 @@
       if (d.minute >= 1440) this.newDay();
       if (d.minute >= d.nextWeatherAt) {
         const old = this.weather().name;
-        d.weatherIdx = U.randInt(0, PC.WEATHERS.length - 1);
-        d.temp = this.weather().temp + U.randInt(-2, 2);
-        d.nextWeatherAt = d.minute + U.rand(150, 340);
+        /* v3.18.13 四季：从当季权重池里抽天气，基础温度按季平移 */
+        /* v3.18.18：从当天预报出发做同组短时波动，预报基本都说得准 */
+        const nx = PC.Weather ? PC.Weather.nextIdx(d) : null;
+        d.weatherIdx = nx ? nx.idx : (PC.Seasons ? PC.Seasons.weatherIdx() : U.randInt(0, PC.WEATHERS.length - 1));
+        d.temp = nx ? nx.temp : this.weather().temp + U.randInt(-2, 2) +
+          (PC.Seasons ? PC.Seasons.current().tempShift : 0);
+        d.nextWeatherAt = d.minute + U.rand(90, 200);   /* v3.18.18 轮转更快，能真的感受到换天 */
         this.logMsg('天气变了：' + old + ' → ' + this.weather().name + '，' + d.temp + '°C');
         this.save();
       }

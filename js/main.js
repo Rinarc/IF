@@ -7,6 +7,7 @@
   ctx.imageSmoothingEnabled = false;
 
   let scene = null, player = null, cam = { x: 0, y: 0 }, started = false;
+  let camSnap = true;   // v3.18.20 切场景后镜头瞬时吸附，不做缓动飞行
   let returnPos = { x: 7 * C.TILE, y: 18 * C.TILE }, currentTarget = null;
   let last = 0, saveTimer = 0, hudTimer = 0;
   const t = { time: 0, night: false };
@@ -131,6 +132,9 @@
     savePos();
     /* 坐有轨电车到站走的是 goDistrict，到达旗标与剧情入场也得在这里触发 */
     if (id === 'beach' && PC.Beach && PC.Beach.onEnter) PC.Beach.onEnter();
+    /* v3.18.13：盛夏的海滩站是真受欢迎（热浪 + 社交刷屏之外，到场也给一句） */
+    if (id === 'beach' && PC.Seasons && PC.Seasons.current().beach)
+      UI.toast('☀ 盛夏 · ' + PC.Seasons.buzz() + '，冰饮卖得最快');
     PC.Music.update(musicKey(id), t.night, St.weather().id);
     /* v3.17.1：出店 / 坐车到站走的是 goDistrict，剧情入场也得在这里触发 */
     if (PC.VLStory && PC.VLStory.onEnterScene) PC.VLStory.onEnterScene(id);
@@ -143,6 +147,7 @@
     returnPos = { x: player.x, y: player.y };
     scene = W.build(id, opts);
     player = E.createPlayer(scene);
+    camSnap = true;
     if (opts && opts.spawn) { player.x = opts.spawn.x; player.y = opts.spawn.y; }
     t.night = St.isNight();
     // 进店是叮咚门铃，去地铁 / 校园 / 公园是转场音
@@ -310,6 +315,7 @@
         '【右下角一小块】迂龙路 ☀' + St.tempAt('yulong') + '°C\n' +
         '下一班车：3min / 13min / 20min（倒计时在走）\n' +
         '天气' + (w.id === 'cold' || w.id === 'rain' ? '降温' : w.name) + '，记得保暖添衣 ≪\n' +
+        (w.warn ? '【预警】' + w.warn + ' ≪\n' : '') +
         '路：921 路 · 曙光路 ⇆ 迂龙路 ⇆ 为疾路 ⇆ 景迂路\n\n' +
         'D' + d.day + ' ' + St.timeStr() + ' · 这块不是大 LED，是手绘格纸上的蓝墨站牌。',
       options: [
@@ -946,6 +952,13 @@
       case 'underpass': underpassTeleport(); break;
       case 'estate': estateDialog(); break;
       /* ---- 玩法系统 ---- */
+      /* v3.18.13：走到器材前按 A 直接开小游戏，不再是静态「练一组」 */
+      case 'hwTrain': if (PC.FitnessGames) {
+        const r = PC.FitnessGames.start(pt.eq);
+        if (!r.ok) UI.toast(r.msg);
+
+      } else if (PC.HardwareSport) PC.HardwareSport.doTrain(pt.eq); break;
+      case 'hwBoard': if (PC.HardwareSport) PC.HardwareSport.openPanel(); break;
       case 'questboard': if (PC.Play) PC.Play.open(); break;
       case 'gacha': {
         const r = PC.Play.gacha(); UI.toast(r.msg); PC.Audio.sfx(r.ok ? 'coin' : 'error'); break;
@@ -964,6 +977,8 @@
       case 'underground': setScene('underground'); UI.toast('⬇ 顺着斜线楼梯走下去，来到了地下小吃一条街'); break;
       /* v3.17.1：《虚拟实体实非虚》剧情交互点 */
       case 'vlStory': if (PC.VLStory) PC.VLStory.handle(pt); break;
+      /* v3.18.16：积雪堆旁按 A 打开堆雪人塑造页 */
+      case 'snowman': if (PC.Snowman) PC.Snowman.handle(pt); break;
       /* v3.17.0：地下街街尾的歌手舞台 */
       case 'livehouse': setScene('livehouse'); UI.toast('🎤 推门下几级台阶 · 阿弦的地下 Livehouse'); break;
       case 'tramGate': tramGateDialog(); break;
@@ -1127,6 +1142,8 @@
   window.addEventListener('keydown', e => {
     if (intro.phase !== 'play') return;
     if (PC.Basketball && PC.Basketball.active) return;   // 篮球半场用自己的键盘映射
+    /* v3.18.20：长按 E / 空格不再靠系统自动重复连发交互与面板开关 */
+    if (e.repeat) return;
     if (MOVE[e.key]) { keys[MOVE[e.key]] = true; e.preventDefault(); }
     if (e.key === 'Shift') keys.run = true;
     if (e.key === ' ' || e.key === 'e' || e.key === 'E' || e.key === 'j' || e.key === 'J') { e.preventDefault(); interact(); }
@@ -1147,7 +1164,7 @@
   function getInput(dt) {
     /* v3.18.10：摇杆低通平滑（约 40ms 跟上手），消除竖屏下方向突跳与卡手；
        键盘是离散按键，不走平滑，保持即时响应。 */
-    const k = 1 - Math.exp(-(dt || .016) * 26);
+    const k = 1 - Math.exp(-(dt || .016) * 34);   /* v3.18.20 跟手一点（约 30ms） */
     sDx += (UI.joy.dx - sDx) * k; sDy += (UI.joy.dy - sDy) * k;
     if (Math.abs(sDx) < .008) sDx = 0;
     if (Math.abs(sDy) < .008) sDy = 0;
@@ -1159,31 +1176,24 @@
   }
 
   /* ---------------- 天气 / 光照 ---------------- */
+  let vig = null, vigKey = '';
   function overlay() {
     const w = St.weather();
     if (St.isNight()) { ctx.fillStyle = 'rgba(11,16,48,.46)'; ctx.fillRect(0, 0, C.VIEW_W, C.VIEW_H); }
     if (w.tint) { ctx.fillStyle = w.tint; ctx.fillRect(0, 0, C.VIEW_W, C.VIEW_H); }
-    if (St.isRain()) {
-      ctx.strokeStyle = 'rgba(190,215,255,.42)'; ctx.lineWidth = 1;
-      for (let i = 0; i < 46; i++) {
-        const x = (U.noise2(i, 1, 3) * C.VIEW_W + t.time * 130) % C.VIEW_W;
-        const y = (U.noise2(i, 2, 4) * C.VIEW_H + t.time * 260) % C.VIEW_H;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 3, y + 9); ctx.stroke();
-      }
+    /* v3.18.13 四季：飘雪 / 落叶纷飞 / 花瓣 / 热浪，季节 tint 也在这里 */
+    if (PC.Seasons) PC.Seasons.drawOverlay(ctx, t, C.VIEW_W, C.VIEW_H, scene);
+    /* v3.18.18：14 种天气统一的雨 / 雷 / 风 / 雹 / 雾 / 降温粒子 */
+    if (PC.Weather) { try { PC.Weather.fx(ctx, t, C.VIEW_W, C.VIEW_H, scene); } catch (e) {} }
+    // 暗角：v3.18.20 渐变只在视口尺寸变化时重建，不再每帧分配
+    const vk = C.VIEW_W + 'x' + C.VIEW_H;
+    if (vk !== vigKey) {
+      vigKey = vk;
+      vig = ctx.createLinearGradient(0, 0, 0, C.VIEW_H);
+      vig.addColorStop(0, 'rgba(10,11,35,.16)'); vig.addColorStop(.25, 'rgba(10,11,35,0)');
+      vig.addColorStop(.82, 'rgba(10,11,35,0)'); vig.addColorStop(1, 'rgba(10,11,35,.18)');
     }
-    if (w.id === 'cold') {
-      ctx.fillStyle = 'rgba(235,245,255,.55)';
-      for (let i = 0; i < 34; i++) {
-        const x = (U.noise2(i, 5, 6) * C.VIEW_W + t.time * 18) % C.VIEW_W;
-        const y = (U.noise2(i, 7, 8) * C.VIEW_H + t.time * 28) % C.VIEW_H;
-        ctx.fillRect(x, y, 1, 1);
-      }
-    }
-    // 暗角
-    const g = ctx.createLinearGradient(0, 0, 0, C.VIEW_H);
-    g.addColorStop(0, 'rgba(10,11,35,.16)'); g.addColorStop(.25, 'rgba(10,11,35,0)');
-    g.addColorStop(.82, 'rgba(10,11,35,0)'); g.addColorStop(1, 'rgba(10,11,35,.18)');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, C.VIEW_W, C.VIEW_H);
+    ctx.fillStyle = vig; ctx.fillRect(0, 0, C.VIEW_W, C.VIEW_H);
   }
 
   /* ---------------- 主循环 ---------------- */
@@ -1214,6 +1224,10 @@
         if (player.moving) St.d().stats.steps += dt * (player.run ? 2 : 1);
         if (player.moving && PC.Play) PC.Play.steps(dt * (player.run ? 2 : 1));
         PC.Events.update(dt, player.moving, open, scene.id);
+      } else {
+        /* 对话 / 面板 / 篮球一开，平滑值与速度一起归零，关掉后不会再朝旧方向滑一下 */
+        sDx = 0; sDy = 0;
+        if (player) { player.vx = 0; player.vy = 0; player.moving = false; }
       }
       if (!bb) {
         /* 剧情对话时暂停游戏时间，避免播到一半跨天把剧情顶掉 */
@@ -1228,7 +1242,7 @@
       t.targetId = currentTarget ? currentTarget.id : null;
       saveTimer += dt; hudTimer += dt;
       if (saveTimer > 5) { saveTimer = 0; savePos(); St.save(); }
-      if (hudTimer > .2) {
+      if (hudTimer > .12) {
         hudTimer = 0; UI.updateHUD(); t.night = St.isNight();
         // 白天↔夜晚、晴↔雨都会让 resolve 换槽位，Music.update 负责淡入淡出
         PC.Music.update(musicKey(scene.id), t.night, St.weather().id);
@@ -1241,7 +1255,16 @@
       cam.x = U.lerp(intro.from.x, intro.to.x, e);
       cam.y = U.lerp(intro.from.y, intro.to.y, e);
     } else {
-      const f = followCam(); cam.x = f.x; cam.y = f.y;
+      const f = followCam();
+      if (camSnap) { cam.x = f.x; cam.y = f.y; camSnap = false; }
+      else {
+        /* v3.18.20：镜头指数缓动（约 90ms 跟上手），消除逐像素硬跟随的细碎抖动；
+           差不到半像素就吸附，静止时画面完全钉住不飘 */
+        const k = 1 - Math.exp(-dt * 11);
+        cam.x += (f.x - cam.x) * k; cam.y += (f.y - cam.y) * k;
+        if (Math.abs(f.x - cam.x) < .4) cam.x = f.x;
+        if (Math.abs(f.y - cam.y) < .4) cam.y = f.y;
+      }
     }
 
     // 绘制
@@ -1306,6 +1329,7 @@
 
   PC.Main = {
     get scene() { return scene; }, get player() { return player; },
+    get cam() { return cam; },   /* v3.18.20 镜头缓动：方便调试 / 验证镜头是否跟上 */
     teleport, goStreet, goDistrict, setScene, enterShop, exitScene, interact, goHome, walkHome, leaveHome,
     enterMetro, chooseLine, board, alight, forceArrive, ticketDialog, underpassTeleport,
     rideTram, beachTramDialog, tramGateDialog, tramPlatformDialog, screenYDialog,

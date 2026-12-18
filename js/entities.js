@@ -7,28 +7,72 @@
     const sp = W.freeSpot ? W.freeSpot(scene, scene.spawn.x, scene.spawn.y) : scene.spawn;
     return {
       x: sp.x, y: sp.y, dir: 0, frame: 0, anim: 0,
+      /* v3.18.20 手感：速度用 px/s 存着做起步/刹车缓动，stepDist 让脚步声按距离触发 */
+      vx: 0, vy: 0, stepDist: 0,
       moving: false, run: false, colors: { body: '#4caf7d', hair: '#3a2c3e', pants: '#2a2a5e', badge: '#ffd25a' }
     };
   }
 
+  /* ---------------- v3.18.20 移动手感 ----------------
+     ① 速度缓动：起步约 60ms 提到全速、松手约 45ms 收住，不再「一按就满速 / 一松就定住」。
+     ② 方向迟滞：斜走 45° 附近不会在左右朝向之间反复横跳。
+     ③ 动画 / 脚步 / 统计都看「实际走出去的距离」，贴墙时不再原地踏步、不再空响脚步。
+     ④ 脚步按累计步距触发（走 20px / 跑 26px 一步），与帧率彻底无关。
+     ⑤ 撞墙的那一轴速度会被压掉，离开墙角时不会突然窜出去。 */
+  const ACC_TAU = .058, BRAKE_TAU = .044;   // 起步 / 刹车时间常数
   function updatePlayer(p, input, dt, scene) {
     /* v3.18.0：形象界面 / 性别选择层打开时，别让摇杆带着主角在背后乱走 */
     if (PC.AvatarUI && PC.AvatarUI.isOpen && PC.AvatarUI.isOpen()) return;
+    dt = Math.min(dt || .016, .05);
+    /* 兼容旧存档式 / 外部手工构造的 player：缺速度字段时按静止起步 */
+    if (!isFinite(p.vx)) p.vx = 0;
+    if (!isFinite(p.vy)) p.vy = 0;
+    if (!isFinite(p.stepDist)) p.stepDist = 0;
     let dx = input.dx || 0, dy = input.dy || 0;
     const len = Math.hypot(dx, dy);
     p.moving = false;
-    if (len > .12) {
-      if (len > 1) { dx /= len; dy /= len; }
-      p.run = !!input.run && Math.hypot(dx, dy) > .82;
-      const sp = (p.run ? C.RUN : C.WALK) * Math.min(dt, .05);
-      W.move(scene, p, dx * sp, dy * sp);
-      p.moving = true;
-      if (Math.abs(dx) > Math.abs(dy)) p.dir = dx > 0 ? 3 : 2;
-      else p.dir = dy > 0 ? 0 : 1;
-      p.anim += dt * (p.run ? 12 : 8);
-      p.frame = Math.floor(p.anim) % 2;
-      if (U.chance(.12)) PC.Audio.sfx('step');
-    } else { p.frame = 0; p.anim = 0; }
+    const idle = len <= .12;
+    if (!idle && len > 1) { dx /= len; dy /= len; }
+    /* 跑步档由摇杆迟滞 / Shift 决定，这里不再二次卡阈值，免得两处互搏 */
+    p.run = !idle && !!input.run;
+    const bodySp = 1 + (PC.Body && PC.Body.speedBonus ? PC.Body.speedBonus() : 0);
+    const sp = (p.run ? C.RUN : C.WALK) * bodySp;
+    const tx = idle ? 0 : dx * sp, ty = idle ? 0 : dy * sp;
+    /* 反向或松手用更短的刹车常数，转身干脆但不生硬 */
+    const braking = idle || (p.vx * tx + p.vy * ty) < 0;
+    const k = 1 - Math.exp(-dt / (braking ? BRAKE_TAU : ACC_TAU));
+    p.vx += (tx - p.vx) * k; p.vy += (ty - p.vy) * k;
+    if (Math.abs(p.vx) < 1.2) p.vx = 0;
+    if (Math.abs(p.vy) < 1.2) p.vy = 0;
+
+    const x0 = p.x, y0 = p.y;
+    const mx = p.vx * dt, my = p.vy * dt;
+    if (mx || my) W.move(scene, p, mx, my);
+    const gx = p.x - x0, gy = p.y - y0;
+    const dist = Math.hypot(gx, gy);
+    /* 被墙挡住的轴把速度泄掉，贴墙走依旧顺滑 */
+    if (Math.abs(mx) > .2 && Math.abs(gx) < Math.abs(mx) * .45) p.vx *= .3;
+    if (Math.abs(my) > .2 && Math.abs(gy) < Math.abs(my) * .45) p.vy *= .3;
+
+    if (dist < .35) {                       // 真没走动：静止帧、不累计脚步
+      p.frame = 0; p.anim = 0; p.moving = false;
+      return;
+    }
+    p.moving = true;
+    /* 方向迟滞：当前轴要被另一轴超出 18% 才换向，45° 附近不再左右横跳 */
+    const horiz = p.dir === 2 || p.dir === 3, vert = p.dir === 0 || p.dir === 1;
+    const ax = Math.abs(gx), ay = Math.abs(gy);
+    const useH = horiz ? !(ay > ax * 1.18) : vert ? (ax > ay * 1.18) : (ax > ay);
+    if (useH) p.dir = gx > 0 ? 3 : 2;
+    else p.dir = gy > 0 ? 0 : 1;
+    /* 动画跟实际速度走：半推摇杆时步频也慢下来 */
+    const vlen = Math.hypot(p.vx, p.vy);
+    p.anim += dt * (p.run ? 12 : 8) * U.clamp(vlen / C.WALK, .35, 2);
+    p.frame = Math.floor(p.anim) % 2;
+    /* 脚步：按走过的距离触发，60fps 和 144fps 听到的节奏一样 */
+    p.stepDist = (p.stepDist || 0) + dist;
+    const stepLen = p.run ? 26 : 20;
+    if (p.stepDist >= stepLen) { p.stepDist %= stepLen; PC.Audio.sfx('step'); }
   }
 
   function updateNPCs(scene, dt, t) {
@@ -107,7 +151,9 @@
     ctx.font = Math.round(8 * k) + 'px "Courier New","WenQuanYi Micro Hei",monospace';
     const tw = Math.min(200 * k, VW - 8, ctx.measureText(label).width + 18 * k);
     const bx = U.clamp(sx - tw / 2, 4, VW - tw - 4);
-    const by = sy - 36 + bob;
+    /* v3.18.20：走到画面上沿时气泡不再被裁掉；A/E 小字也留得下 */
+    const VH = VW * (C.VIEW_H / C.VIEW_W);
+    const by = U.clamp(sy - 36 + bob, 15 * k, VH - 17 * k - 6);
     D.box(ctx, bx, by, tw, 17 * k, '#16183a', P.gold);
     D.text(ctx, label, bx + tw / 2, by + 4, 8 * k, '#fff3c4', 'center');
     D.text(ctx, 'A/E', bx + tw / 2, by - 9, 7 * k, P.gold, 'center', true);

@@ -1,7 +1,7 @@
-/* title.js —— 真正的开始游戏界面 · 中央动态信息屏
- * 视觉语言沿用街区「地面 LED 显示屏」：呼吸发光边 / 点阵底纹 / 切页闪白 /
- * 进度条 / 滚动跑马灯 / 扫描线 / 移动亮线 / 噪点；但轮播内容换成
- * 版本号、更新日志、主角状态（读本地存档），每 4.6 秒自动切换。
+/* title.js —— 真正的开始游戏界面 · v3.18.19 地下轨道信息层
+ * 不再用滚动显示屏：迂龙路的六节编组列车驶入 / 停站 / 驶出，轨道下方
+ * 6 条枕木信息牌写版本号、更新日志、主角状态（读本地存档），
+ * 列车每完整经过一次就换一批文字，与旧自动轮播是同一个意思。
  */
 (function () {
   const PC = window.PC = window.PC || {};
@@ -9,7 +9,7 @@
   const $ = id => document.getElementById(id);
 
   const VER = PC.VERSION = {
-    v: 'v3.18.10',
+    v: 'v3.18.20',
     build: 'BUILD 2026.11.29 · REAL LEAGUE FINAL',
     engine: 'HTML5 / CANVAS 2D',
     title: '无限極人生'
@@ -32,6 +32,75 @@
 
   /* ---------- 轮播页数据 ---------- */
   const UPDATES = [
+    '◆ 老界面全面升级：商店 / 背包 / 房产 / 目标 / 兼职等统一成卡片式货架',
+    '◆ 购买页重做：店内头卡 / 当季限定横幅 / 两列商品卡 / 品类色徽标 / 金色买下键',
+    '◆ 买完不再弹回顶部：同一面板重绘保留滚动位置，卡片上闪一下「已入袋」',
+    '◆ 手感：面板淡入上浮、按钮按压涟漪、悬停抬升、滚动条美化',
+    '◆ 提示条分成功 / 失败 / 普通三态，一眼看出这一下成没成',
+    '◆ 形象衣柜 / 试衣间 / 理发店同步升级圆角层次、选中态与按压反馈',
+    '◆ 手感重调：起步约 60ms 提到全速、松手约 45ms 收住，不再一按就窜 / 一松就定',
+    '◆ 斜着走 45° 附近朝向不再左右横跳；撞墙那一轴会泄力，离墙角也不会突然窜出去',
+    '◆ 走路动画 / 脚步声 / 步数统计都看真走出去的距离：贴墙不再原地踏步、不再空响',
+    '◆ 脚步按累计步距触发（走 20px / 跑 26px 一步），60fps 与 144fps 听到的节奏一样',
+    '◆ 移动拆成 ≤3px 子步再判碰撞，掉帧时不会一步穿过薄墙或卡进墙角',
+    '◆ 镜头改指数缓动（约 90ms 跟上手），不再逐像素硬跟随；切场景瞬时对齐、静止时钉住',
+    '◆ 长按 E / 空格不再靠系统自动重复连发交互；面板一开摇杆平滑值与速度一起清零',
+    '◆ HUD / 底栏只在文字真变了才写 DOM，刷新更快也不拖帧；手机按钮不再反复重建',
+    '◆ 顺手修：常驻指引条不再盖住兼职面板；交互气泡走到画面上沿不会被裁',
+    '◆ 开始界面重做：取消滚动显示屏，改成迂龙路地下轨道的「枕木信息层」',
+    '◆ 六节编组列车会驶入 / 停站 / 驶出，每完整经过一次，枕木文字就换一批',
+    '◆ 枕木上轮着写更新内容、主角状态与版本信息，像滚动屏一样一直往前翻',
+    '◆ 到站 LED / 屏蔽门 / 安全线 / 车影扫过枕木，全都跟着列车的钟走',
+    '◆ 主界面重新排布：HUD 分组收敛、圆形小地图、底栏与操作区留白更清爽',
+    '◆ 各种面板 / 对话 / 手机外壳统一圆角与间距，竖屏也不再挤在一起',
+    '◆ 天气大扩：雷暴 / 台风 / 大雨 / 中雨 / 小雨 / 雨夹雪 / 冰雹轮着来',
+    '◆ 还有晴 / 阴 / 多云 / 雾，各季有自己的天气权重池，连续不重样',
+    '◆ 雨有疏密斜度、雷暴会闪、台风横着刮、冰雹会弹、雾一层层飘',
+    '◆ 手机新增「天气预报」App：实况 / 逐小时 / 未来三天 / 预警 / 生活指数',
+    '◆ 预报存在存档里，跨天自动往前滚；游戏里的天气照着预报轮，说得准',
+    '◆ 手机图标全部重绘成纯图形（图标内不再有字）；極刻图标保持不动',
+    '◆ 留了图片档位：给任意 App 填 img 路径就能换成自己画的图标',
+    '◆ 極刻加了「个人中心」：在手机里改主角名字，不用控制台，沉浸式编辑',
+    '◆ 改完以后全游戏统一改口：剧情名牌与旁白、極刻发帖作者、HUD、雪人明信片',
+    '◆ 雪人明信片里多了 @用户名，代表这是玩家自己做的雪人',
+    '◆ 左上角挂上「无限極人生」图标；点極刻的配图能看大图、还能保存到本地',
+    '◆ 冬天地上加了六处大堆积雪：白茫茫带些许像素纹理，只堆局部不晃眼',
+    '◆ 每堆积雪旁按 A 可以自己堆雪人：一整块方形雪砖，涂抹哪里就消掉哪里',
+    '◆ 下一步给雪人加装饰：帽子 / 眼睛 / 鼻子 / 围巾 / 明信片 / 树枝手 / 各种小物',
+    '◆ 完成的雪人逐格完美还原到街上并写进存档，刷新、导出导入都还在',
+    '◆ 按 A 还能把雪人拍成明信片晒到極刻，配图就是你自己捏的样子',
+    '◆ 雪收敛了：不再是大朵亮白鹅毛，改成稀疏的「暗白色小点」慢慢飘下来',
+    '◆ 雪点数量砍到 24（雪天 34），绝大多数 1px，不晃眼也不挡视野',
+    '◆ 去掉整屏雪幕提亮；地面厚雪毯改成压暗薄雪，地砖照常看得清',
+    '◆ 季节与雪天 tint 同步调暗；室内依旧不飘雪',
+    '◆ 雪重做了：地上鹅毛大雪、天上也是鹅毛大雪，不再是小雪点',
+    '◆ 满屏五档大朵雪片（六出雪片 / 蓬松鹅毛团）分层飘落，带风斜着飞',
+    '◆ 地面换成连续厚雪毯：起伏雪埂、落地鹅毛团、淡蓝雪影与脚印',
+    '◆ 「雪」天雪最密最急，冬季其它天气也一直飘鹅毛；室内不再下雪',
+    '◆ 健身器材全部改成小游戏：跑步机点「跑快 / 跑慢」把配速光标一直留在绿区',
+    '◆ 举重 / 卧推 / 深蹲像捞锦鲤：光标来回跑，绿区正中「发力！」得 PERFECT',
+    '◆ 瑜伽 / 平衡垫是稳重心：随机风把光标吹偏，点左倾右倾稳在中间',
+    '◆ 20 台器材各有自己的速度 / 区宽 / 回合数，表现决定这一组练得多到位',
+    '◆ 新增四季系统：读系统时间判春夏秋冬，不按游戏内天数',
+    '◆ 冬天常下雪、地面积雪、空中飘雪；社交大家发雪景和「好冷」',
+    '◆ 霍尔德比上冬季羽绒 / 围巾，咖啡店与便利店上热可可 / 姜汁拿铁 / 烤红薯',
+    '◆ 夏天热浪与高温、海滩站刷屏；秋天满街落叶纷飞；春天花瓣与薄外套',
+    '◆ 四季各有当季货架、街区话题与天气权重，HUD 与社交一起变',
+    '◆ 新增身体机制：主角会饿、会瘦、会胖、会练壮；只按「天数」结算，不按游戏分钟',
+    '◆ 饥饿条 3 天不吃才慢慢减到一半；吃饱了还吃会慢慢长肉，饿了会掉体脂',
+    '◆ 体型直接改变主角像素：躯干加宽或收窄，默认体型一点不变',
+    '◆ 硬件运动扩成 48×28 六分区大馆：自由重量 / 有氧 / 瑜伽 / 泳池 / 功能训练 / 前台更衣',
+    '◆ 20 台精细器材：哑铃架、卧推、杠铃、深蹲架、跑步机、椭圆机、单车、划船机、爬楼机、泳池、战绳、跳箱、瑜伽球…',
+    '◆ 器材会动：履带滚动、泳池水波、飞轮转动、战绳起伏、风扇、心率屏、金属高光',
+    '◆ 健身练肌肉：下肢每 10 点移速 +0.01，最多 +0.10；一天最多练 3 组',
+    '◆ HUD 加饥饿条，背包有身体状态卡，店里有身体数据屏与体重秤',
+    '◆ 修唱片店剧情找不到地方：紫色 📖 标点常驻显示，头顶写清「和谁聊 / 做什么」',
+    '◆ 当前该去的点会闪金色「▼ 下一步」箭头，不用再满街找小金点',
+    '◆ 迂龙路唱片店门口新增剧情路牌与向上箭头，标明 x42~51 / 店门 x46 y15',
+    '◆ 新增常驻「下一步去哪」指引条：明确地点 + 坐标 + 怎么操作，点开可看详情',
+    '◆ 剧情回想顶部加「下一步去哪」卡片，附「带我去 →」一键直达标点旁',
+    '◆ 蓝图（C 键）在 VIRTUALLAND 那格标出 📖 剧情入口与坐标',
+    '◆ 重开提示补全具体坐标与紫色 📖 标点说明；通关后标点自动淡化',
     '◆ 修回家：亲自走到林景园自家楼下按 A 直接推门进屋，不再弹手机叫车',
     '◆ 街区便车点新增「走路回林景园」，从南门进小区自己走过去，不花钱',
     '◆ 竖屏摇杆重做：手指按哪就以哪为原点，带死区与奔跑迟滞',
@@ -175,141 +244,249 @@
   }
 
   const PAGES = [
-    { key: 'VERSION', tag: 'SYSTEM', title: '无限極人生', en: 'INFINITY LIVES / TITLE SCREEN' },
-    { key: 'UPDATE', tag: 'PATCH', title: '本次更新', en: 'WHAT IS NEW IN v3.18.10' },
+    { key: 'VERSION', tag: 'SYSTEM', title: '无限極人生', en: 'INFINITY LIVES / TRACK DISPLAY' },
+    { key: 'UPDATE', tag: 'PATCH', title: '本次更新', en: 'WHAT IS NEW IN v3.18.20' },
     { key: 'STATUS', tag: 'SAVE', title: '主角状态', en: 'PLAYER STATUS / LOCAL SAVE' }
   ];
 
-  /* ---------- 绘制 ---------- */
-  function draw(ctx, tm) {
-    const w = ctx.canvas.width, h = ctx.canvas.height;
-    const St = PC.State, d = St && St.d ? St.d() : null;
-    const pulse = .5 + .5 * Math.sin(tm * 2.2);
+  /* ---------- v3.18.19 迂龙路地下轨道信息层 ----------
+     不再用滚动显示屏：轨道下方一排「枕木信息牌」写着更新日志 / 主角状态 / 版本信息；
+     一列六节编组列车按周期驶入 → 停站 → 驶出，每完整经过一次，
+     枕木上的整批文字就换成下一批（和原来的自动轮播是同一个意思，但更有画面）。
+     --------------------------------------------------------------- */
+  const CW = 480, CH = 210;
+  const PERIOD = 5.2;          // 一趟车 = 一次刷新
+  const SLEEPERS = 6;          // 枕木信息牌数量
+  const SL_Y = 94, SL_H = 15, SL_GAP = 2;
 
-    /* 底座 / 外框 / 呼吸发光边 */
-    D.rect(ctx, 3, 4, w, h, 'rgba(8,8,24,.42)');
-    D.rect(ctx, 0, 0, w, h, '#1b1c3a');
-    D.rect(ctx, 3, 3, w - 6, h - 6, '#070c22');
-    ctx.fillStyle = 'rgba(90,210,220,' + (.25 + .35 * pulse).toFixed(3) + ')';
-    ctx.fillRect(1, 1, w - 2, 2); ctx.fillRect(1, h - 3, w - 2, 2);
-    ctx.fillRect(1, 1, 2, h - 2); ctx.fillRect(w - 3, 1, 2, h - 2);
-    ctx.fillStyle = 'rgba(90,120,200,.13)';
-    for (let j = 6; j < h - 6; j += 6) for (let i = 6; i < w - 6; i += 6) ctx.fillRect(i, j, 1, 1);
-    [[8, 8], [w - 10, 8], [8, h - 10], [w - 10, h - 10]].forEach(q => D.circle(ctx, q[0], q[1], 2, '#4b4b78'));
+  const FAM2 = '"Courier New","WenQuanYi Micro Hei","Microsoft YaHei",monospace';
+  function f2(ctx, sz, bold) { ctx.font = (bold ? 'bold ' : '') + sz + 'px ' + FAM2; }
+  function T(ctx, s, x, y, sz, c, align, bold) {
+    f2(ctx, sz, bold); ctx.textAlign = align || 'left'; ctx.textBaseline = 'top';
+    ctx.fillStyle = c || '#fff'; ctx.fillText(s, Math.round(x), Math.round(y));
+  }
+  function R2(ctx, x, y, w, h, c) {
+    ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h)));
+  }
+  function FR(ctx, x, y, w, h, c) {
+    ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.strokeRect(Math.round(x) + .5, Math.round(y) + .5, Math.round(w) - 1, Math.round(h) - 1);
+  }
+  function cut(ctx, s, sz, maxW) {
+    f2(ctx, sz, false);
+    if (ctx.measureText(s).width <= maxW) return s;
+    let out = '';
+    for (const ch of s) { if (ctx.measureText(out + ch + '…').width > maxW) break; out += ch; }
+    return out + '…';
+  }
 
-    /* 顶部状态条 */
-    const barY = 7;
-    D.rect(ctx, 9, barY, w - 18, 19, '#122048');
-    D.rect(ctx, 9, barY, w - 18, 2, '#4fb8a8');
-    txt(ctx, VER.title, 15, barY + 5, 9, '#ffd25a', 'left', true);
-    txt(ctx, 'SHUGUANG LU', 68, barY + 7, 6, '#6f8fd0');
-    txt(ctx, '◉ LIVE FEED', w / 2, barY + 6, 8, '#ffffff', 'center', true);
-    const live = d ? ('D' + d.day + '  ' + (St.timeStr ? St.timeStr() : '')) : 'D1  08:00';
-    txt(ctx, live, w - 15, barY + 6, 8, '#7fe0c8', 'right', true);
-    if (Math.floor(tm * 2) % 2 === 0) D.rect(ctx, 226, barY + 7, 4, 8, '#ffd25a');
-
-    /* 主区 */
-    const mainY = 32, mainH = h - mainY - 25;
-    const split = Math.floor(w * .65);
-    D.rect(ctx, 9, mainY, split - 13, mainH, '#0e1a3e');
-    D.rect(ctx, split + 2, mainY, w - split - 11, mainH, '#0a1430');
-    D.frame(ctx, 9, mainY, split - 13, mainH, '#2b3a72', 1);
-    D.frame(ctx, split + 2, mainY, w - split - 11, mainH, '#2b3a72', 1);
-
-    const dur = 4.6;
-    const n = Math.max(0, tm) / dur;
-    const idx = Math.floor(n) % PAGES.length;
-    const slot = n - Math.floor(n);
-    const page = PAGES[idx] || PAGES[0];
-
-    /* 切页瞬间闪白（与街区地面屏同一套效果） */
-    if (slot < .06) {
-      ctx.fillStyle = 'rgba(180,230,255,' + ((.06 - slot) / .06 * .55).toFixed(3) + ')';
-      ctx.fillRect(9, mainY, split - 13, mainH);
+  /* ---------- 枕木上的文本批次 ---------- */
+  function statusLines() {
+    return playerRows().map(r => r[0] + '  ' + r[1]);
+  }
+  function batches() {
+    const ver = [
+      '版本 ' + VER.v, '构建 ' + VER.build, '引擎 ' + VER.engine,
+      '街区 曙光路 + 迂龙路 + 林景园', '存档 LOCAL / 自动保存',
+      '按 ENTER 或点击「开始游戏」进入'
+    ];
+    const out = [{ tag: 'VERSION', title: '版本 / SYSTEM', lines: ver }];
+    const ups = UPDATES.map(s => s.replace(/^◆\s*/, ''));
+    const sts = statusLines();
+    const ub = [], sb = [];
+    const pad = (arr, fill) => { while (arr.length < SLEEPERS) arr.push(fill); return arr; };
+    for (let i = 0; i < ups.length; i += SLEEPERS)
+      ub.push({ tag: 'PATCH', title: '本次更新 / WHAT IS NEW',
+        lines: pad(ups.slice(i, i + SLEEPERS), '◆ 更多更新，进游戏里慢慢翻') });
+    for (let i = 0; i < sts.length; i += SLEEPERS)
+      sb.push({ tag: 'SAVE', title: '主角状态 / PLAYER STATUS',
+        lines: pad(sts.slice(i, i + SLEEPERS), '· 存档还在一天天记着') });
+    /* 版本 → 更新 → 状态 → 更新 → 状态 …… 交错着来，像滚动屏那样一直往前 */
+    const n = Math.max(ub.length, sb.length);
+    for (let i = 0; i < n; i++) {
+      if (ub[i]) out.push(ub[i]);
+      if (sb[i]) out.push(sb[i]);
     }
+    return out;
+  }
+  function batchAt(i, list) { return list[((i % list.length) + list.length) % list.length]; }
+  function tripOf(tm) { return Math.floor(Math.max(0, tm) / PERIOD); }
 
-    const ax = 17, ay = mainY + 6;
-    D.rect(ctx, ax, ay, 38, 11, idx === 1 ? '#e2564d' : '#3b3b8f');
-    txt(ctx, page.tag, ax + 19, ay + 2, 6, '#fff', 'center', true);
-    txt(ctx, 'PAGE ' + (idx + 1) + ' / ' + PAGES.length, ax + 44, ay + 3, 6, '#6f8fd0');
-    shadow(ctx, page.title, ax, ay + 14, 11, '#ffd25a');
-    txt(ctx, page.en, ax, ay + 28, 6, '#7fa6d0');
-
-    /* 三页不同内容 */
-    const rowY = ay + 36;   // 74，进度条在 132，五行 ×11 刚好放得下
-    if (page.key === 'VERSION') {
-      const rows = [
-        ['版本', VER.v], ['构建', VER.build], ['引擎', VER.engine],
-        ['街区', '曙光路 + 迂龙路 + 林景园'], ['存档', 'LOCAL / 自动']
-      ];
-      rows.forEach((r, i) => {
-        const yy = rowY + i * 11;
-        txt(ctx, r[0], ax, yy, 9, '#6f8fd0');
-        txt(ctx, r[1], ax + 40, yy, 9, i === 0 ? '#ffd25a' : '#c9d8f0', 'left', i === 0);
-      });
-    } else if (page.key === 'UPDATE') {
-      UPDATES.forEach((s, i) => {
-        txt(ctx, s, ax, rowY + i * 11, 9, i % 2 ? '#a9e6f5' : '#c9d8f0');
-      });
-    } else {
-      const rows = playerRows().slice(0, 12);
-      const colW = Math.floor((split - 30) / 2);
-      rows.forEach((r, i) => {
-        const cx = ax + (i % 2) * colW, cy = rowY + Math.floor(i / 2) * 10;
-        txt(ctx, r[0], cx, cy, 8, '#6f8fd0');
-        txt(ctx, String(r[1]).slice(0, 8), cx + 36, cy, 8, '#ffe9a8');
-      });
+  /* ---------- 列车：横向六节编组（沿用 ACW 细长车体语言） ---------- */
+  function train(ctx, cx, cy, doors, moving, tm) {
+    const w = 214, h = 26, x = cx - w / 2, y = cy - h / 2;
+    if (x > CW + 12 || x + w < -12) return;
+    R2(ctx, x + 3, y + h - 1, w - 6, 3, 'rgba(4,8,18,.42)');          // 轨上阴影
+    R2(ctx, x + 2, y, w - 4, h, '#c8d2dc');
+    R2(ctx, x + 2, y, w - 4, 3, '#eef4fa');
+    R2(ctx, x + 2, y + h - 3, w - 4, 3, '#8896a4');
+    R2(ctx, x + 4, y + 4, w - 8, h - 8, '#e9eef4');
+    R2(ctx, x + 4, y + 5, w - 8, 3, '#4b8fd0');                        // 蓝 M 色带
+    R2(ctx, x + 4, y + 8, w - 8, 1, '#7fe0c8');
+    R2(ctx, x, y + 4, 4, h - 8, '#d5dee7'); R2(ctx, x + w - 4, y + 4, 4, h - 8, '#d5dee7');
+    R2(ctx, x + 2, y + 2, 3, h - 4, '#d5dee7'); R2(ctx, x + w - 5, y + 2, 3, h - 4, '#d5dee7');
+    /* 驾驶室窗 / 前灯 */
+    R2(ctx, x + 3, y + 6, 6, h - 12, '#16273c');
+    R2(ctx, x + 4, y + 7, 4, h - 14, '#4d7599');
+    R2(ctx, x + w - 9, y + 6, 6, h - 12, '#16273c');
+    R2(ctx, x + 2, y + h - 5, 2, 2, '#fff3b0'); R2(ctx, x + w - 4, y + h - 5, 2, 2, '#ff9a70');
+    /* 车头目的地 LED */
+    R2(ctx, x + 10, y + 3, 30, 6, '#0b1220'); T(ctx, '曙光路 SHUGUANG', x + 11, y + 3.5, 5, '#ffcf6a');
+    R2(ctx, x + w - 40, y + 3, 30, 6, '#0b1220'); T(ctx, '曙光路 SHUGUANG', x + w - 39, y + 3.5, 5, '#ffcf6a');
+    const carW = (w - 18) / 6;
+    for (let c = 0; c < 6; c++) {
+      const bx = x + 9 + c * carW;
+      if (c) { R2(ctx, bx - 2, y + 3, 3, h - 6, '#6f7d8a'); R2(ctx, bx - 1, y + 4, 1, h - 8, '#3f4b58'); }
+      R2(ctx, bx + carW * .24, y, carW * .42, 2, '#b4c0cc');           // 空调机组
+      for (let q = 0; q < 3; q++) {                                      // 窗 + 乘客剪影
+        const wx = bx + 5 + q * (carW - 10) / 3, ww = (carW - 12) / 3;
+        R2(ctx, wx, y + 10, ww, 6, '#1a2c42');
+        R2(ctx, wx + 1, y + 11, ww - 2, 4, moving ? '#6d9dc4' : '#f4d18a');
+        R2(ctx, wx + 1, y + 11, 2, 4, 'rgba(190,230,255,.30)');
+        if (U.noise2(c, q, 33) > .55) { ctx.fillStyle = '#1b2b40'; ctx.fillRect(wx + ww / 2, y + 13, 1, 2); }
+      }
+      const dw = 6, dx = bx + carW / 2 - 8;                              // 双开滑门
+      for (let g = 0; g < 2; g++) {
+        const gx = dx + g * 10, open = doors * dw;
+        R2(ctx, gx - 1, y + 5, dw * 2 + 2, h - 9, '#c2ccd6');
+        R2(ctx, gx, y + 6, dw - open, h - 11, '#d9e3ea');
+        R2(ctx, gx + dw + open, y + 6, dw - open, h - 11, '#d9e3ea');
+        R2(ctx, gx + dw - open, y + 6, open * 2, h - 11, '#101a28');
+        if (open > .8) R2(ctx, gx + dw - open, y + h - 8, open * 2, 2, '#ffd25a');
+      }
+      if (PC.RailLogo && c % 2 === 1) PC.RailLogo.draw(ctx, bx + carW - 9, y + 9, 9);
+      T(ctx, 'IL' + (101 + c), bx + 2, y + h - 6, 5, '#5d6c7a');
     }
-
-    /* 轮播进度条 */
-    D.rect(ctx, ax, mainY + mainH - 11, split - 30, 7, '#122048');
-    D.rect(ctx, ax, mainY + mainH - 11, (split - 30) * slot, 7, '#4fb8a8');
-    txt(ctx, 'AUTO ' + dur.toFixed(1) + 's', split - 8, mainY + mainH - 10, 6, '#6f8fd0', 'right');
-
-    /* 右侧实时信息区：时间 / 天气 / 配乐 / 开始提示 */
-    const rx = split + 10;
-    txt(ctx, 'LIVE', rx, mainY + 6, 8, '#6f8fd0');
-    const clock = d && St.timeStr ? St.timeStr() : '08:00';
-    shadow(ctx, clock, rx, mainY + 17, 16, '#ffffff');
-    txt(ctx, d ? ('DAY ' + d.day) : 'DAY 1', rx, mainY + 39, 9, '#ffd25a', 'left', true);
-    const wth = St && St.weather ? St.weather() : { name: '晴', icon: '☀' };
-    const temp = d && St.tempAt ? St.tempAt(d.pos && d.pos.scene) : 9;
-    txt(ctx, wth.icon + ' ' + temp + '°C ' + wth.name, rx, mainY + 52, 8, '#7fe0c8', 'left', true);
-    const mst = PC.Music ? PC.Music.status() : { configured: 0, total: 24 };
-    txt(ctx, 'BGM  ' + mst.configured + '/' + mst.total, rx, mainY + 65, 8, '#a9e6f5');
-    txt(ctx, 'AUTO SAVE', rx, mainY + 79, 8, '#6f8fd0');
-    txt(ctx, 'ENTER ▸ START', rx, mainY + 92, 8, '#ffd25a');
-    D.circle(ctx, w - 26, mainY + 22, 6 + pulse * 2, 'rgba(255,210,90,' + (.12 + .18 * pulse).toFixed(3) + ')');
-    txt(ctx, '◉', w - 26, mainY + 17, 10, '#ffd25a', 'center', true);
-
-    /* 底部滚动字幕 */
-    const tickY = h - 21;
-    D.rect(ctx, 9, tickY, w - 18, 15, '#1b1030');
-    D.frame(ctx, 9, tickY, w - 18, 15, '#d99b1f', 1);
-    const tick = '◆ 无限極人生 INFINITY LIVES　◆　' + VER.v + ' ' + VER.build +
-      '　◆　' + (d ? '存档 D' + d.day + ' / ¥' + Math.round(d.money) : '新档案 等待首次瞬移') +
-      '　◆　更新内容 / 主角状态 自动轮播　◆　按 ENTER 或点击开始游戏　◆　';
-    ctx.save();
-    ctx.beginPath(); ctx.rect(11, tickY + 2, w - 22, 12); ctx.clip();
-    const tw = measure(ctx, tick, 8);
-    const off = (tm * 40) % tw;
-    txt(ctx, tick, 11 - off, tickY + 4, 8, '#ffd25a');
-    txt(ctx, tick, 11 - off + tw, tickY + 4, 8, '#ffd25a');
-    ctx.restore();
-
-    /* 扫描线 / 移动亮线 / 噪点 */
-    ctx.fillStyle = 'rgba(0,0,0,.12)';
-    for (let j = 4; j < h - 4; j += 4) ctx.fillRect(4, j, w - 8, 1);
-    ctx.fillStyle = 'rgba(150,230,255,.13)';
-    ctx.fillRect(4, 4 + ((tm * 48) % (h - 8)), w - 8, 3);
-    ctx.fillStyle = 'rgba(255,255,255,.20)';
-    for (let k = 0; k < 20; k++) {
-      ctx.fillRect(Math.round(6 + U.noise2(k, Math.floor(tm * 8), 11) * (w - 12)),
-        Math.round(6 + U.noise2(k, Math.floor(tm * 8), 12) * (h - 12)), 1, 1);
+    if (PC.RailLogo) PC.RailLogo.draw(ctx, x + w / 2 - 6, y + 7, 12);
+    /* 行进速度线 */
+    if (moving) {
+      for (let i = 0; i < 3; i++) R2(ctx, x - 8 - i * 6, y + 9 + i * 4, 5, 1, 'rgba(190,225,255,.35)');
     }
   }
 
-  /* ---------- 启动 ---------- */
+  /* ---------- 主绘制 ---------- */
+  function draw(ctx, tm) {
+    const w = CW, h = CH;
+    const St = PC.State, d = St && St.d ? St.d() : null;
+    const pulse = .5 + .5 * Math.sin(tm * 2.2);
+    const trip = tripOf(tm), ph = (Math.max(0, tm) % PERIOD) / PERIOD;
+    const list = batches(), page = batchAt(trip, list);
+
+    /* 列车运动：驶入 → 停站 → 驶出 → 空轨 */
+    let cx = -260, doors = 0, moving = false, state = '候车 STANDBY';
+    if (ph < .10) { cx = CW + 140; state = '候车 STANDBY'; }
+    else if (ph < .40) {
+      const k = (ph - .10) / .30; cx = (CW + 140) + (CW / 2 - (CW + 140)) * (1 - Math.pow(1 - k, 2));
+      moving = true; state = '即将进站 ARRIVING';
+    } else if (ph < .62) {
+      cx = CW / 2; doors = U.clamp(Math.min((ph - .40) / .04, (.62 - ph) / .04), 0, 1);
+      state = '停站中 DWELL';
+    } else if (ph < .92) {
+      const k = (ph - .62) / .30; cx = CW / 2 + (-140 - CW / 2) * (k * k);
+      moving = true; state = '列车已离站 DEPARTED';
+    } else { cx = -140; state = '候车 STANDBY'; }
+    const nextIn = Math.max(0, PERIOD - (Math.max(0, tm) % PERIOD));
+
+    /* 底 / 边框 / 呼吸发光边 */
+    R2(ctx, 0, 0, w, h, '#0b1128');
+    ctx.fillStyle = 'rgba(90,210,220,' + (.20 + .30 * pulse).toFixed(3) + ')';
+    ctx.fillRect(1, 1, w - 2, 2); ctx.fillRect(1, h - 3, w - 2, 2);
+    ctx.fillRect(1, 1, 2, h - 2); ctx.fillRect(w - 3, 1, 2, h - 2);
+
+    /* 隧道顶：管线 + 灯带 */
+    R2(ctx, 4, 4, w - 8, 20, '#141d3c');
+    R2(ctx, 10, 7, w - 20, 2, '#2b3a72');
+    R2(ctx, 10, 13, w - 20, 2, '#1e2a55');
+    for (let i = 0; i < 12; i++) {
+      const lx = 18 + i * 39 + ((tm * 26) % 39);
+      R2(ctx, lx % (w - 24) + 12, 5, 13, 2, 'rgba(190,235,255,' + (.28 + .25 * Math.sin(tm * 3 + i)).toFixed(2) + ')');
+    }
+    T(ctx, '◈ 迂龙路 YULONG ROAD · 地下轨道信息层', 13, 9, 8, '#ffd25a', 'left', true);
+    T(ctx, '◉ LIVE · 第 ' + (trip + 1) + ' 趟', w / 2 + 40, 10, 7, '#7fe0c8', 'center', true);
+    T(ctx, d ? ('D' + d.day + '  ' + (St.timeStr ? St.timeStr() : '08:00')) : 'D1  08:00',
+      w - 13, 10, 8, '#c9d8f0', 'right', true);
+
+    /* 到站 LED 屏：下一班 / 本批内容 / 倒计时（静态指示灯 / 下一班倒计时） */
+    R2(ctx, 8, 27, w - 16, 19, '#263043'); FR(ctx, 8, 27, w - 16, 19, '#4a6b8a');
+    R2(ctx, 10, 29, w - 20, 15, '#050b16');
+    T(ctx, '下一班 NEXT', 15, 32, 7, '#8fd8ff', 'left', true);
+    T(ctx, nextIn.toFixed(1) + 's', 78, 31, 10, '#ffd25a', 'left', true);
+    T(ctx, '◆ ' + VER.v + '　' + page.title, 128, 32, 8, '#dff1ff');
+    T(ctx, state, w - 15, 32, 7, '#7fe0c8', 'right', true);
+    if (Math.floor(tm * 2) % 2 === 0) R2(ctx, w - 21, 41, 4, 3, '#ff6a5a');
+
+    /* 站台 / 屏蔽门 / 安全线 */
+    R2(ctx, 4, 48, w - 8, 18, '#1b2444');
+    R2(ctx, 4, 48, w - 8, 2, '#374b7e');
+    for (let i = 0; i < 15; i++) {
+      const gx = 12 + i * 31;
+      R2(ctx, gx, 51, 28, 11, '#243357'); FR(ctx, gx, 51, 28, 11, '#45618f');
+      R2(ctx, gx + 1, 52, 26, 9, 'rgba(120,175,225,.10)');
+      const op = doors * 8;
+      R2(ctx, gx + 14 - op, 52, 2, 9, '#8fd8ff'); R2(ctx, gx + 14 + op, 52, 2, 9, '#8fd8ff');
+      if (i % 3 === 0) T(ctx, '↑', gx + 3, 53, 7, '#ffd25a');
+    }
+    R2(ctx, 4, 65, w - 8, 2, '#ffd25a');
+    for (let i = 0; i < 30; i++) R2(ctx, 8 + i * 16, 65, 8, 2, '#b5503c');
+
+    /* 轨道：两条钢轨 + 隧道暗口 */
+    R2(ctx, 4, 68, w - 8, 26, '#0a1024');
+    R2(ctx, 4, 71, w - 8, 2, '#7a869c'); R2(ctx, 4, 89, w - 8, 2, '#7a869c');
+    for (let i = 0; i < 40; i++) R2(ctx, 8 + i * 12, 73, 4, 16, '#2e3a56');
+    ctx.save(); ctx.beginPath(); ctx.rect(4, 68, w - 8, 26); ctx.clip();
+    train(ctx, cx, 81, doors, moving, tm);
+    ctx.restore();
+
+    /* ---------- 枕木信息牌：一批 6 条，列车经过一次换一批 ---------- */
+    R2(ctx, 4, SL_Y - 3, w - 8, SLEEPERS * (SL_H + SL_GAP) + 4, '#131a34');
+    const shadeX = (cx / w) * (w - 24) + 12;   // 车影扫过枕木
+    for (let i = 0; i < SLEEPERS; i++) {
+      const y = SL_Y + i * (SL_H + SL_GAP);
+      const near = i / (SLEEPERS - 1), inset = 12 - near * 5;
+      const bw = w - 8 - inset * 2;
+      R2(ctx, inset, y + 2, bw, SL_H - 2, '#20182a');                     // 阴影
+      R2(ctx, inset, y, bw, SL_H - 2, i % 2 ? '#6b4b32' : '#7a5638');     // 木枕
+      R2(ctx, inset, y, bw, 2, '#a37a50');
+      R2(ctx, inset, y + SL_H - 4, bw, 2, '#3d2a1d');
+      for (let k = 0; k < 5; k++) R2(ctx, inset + 8 + k * (bw - 16) / 5, y + 3, 1, SL_H - 8, 'rgba(40,26,16,.35)');
+      /* 钢轨扣件放在枕木两端边缘，不压住牌面上的字 */
+      R2(ctx, inset + 1, y, 2, SL_H - 2, '#9aa6b8');
+      R2(ctx, inset + bw - 3, y, 2, SL_H - 2, '#9aa6b8');
+      R2(ctx, inset + 1, y + 3, 4, 2, '#c9d3de');
+      R2(ctx, inset + bw - 5, y + 3, 4, 2, '#c9d3de');
+      const s = page.lines[i] || '';
+      T(ctx, String(i + 1).padStart(2, '0'), inset + 6, y + 3, 7, '#ffd25a', 'left', true);
+      T(ctx, cut(ctx, s, 8, bw - 80), inset + 22, y + 3, 8, '#f4e9d2');
+      T(ctx, page.tag, inset + bw - 6, y + 3, 6, '#d9b98a', 'right');
+      /* 车影：随列车横移的一条窄暗带扫过枕木，不是整片压暗 */
+      if (cx > 0 && cx < w && Math.abs(shadeX - (inset + bw / 2)) < 150) {
+        R2(ctx, shadeX - 14, y, 28, SL_H - 2, 'rgba(12,20,40,.22)');
+      }
+    }
+    /* 换批瞬间：整片枕木闪一下白，像老式翻牌 */
+    const just = (Math.max(0, tm) % PERIOD);
+    if (just < .18) {
+      R2(ctx, 4, SL_Y - 3, w - 8, SLEEPERS * (SL_H + SL_GAP) + 4,
+        'rgba(200,235,255,' + ((.18 - just) / .18 * .32).toFixed(3) + ')');
+    }
+
+    /* 底部状态条：固定说明文字 + 趟次计数 */
+    R2(ctx, 4, h - 13, w - 8, 10, '#1b1030'); FR(ctx, 4, h - 13, w - 8, 10, '#d99b1f');
+    T(ctx, '◆ 列车每经过一次，枕木上的更新内容 / 主角状态就刷新一批', 10, h - 11, 7, '#ffd25a');
+    T(ctx, 'TRIP ' + String(trip + 1).padStart(3, '0') + ' / ' + list.length + ' 批', w - 10, h - 11, 7, '#7fe0c8', 'right', true);
+
+    /* 扫描线 / 移动亮线 / 噪点 */
+    ctx.fillStyle = 'rgba(0,0,0,.10)';
+    for (let j = 4; j < h - 4; j += 4) ctx.fillRect(4, j, w - 8, 1);
+    ctx.fillStyle = 'rgba(150,230,255,.10)';
+    ctx.fillRect(4, 4 + ((tm * 48) % (h - 8)), w - 8, 3);
+    ctx.fillStyle = 'rgba(255,255,255,.18)';
+    for (let k = 0; k < 20; k++) {
+      R2(ctx, 6 + U.noise2(k, Math.floor(tm * 8), 11) * (w - 12),
+        6 + U.noise2(k, Math.floor(tm * 8), 12) * (h - 12), 1, 1, 'rgba(255,255,255,.18)');
+    }
+  }
+
+    /* ---------- 启动 ---------- */
   function boot() {
     const cv = $('titleScreen');
     if (!cv) return;
@@ -345,7 +522,7 @@
   }
 
   /* 便于控制台查看 / 以后改版本与更新日志 */
-  PC.Title = { VER, PAGES, UPDATES, playerRows, draw };
+  PC.Title = { VER, PAGES, UPDATES, playerRows, draw, batches, tripOf, batchAt, PERIOD, SLEEPERS };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

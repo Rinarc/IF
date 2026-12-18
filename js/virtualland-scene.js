@@ -1,5 +1,5 @@
 /* ================================================================
-   virtualland-scene.js —— v3.17.0 · 虚拟实体实非虚（第一轮：场景）
+   virtualland-scene.js —— v3.18.11 · 虚拟实体实非虚（场景 + 剧情路牌）
    · 迂龙路 x42~51 那面「MN 柳 SALE!」砖墙 → Virtualland 唱片音乐店
    · 店内有木质柜台、一整墙 CD、老式唱片机、豆沙包先生海报
    · 地下小吃街街尾 → 阿弦的地下 Livehouse（昏暗 / 破音响 / 麦架 / 观众）
@@ -390,6 +390,49 @@
     X(c, p.sub || '所以也不会被记住', x + w / 2, y + h / 2 + 7, 6, 'rgba(244,241,228,.38)', 'center');
   }
 
+  /* ================================================================
+     v3.18.11 · 唱片店剧情路牌：街上一眼能看见的「标点 + 指引」
+     挂在店门下方空地，向上箭头正对 x46 y15 的店门；通关后自动淡化。
+     ================================================================ */
+  function guideSign(c, p, t) {
+    const x = p.x * T, y = p.y * T, w = p.w * T, h = p.h * T, tm = nowOf(t);
+    const VS = PC.VLStory, g = VS && VS.guide ? VS.guide() : null;
+    const done = !!(g && g.done);
+    const hot = !done && !!g && (g.scene === 'yulong' ||
+      g.scene === 'shop:y_virtualland' || g.scene === 'livehouse');
+    const pulse = .5 + Math.sin(tm * 3.1) * .3;
+    const edge = done ? '#55557a' : (hot ? GOLD : PURPLE_L);
+    if (hot) glow(c, x + w / 2, y + h / 2, w * .68,
+      'rgba(255,210,90,' + (pulse * .22).toFixed(2) + ')');
+    /* 地面导视底板 */
+    R(c, x, y, w, h, 'rgba(16,12,38,.92)');
+    F(c, x, y, w, h, edge, 2);
+    R(c, x + 3, y + 3, w - 6, 2, done ? '#3b3b60' : PURPLE);
+    /* 左侧会呼吸的 📖 书形标点 */
+    const bx = x + 13, by = y + 10;
+    O(c, bx, by + 9, 13, 'rgba(195,191,255,' + (pulse * .3).toFixed(2) + ')');
+    R(c, bx - 7, by, 14, 14, edge);
+    R(c, bx - 6, by + 1, 12, 12, PURPLE_D);
+    R(c, bx - 4, by + 3, 8, 8, done ? '#6b6b8c' : PURPLE_L);
+    R(c, bx - 3, by + 4, 6, 6, PURPLE_D);
+    R(c, bx - 2, by + 5, 2, 3, GOLD);
+    R(c, bx + 1, by + 5, 2, 3, GOLD);
+    /* 文字：剧名 / 地点 / 怎么进 */
+    X(c, '📖 虚拟实体实非虚 · 剧情在此', x + 28, y + 7, 7,
+      done ? '#8f92b5' : GOLD2, 'left', true);
+    X(c, 'VIRTUALLAND 唱片店 x42~51 · 店门 x46 y15', x + 28, y + 19, 5.5,
+      done ? '#6b6b8c' : PURPLE_L);
+    X(c, '看紫色 📖 标点 · 门口按 A 进店', x + 28, y + 31, 5.5,
+      done ? '#6b6b8c' : CYAN);
+    /* 向上箭头：正对店门 */
+    if (!done) {
+      const ar = y - 8 + Math.sin(tm * 4) * 2;
+      poly(c, [[x + w / 2 - 7, ar + 10], [x + w / 2 + 7, ar + 10],
+               [x + w / 2, ar]], hot ? GOLD : PURPLE_L);
+      R(c, x + w / 2 - 2, ar + 10, 4, 10, hot ? GOLD : PURPLE_L);
+    }
+  }
+
   /* ---------------- prop 分发 ---------------- */
   function prop(c, p, t) {
     switch (p.kind) {
@@ -411,6 +454,7 @@
       case 'vlCrowd': crowd(c, p, t); break;
       case 'vlHeat': heat(c, p, t); break;
       case 'vlChalk': chalk(c, p, t); break;
+      case 'vlGuideSign': guideSign(c, p, t); break;
       default: break;
     }
   }

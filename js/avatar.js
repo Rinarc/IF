@@ -88,6 +88,10 @@
   const SUB = 2;
   function makePens(ctx, x, y, sc, fine) {
     const s = sc / SUB;
+    /* v3.18.12：体型只作用于躯干段（子像素 v 10~27），脸与脚不变；
+       widen=0（默认体型）时下面的分支完全不进，像素逐格与历史版本一致。 */
+    const shp = (PC.Body && PC.Body.shape) ? PC.Body.shape() : null;
+    const widen = shp ? shp.widen : 0;
     /* Q：以「子像素」为单位（0.5 逻辑格）；fine=false 时量化回整格 */
     const Q = (u, v, w, h, c) => {
       if (!c) return;
@@ -96,6 +100,13 @@
         a = Math.round(a / SUB) * SUB; b = Math.round(b / SUB) * SUB;
         cw = Math.max(SUB, Math.round(cw / SUB) * SUB);
         ch = Math.max(SUB, Math.round(ch / SUB) * SUB);
+      }
+      if (widen && b >= 10 && b <= 27) {
+        const k = 1 + widen;
+        const nx = 12 + (a - 12) * k;
+        cw *= k;
+        D.rect(ctx, x + nx * s, y + b * s, cw * s, ch * s, c);
+        return;
       }
       D.rect(ctx, x + a * s, y + b * s, cw * s, ch * s, c);
     };

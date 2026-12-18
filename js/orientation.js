@@ -18,7 +18,11 @@
       matchMedia('(orientation: portrait)').matches;
 
     function sync() {
-      const show = portrait() && !dismissed && !tip.classList.contains('lt-force-hide');
+      /* v3.18.20：面板 / 对话 / 手机打开时不弹提示，免得压住购买页头卡 */
+      const busy = !document.getElementById('panel').classList.contains('hidden') ||
+        !document.getElementById('dialog').classList.contains('hidden') ||
+        (PC.UI && PC.UI.dialogOpen);
+      const show = portrait() && !dismissed && !busy && !tip.classList.contains('lt-force-hide');
       tip.classList.toggle('hidden', !show);
     }
 

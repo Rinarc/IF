@@ -42,7 +42,8 @@
       else if (shop.door === 'right') { dx = (b.x + b.w) * T + 8; dy = (b.y + b.h - 2) * T + 8; }
       else if (shop.door === 'top') { dx = (b.x + b.w / 2) * T; dy = b.y * T - 12; }
       else { dx = (b.x + b.w / 2) * T; dy = (b.y + b.h) * T + 10; }
-      s.points.push({ id: 'door_' + shop.id, type: 'door', x: dx, y: dy, label: '进入 ' + shop.name, shop: shop.id });
+      s.points.push({ id: 'door_' + shop.id, type: 'door', x: dx, y: dy,
+        label: shop.id === 'hardware' ? '🏋 进入 硬件运动 · 六分区综合健身馆（20 台器材）' : '进入 ' + shop.name, shop: shop.id });
     });
     (L.screens || []).forEach(sc => s.screens.push({ x: sc.x, y: sc.y, w: sc.w, h: sc.h, kind: sc.kind || 'ground' }));
     L.decos.forEach(d => {
@@ -122,6 +123,8 @@
        砖墙门面、霓虹招牌、橱窗 CD 与门口长队交给 PC.VLScene 绘制。 */
     s.props.push({ kind: 'vlFacade', x: 42, y: 3, w: 9, h: 11 });
     s.props.push({ kind: 'vlQueue', x: 42, y: 14, w: 10, h: 6 });
+    /* v3.18.11：唱片店剧情显眼路牌 + 指店门的地面箭头（VLScene 绘制） */
+    s.props.push({ kind: 'vlGuideSign', x: 42, y: 20, w: 12, h: 3 });
     /* v3.18.0 · 另一面涂鸦墙改成「转角理发店」：红蓝白转灯柱、玻璃门、价目牌，
        右下角留一小块原稿手写字作彩蛋。建筑 / 门点由 LAYOUT_YULONG 生成。 */
     s.props.push({ kind: 'avSalonFacade', x: 62, y: 3, w: 8, h: 11,
@@ -1328,6 +1331,10 @@
     /* v3.17.0 Virtualland 门面 / 店内 / 地下 Livehouse 舞台 */
     if (PC.VLScene && typeof p.kind === 'string' && p.kind.indexOf('vl') === 0) {
       PC.VLScene.prop(ctx, p, t); return;
+    }
+    /* v3.18.12 硬件运动：48×28 综合健身馆，全部器材与身体数据屏交给 PC.HardwareSport */
+    if (PC.HardwareSport && typeof p.kind === 'string' && p.kind.indexOf('hw') === 0) {
+      PC.HardwareSport.prop(ctx, p, t); return;
     }
     /* v3.18.8 地铁车厢：到站 LCD / 线路图 / 内饰全部交给 PC.MetroRide */
     if (PC.MetroRide && typeof p.kind === 'string' && p.kind.indexOf('mr') === 0) {
@@ -2715,6 +2722,18 @@
       }
       case 'leafFall': {
         const tm = t.time || 0;
+        /* v3.18.13：这块地面落叶只在秋天纷飞；其它季节换成对应的地面粒子 */
+        const se = PC.Seasons ? PC.Seasons.current().id : 'autumn';
+        if (se !== 'autumn') {
+          for (let i = 0; i < 12; i++) {
+            const lx = x + ((i * 53 + Math.sin(tm * .4 + i) * 22) % Math.max(10, w));
+            const ly = y + ((i * 29 + tm * (8 + i % 4)) % Math.max(10, h));
+            if (se === 'winter') D.rect(ctx, lx, ly, 3, 1, 'rgba(245,251,255,.75)');
+            else if (se === 'spring') D.circle(ctx, lx, ly, 1.5, 'rgba(240,170,190,.75)');
+            else D.rect(ctx, lx, ly, 5, 1, 'rgba(255,225,160,.22)');
+          }
+          break;
+        }
         for (let i = 0; i < 14; i++) {
           const lx = x + ((i * 53 + Math.sin(tm * .4 + i) * 22) % Math.max(10, w));
           const ly = y + ((i * 29 + tm * (11 + i % 4)) % Math.max(10, h));
@@ -4628,8 +4647,14 @@
       const f = freeSpot(s, ent.x, ent.y);
       ent.x = f.x; ent.y = f.y;
     }
-    if (dx && !collide(s, boxAt(ent.x + dx, ent.y))) ent.x += dx;
-    if (dy && !collide(s, boxAt(ent.x, ent.y + dy))) ent.y += dy;
+    /* v3.18.20：拆成 ≤3px 的子步，掉帧时也不会一步跨过薄墙或卡进墙角；
+       每个子步仍是先 X 后 Y 的轴向分离，贴墙斜走照样能滑。 */
+    const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 3));
+    const sx = dx / n, sy = dy / n;
+    for (let i = 0; i < n; i++) {
+      if (sx && !collide(s, boxAt(ent.x + sx, ent.y))) ent.x += sx;
+      if (sy && !collide(s, boxAt(ent.x, ent.y + sy))) ent.y += sy;
+    }
     ent.x = U.clamp(ent.x, 8, s.w * T - 8); ent.y = U.clamp(ent.y, 12, s.h * T - 8);
   }
 
@@ -4644,6 +4669,10 @@
     const y1 = Math.min(s.h - 1, Math.ceil((cam.y + PC.CFG.VIEW_H) / T) + 1);
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++)
       tile(ctx, s.ground[ty][tx], tx * T, ty * T, tx, ty, t);
+    /* v3.18.13 四季：地砖之上的积雪 / 落叶 / 花瓣 / 热痕，只作用于室外 */
+    if (PC.Seasons) { try { PC.Seasons.drawGround(ctx, s, cam, t); } catch (e) { } }
+    /* v3.18.16：冬季固定位置的大堆积雪（白茫茫 + 像素纹理，只铺局部） */
+    if (PC.Snowman) { try { PC.Snowman.drawPiles(ctx, s, t); } catch (e) { } }
     s.decos.forEach(d => { if (d.kind === 'zebra' || d.kind === 'lane' || d.kind === 'laneV' || d.kind === 'stairs') A.groundDeco(ctx, d, t); });
     s.screens.forEach(sc => {
       if (sc.kind === 'yulong' && A.groundScreenYulong) A.groundScreenYulong(ctx, sc, t);
@@ -4653,6 +4682,8 @@
     s.billboards.forEach(b => A.billboard(ctx, b, b.ads, t));
     s.props.forEach(p => prop(ctx, p, t));
     s.decos.forEach(d => { if (!(d.kind === 'zebra' || d.kind === 'lane' || d.kind === 'laneV' || d.kind === 'stairs')) A.deco(ctx, d, t); });
+    /* v3.18.16：玩家捏好的雪人，按存档里的 mask 与装饰逐格还原到实景 */
+    if (PC.Snowman) { try { PC.Snowman.drawInScene(ctx, s, t); } catch (e) { } }
     // 交互点标记
     s.points.forEach((p, i) => {
       if (p.taken) return;
@@ -4674,6 +4705,62 @@
         D.rect(ctx, p.x + 6, yy - 6, 3, 6, p.ready === false ? '#8f92b5' : '#ffd25a');  // 感叹号
         D.rect(ctx, p.x + 6, yy + 2, 3, 2, p.ready === false ? '#8f92b5' : '#ffd25a');
         D.rect(ctx, p.x - 7, yy + 14, 14, 2, 'rgba(195,191,255,' + pulse.toFixed(2) + ')');
+      } else if (p.type === 'vlStory') {
+        /* v3.18.11 ·《虚拟实体实非虚》常驻标点：紫色书形牌 + 呼吸光圈 + 头顶文字牌，
+           当前该去的那个点额外挂金色「▼ 下一步」箭头，玩家不用再满街找小金点。 */
+        const VS = PC.VLStory, g = VS && VS.guide ? VS.guide() : null;
+        const done = !!(g && g.done), hot = !!(VS && VS.isHot && VS.isHot(p.id)) && !done;
+        const pulse = .5 + Math.sin((t.time || 0) * 3.2 + i) * .3;
+        const col = done ? '#8f92b5' : (hot ? '#ffd25a' : '#c3bfff');
+        const yy = p.y - 22 + bob;
+        D.circle(ctx, p.x, p.y - 5, hot ? 16 : 11,
+          'rgba(195,191,255,' + (pulse * (hot ? .34 : .18)).toFixed(2) + ')');
+        D.frame(ctx, p.x - 11, p.y - 11, 22, 22,
+          'rgba(195,191,255,' + (hot ? .85 : .38) + ')', 1);
+        /* 悬浮书形牌 */
+        D.rect(ctx, p.x - 7, yy, 14, 14, '#ffd25a');
+        D.rect(ctx, p.x - 6, yy + 1, 12, 12, '#2a2a5e');
+        D.rect(ctx, p.x - 4, yy + 3, 8, 8, col);
+        D.rect(ctx, p.x - 3, yy + 4, 6, 6, '#2a2a5e');
+        D.rect(ctx, p.x - 2, yy + 5, 2, 3, '#ffd25a');
+        D.rect(ctx, p.x + 1, yy + 5, 2, 3, '#ffd25a');
+        D.rect(ctx, p.x + 6, yy - 5, 3, 6, col);         // 感叹号
+        D.rect(ctx, p.x + 6, yy + 3, 3, 2, col);
+        /* 头顶文字牌：写清「和谁聊 / 做什么」 */
+        const tag = p.tag || '剧情';
+        ctx.font = '7px "Courier New","WenQuanYi Micro Hei",monospace';
+        const tw = Math.min(120, ctx.measureText(tag).width + 12);
+        const bx = U.clamp(p.x - tw / 2, cam.x + 2, cam.x + PC.CFG.VIEW_W - tw - 2);
+        const by = yy - 13;
+        D.rect(ctx, bx, by, tw, 10, 'rgba(10,8,30,.92)');
+        D.frame(ctx, bx, by, tw, 10, hot ? '#ffd25a' : '#5b4fb3', 1);
+        D.text(ctx, tag, p.x, by + 2, 7, col, 'center', true);
+        /* 当前目标：闪烁的「▼ 下一步」 */
+        if (hot) {
+          const a = .55 + Math.sin((t.time || 0) * 5) * .45;
+          D.text(ctx, '▼ 下一步', p.x, by - 11, 7,
+            'rgba(255,210,90,' + a.toFixed(2) + ')', 'center', true);
+          D.rect(ctx, p.x - 1, by + 11, 2, 4, col);
+        }
+      } else if (p.id === 'door_y_virtualland') {
+        /* 唱片店门口：剧情还没通关时挂「📖 剧情入口」灯牌，指明往这进 */
+        const VS = PC.VLStory, g = VS && VS.guide ? VS.guide() : null;
+        if (!g || !g.done) {
+          const hot = !!(VS && VS.isHot && VS.isHot('door_y_virtualland'));
+          const pulse = .5 + Math.sin((t.time || 0) * 3.4) * .35;
+          const label = hot ? '📖 剧情入口 · 按 A 进店' : '📖 唱片店剧情';
+          ctx.font = '7px "Courier New","WenQuanYi Micro Hei",monospace';
+          const tw = Math.min(150, ctx.measureText(label).width + 12);
+          const bx = U.clamp(p.x - tw / 2, cam.x + 2, cam.x + PC.CFG.VIEW_W - tw - 2);
+          const by = p.y - 34 + bob;
+          D.circle(ctx, p.x, p.y - 6, 12, 'rgba(255,210,90,' + (pulse * .2).toFixed(2) + ')');
+          D.rect(ctx, bx, by, tw, 11, 'rgba(10,8,30,.94)');
+          D.frame(ctx, bx, by, tw, 11, hot ? '#ffd25a' : '#c3bfff', 1);
+          D.text(ctx, label, p.x, by + 2, 7, hot ? '#ffd25a' : '#c3bfff', 'center', true);
+          D.text(ctx, '▼', p.x, by + 12, 8, hot ? '#ffd25a' : '#c3bfff', 'center', true);
+        }
+        D.circle(ctx, p.x, p.y - 6 + bob, 2, '#7fe0c8');
+        D.rect(ctx, p.x - 2, p.y - 12 + bob, 4, 4, '#7fe0c8');
       } else if (p.type === 'story') {        // 📖 剧情任务点：会呼吸的紫金小旗，普通金点会淹没在街景里
         const pulse = .5 + Math.sin((t.time || 0) * 3.1 + i) * .3;
         const yy = p.y - 18 + bob * 1.4;
@@ -4687,6 +4774,27 @@
         D.rect(ctx, p.x + 3, yy + 2, 5, 1, pc);
         D.rect(ctx, p.x + 3, yy + 4, 3, 1, pc);
         D.rect(ctx, p.x - 4, p.y - 4 + bob, 8, 2, 'rgba(195,191,255,' + pulse.toFixed(2) + ')');
+      } else if (p.type === 'snowman') {
+        /* v3.18.16 · 堆雪人点：蓝白小雪人牌 + 呼吸光圈 + 头顶名字牌 */
+        const SN = PC.Snowman, rec = SN && SN.at(p.pile);
+        const pulse = .5 + Math.sin((t.time || 0) * 3 + i) * .3;
+        const yy = p.y - 24 + bob;
+        D.circle(ctx, p.x, p.y - 6, 13, 'rgba(196,222,248,' + (pulse * .28).toFixed(2) + ')');
+        D.frame(ctx, p.x - 11, p.y - 11, 22, 22, 'rgba(196,222,248,.5)', 1);
+        D.rect(ctx, p.x - 6, yy + 3, 12, 12, '#ffd25a');
+        D.rect(ctx, p.x - 5, yy + 4, 10, 10, '#22304c');
+        D.circle(ctx, p.x, yy + 7, 3, '#f4faff');
+        D.circle(ctx, p.x, yy + 12, 4, '#f4faff');
+        D.rect(ctx, p.x - 2, yy + 5, 4, 1, '#d0443f');
+        D.rect(ctx, p.x + 4, yy - 4, 3, 5, '#ffd25a');
+        D.rect(ctx, p.x + 4, yy + 2, 3, 2, '#ffd25a');
+        const tag = rec ? '⛄ ' + rec.name : (p.tag || '堆雪人');
+        ctx.font = '7px "Courier New","WenQuanYi Micro Hei",monospace';
+        const tw = Math.min(120, ctx.measureText(tag).width + 12);
+        const bx = U.clamp(p.x - tw / 2, cam.x + 2, cam.x + PC.CFG.VIEW_W - tw - 2);
+        D.rect(ctx, bx, yy - 12, tw, 11, 'rgba(18,28,48,.86)');
+        D.frame(ctx, bx, yy - 12, tw, 11, '#ffd25a', 1);
+        ctx.fillStyle = '#ffd25a'; ctx.fillText(tag, bx + 6, yy - 4);
       } else if (p.type === 'pickup') {
         const it = PC.RECYCLE[p.item];
         D.circle(ctx, p.x, p.y - 2, 3, it ? it.color : '#fff');
@@ -4729,6 +4837,10 @@
     else if ((id === 'fitting' || id === 'shop:y_barbershop') && PC.AvatarScenes) {
       const k = id; s = cache[k] || (cache[k] = PC.AvatarScenes.build(id));
     }
+    /* v3.18.12 硬件运动：扩大成专属六分区大馆，不再走 30×18 通用 interior */
+    else if (id === 'shop:hardware' && PC.HardwareSport) {
+      const k = id; s = cache[k] || (cache[k] = PC.HardwareSport.build());
+    }
     else if (id === 'shop:y_virtualland' && PC.VLScene) {
       const k = id; s = cache[k] || (cache[k] = PC.VLScene.interior());
     }
@@ -4747,6 +4859,10 @@
     /* v3.17.1：新剧情的聊天点 / 回想点（幂等，缓存场景也安全） */
     if (PC.VLStory && PC.VLStory.decorate) {
       try { PC.VLStory.decorate(id, s); } catch (e) {}
+    }
+    /* v3.18.16：冬季积雪堆旁的「堆雪人」交互点（幂等，随季节增删） */
+    if (PC.Snowman && PC.Snowman.decorate) {
+      try { PC.Snowman.decorate(id, s); } catch (e) {}
     }
     return safeScene(s);
   }

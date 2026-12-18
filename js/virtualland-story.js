@@ -1,10 +1,11 @@
 /* ================================================================
-   virtualland-story.js —— v3.17.1 ·《虚拟实体实非虚》剧情层
+   virtualland-story.js —— v3.18.11 ·《虚拟实体实非虚》剧情层
    · 独立 Galgame 引擎：不共用「汾阳中学线」的 #storyOverlay / 任务索引 / 存档字段
    · 剧本按用户原文分段：排队 → 整曲 → 搜歌 → 林老板 → 小满 → 阿弦 → 打烊 Demo → 清晨
    · 两处 A/B 选项（凑热闹 / 社恐；不过是程序 / 又哼一遍 → 心态 -5 + 隐藏思绪）
    · 三段特殊演出：整曲播完（可选真 mp3）、手机搜歌结果页、二十年前的 Demo
    · 「稍后再看」留 cue 续播；「剧情回想」可只读重读任意章节
+   · v3.18.11：常驻「下一步去哪」指引条 + 场景内紫色 📖 标点 + 带我去
    ================================================================ */
 (function () {
   const PC = window.PC = window.PC || {};
@@ -199,11 +200,13 @@
       }
       pw.classList.remove('off'); np.classList.remove('hidden');
       np.style.setProperty('--who', w.col);
-      np.innerHTML = esc(w.name) + '<small>' + esc(ln.role || w.role) + '</small>';
+      const nm = (ln.who === 'me' && PC.Identity) ? PC.Identity.label(w.name) : w.name;
+      np.innerHTML = esc(nm) + '<small>' + esc(ln.role || w.role) + '</small>';
     }
     ui.lastWho = ln.who;
     if (ln.place) { const sm = $('vlChapter').querySelector('small'); if (sm) sm.textContent = ln.place; }
-    ui.full = ln.text || ''; ui.chars = 0; ui.typing = true;
+    ui.full = (ln.who === 'narr' && PC.Identity) ? PC.Identity.narr(ln.text || '') : (ln.text || '');
+    ui.chars = 0; ui.typing = true;
     ui.stepMs = w.speed || 25;
     $('vlText').innerHTML = '<span class="cur">▍</span>';
     $('vlHint').classList.add('hidden');
@@ -362,7 +365,9 @@
 
     } else if (kind === 'search') {
       sp.innerHTML =
-        '<div class="vl-sp-head"><span>📱 主角掏出手机，上网搜这首歌</span><small>搜索结果页缓缓加载</small></div>' +
+        '<div class="vl-sp-head"><span>📱 ' +
+        esc(PC.Identity ? PC.Identity.label('主角') : '主角') +
+        '掏出手机，上网搜这首歌</span><small>搜索结果页缓缓加载</small></div>' +
         '<div class="vl-browser"><div class="vl-browser-bar"><span><i></i>極刻搜索</span><span>17°C · 迂龙路</span></div>' +
         '<div class="vl-browser-body">' +
         '<div class="vl-search-q">🔍 我是一只小仓鼠</div>' +
@@ -429,7 +434,8 @@
         { who: 'me', text: '（什么东西这么吵）' }
       ],
       options: [
-        { label: '走过去看看。', note: '凑热闹 · 主角会挤到队尾',
+        { label: '走过去看看。', note: '凑热闹 · ' +
+          (PC.Identity ? PC.Identity.label('主角') : '主角') + '会挤到队尾',
           run: () => { F().choices.approach = 'A'; St.save(); }, next: () => SC.introAfter('A') },
         { label: '算了，站远点看。', note: '社恐发作 · 无论选哪个，剧情都会推进',
           run: () => { F().choices.approach = 'B'; St.save(); }, next: () => SC.introAfter('B') }
@@ -697,7 +703,14 @@
       '</b> / 70　·　看过 ' + f.seen.length + ' 段</div>';
     if (f.likedIt) h += '<div class="vl-thought">🔓 隐藏思绪：「我是不是也喜欢它了」<br><small>搜歌那一步选了「把副歌又哼了一遍」</small></div>';
     else h += '<div class="vl-thought locked">🔒 隐藏思绪：还没解锁（搜歌那一步选 B）</div>';
+    const g = guide();
     if (f.cue) h += '<div class="vl-thought">📖 有段剧情搁着：<button class="vl-btn" id="vlResume">继续剧情</button></div>';
+    if (!f.done) h += '<div class="vl-guide-card">' +
+      '<div class="vl-guide-t">🧭 下一步去哪 · ' + esc(g.title) + '</div>' +
+      '<div class="vl-guide-w">📍 ' + esc(g.where) + '</div>' +
+      '<div class="vl-guide-h">' + esc(g.how) + '</div>' +
+      '<div class="vl-guide-btns"><button class="vl-btn main" id="vlRecapGo">带我去 →</button>' +
+      '<span>看场景里紫色 📖 标点</span></div></div>';
     h += '<div class="vl-recap-group">章节 · 点任意一段重读</div>';
     CHAPTERS.forEach(ch => {
       const ok = f.step >= ch.n;
@@ -716,6 +729,8 @@
     $('vlRecap').classList.remove('hidden');
     const rs = $('vlResume');
     if (rs) rs.addEventListener('click', e => { e.stopPropagation(); closeRecap(); resume(); });
+    const gg = $('vlRecapGo');
+    if (gg) gg.addEventListener('click', e => { e.stopPropagation(); navigate(); });
     const ps = $('vlPlaySong');
     if (ps) ps.addEventListener('click', e => {
       e.stopPropagation(); closeRecap();
@@ -749,16 +764,85 @@
     closing: 'shop:y_virtualland', closing_demo: 'shop:y_virtualland',
     axian: 'livehouse', ending: 'yulong'
   };
+  /* v3.18.11：每一步都有可执行的「去哪 / 在哪 / 怎么点」，不再只给一句话 */
+  const STEP_GUIDE = {
+    0: { title: '第一幕 · 排队的人', where: '迂龙路 · 北排 x42~51 紫色门面 VIRTUALLAND 唱片店',
+      how: '走到店门口排队人群旁自动开场；也可按 A 点紫色 📖「继续剧情」标点',
+      scene: 'yulong', point: 'vlCue', door: 'door_y_virtualland' },
+    1: { title: '第二幕 · 老式唱片机', where: '迂龙路 x42~51 · 店门在 x46 y15（紫色 📖 路牌上方）',
+      how: '在店门口按 A 进 Virtualland，进店后第二幕自动接着播',
+      scene: 'yulong', point: 'door_y_virtualland' },
+    2: { title: '第三幕 · 林老板', where: 'Virtualland 店内 · 木质柜台旁 x20 y10',
+      how: '进店看紫色 📖 标点「💬 和林老板聊聊」，走近按 A',
+      scene: 'shop:y_virtualland', point: 'vlBoss' },
+    3: { title: '第四幕 · 小满', where: 'Virtualland 店内 · CD 墙前 x12 y9',
+      how: '进店看紫色 📖 标点「💬 和小满说话」，走近按 A',
+      scene: 'shop:y_virtualland', point: 'vlMan' },
+    4: { title: '第五幕 · 那个破音', where: '迂龙地下街街尾 · Livehouse 舞台 x18 y12',
+      how: '从地下通道下去到街尾，进 Livehouse 看 📖「和阿弦聊聊」标点，走近按 A',
+      scene: 'livehouse', point: 'vlAxian' },
+    5: { title: '第六幕 · 打烊后的 Demo', where: 'Virtualland 店内 · 柜台后 x24 y15',
+      how: '回唱片店看 🌙 📖「打烊以后」标点，走近按 A（可选等店打烊）',
+      scene: 'shop:y_virtualland', point: 'vlClosing' },
+    6: { title: '终章 · 清晨', where: '迂龙路 · 唱片店门口 x51 y21 一带',
+      how: '清晨回迂龙路，剧情自动开场；也可点 📖「继续剧情 / 回想」',
+      scene: 'yulong', point: 'vlCue' },
+    7: null
+  };
   const STEP_HINT = {
-    0: '📖《虚拟实体实非虚》第一幕还没开始 · 去迂龙路',
-    1: '📖 第二幕在 Virtualland 店里 · 老式唱片机还等着',
-    2: '📖 去 Virtualland 找林老板聊聊（唱了二十年的人）',
-    3: '📖 去 Virtualland 找小满聊聊',
-    4: '📖 去地下街街尾的 Livehouse 听阿弦的现场',
-    5: '📖 打烊后回 Virtualland 再找林老板',
-    6: '📖 清晨回迂龙路 · 终章等着',
+    0: '📖《虚拟实体实非虚》第一幕 · 去迂龙路 x42~51 的 VIRTUALLAND 紫色门面',
+    1: '📖 第二幕 · 到迂龙路 x46 y15 的店门按 A 进 Virtualland 店里',
+    2: '📖 第三幕 · 进 Virtualland，看紫色 📖 标点找林老板（x20 y10）',
+    3: '📖 第四幕 · 进 Virtualland，看紫色 📖 标点找小满（x12 y9）',
+    4: '📖 第五幕 · 去地下街街尾的 Livehouse，看 📖 标点找阿弦（x18 y12）',
+    5: '📖 第六幕 · 打烊后回 Virtualland，看 🌙 📖 标点再找林老板（x24 y15）',
+    6: '📖 终章 · 清晨回迂龙路唱片店门口（x51 y21 一带）',
     7: ''
   };
+  /* 当前该去哪：cue 优先（接着看没播完的那段），否则按 step */
+  const CUE_POINT = {
+    intro: 'vlCue', intro_after: 'vlCue', store: 'door_y_virtualland',
+    store_song: 'vlCueV', store_search: 'vlCueV', store_after: 'vlCueV',
+    boss: 'vlBoss', man: 'vlMan', closing: 'vlClosing', closing_demo: 'vlCueV',
+    axian: 'vlAxian', ending: 'vlCue'
+  };
+  function guide() {
+    const f = F();
+    if (f.done) return { done: true, title: '已通关', where: '', how: '', scene: '', point: '', step: 7 };
+    if (f.cue) {
+      const g = STEP_GUIDE[Math.min(6, f.step)] || STEP_GUIDE[0];
+      return { done: false, cue: f.cue, step: f.step,
+        title: '接着看 ·《' + TITLE + '》', where: g.where,
+        how: '按 A 点紫色 📖「继续剧情」标点，或打开剧情回想点「继续剧情」',
+        scene: CUE_SCENE[f.cue] || g.scene, point: CUE_POINT[f.cue] || g.point };
+    }
+    const g = STEP_GUIDE[Math.min(6, f.step)] || STEP_GUIDE[0];
+    return { done: false, cue: '', step: f.step, title: g.title, where: g.where,
+      how: g.how, scene: g.scene, point: g.point, door: g.door };
+  }
+  /* 当前点是不是「该去的那一个」：world.render 每帧问一次，缓存场景也能实时高亮 */
+  function isHot(id) {
+    if (!id) return false;
+    const g = guide();
+    return g.point === id || g.door === id;
+  }
+  /* 「带我去」：切到目标场景并站到标点旁边 */
+  function navigate() {
+    const g = guide();
+    if (g.done || !g.scene) { toast('剧情已通关，随时可以在回想里重读'); return; }
+    closeRecap();
+    try { PC.UI.closeDialog(); } catch (e) { }
+    try {
+      if (PC.Main && PC.Main.scene && PC.Main.scene.id !== g.scene) {
+        if (g.scene === 'yulong' && PC.Main.goDistrict) PC.Main.goDistrict('yulong');
+        else PC.Main.setScene(g.scene);
+      }
+      const q = PC.Main && PC.Main.scene &&
+        PC.Main.scene.points.find(z => z.id === g.point);
+      if (q && PC.Main.player) { PC.Main.player.x = q.x; PC.Main.player.y = q.y + 12; }
+    } catch (e) { }
+    toast('📖 已带到：' + (g.where || g.scene) + ' · 看紫色 📖 标点按 A');
+  }
   let restored = false, suppress = false, autoResuming = false;
 
   /* 重开后自动把没播完的那段接上（restore 与 onEnterScene 共用，带锁防重复） */
@@ -834,9 +918,10 @@
     }
   }
 
-  function add(s, id, act, tx, ty, label) {
+  function add(s, id, act, tx, ty, label, tag) {
     s.points = s.points.filter(q => q.id !== id);
-    s.points.push({ id, type: 'vlStory', act, x: tx * 16 + 8, y: ty * 16 + 8, label, taken: false });
+    s.points.push({ id, type: 'vlStory', act, x: tx * 16 + 8, y: ty * 16 + 8,
+      label, tag: tag || label.replace(/^[^\s]+\s*/, '').slice(0, 8), taken: false });
   }
   function decorate(id, s) {
     if (!s || !s.points) return;
@@ -848,19 +933,19 @@
     /* 点常驻：缓存场景只 decorate 一次，条件显隐会导致后开的点永远不出现。
        进度门槛统一放在 handle() 里判断，没到就给一句提示，不静默。 */
     if (id === 'shop:y_virtualland') {
-      add(s, 'vlBoss', 'boss', 20, 10, '💬 和林老板聊聊 · 他以前也做音乐');
-      add(s, 'vlMan', 'man', 12, 9, '💬 和小满说话 · 她抱着一摞周边');
-      add(s, 'vlClosing', 'closing', 24, 15, '🌙 打烊以后 · 再找林老板聊聊');
-      add(s, 'vlRecap', 'recap', 2, 16, '📖 剧情回想 · 虚拟实体实非虚');
+      add(s, 'vlBoss', 'boss', 20, 10, '💬 和林老板聊聊 · 他以前也做音乐', '林老板');
+      add(s, 'vlMan', 'man', 12, 9, '💬 和小满说话 · 她抱着一摞周边', '小满');
+      add(s, 'vlClosing', 'closing', 24, 15, '🌙 打烊以后 · 再找林老板聊聊', '打烊后');
+      add(s, 'vlRecap', 'recap', 2, 16, '📖 剧情回想 · 虚拟实体实非虚', '剧情回想');
       /* v3.18.3：搁下的剧情在店里也能按 A 接着看，不必绕回街上的点 */
-      add(s, 'vlCueV', 'cue', 6, 14, '📖 继续剧情 · 虚拟实体实非虚');
+      add(s, 'vlCueV', 'cue', 6, 14, '📖 继续剧情 · 虚拟实体实非虚', '继续剧情');
     } else if (id === 'yulong') {
-      add(s, 'vlCue', 'cue', 51, 21, '📖 继续剧情 / 回想 · 虚拟实体实非虚');
-      add(s, 'vlRecapY', 'recap', 54, 21, '📖 剧情回想 · 虚拟实体实非虚');
+      add(s, 'vlCue', 'cue', 51, 21, '📖 继续剧情 / 回想 · 虚拟实体实非虚', '继续剧情');
+      add(s, 'vlRecapY', 'recap', 54, 21, '📖 剧情回想 · 虚拟实体实非虚', '剧情回想');
     } else if (id === 'livehouse') {
-      add(s, 'vlAxian', 'axian', 18, 12, '🎤 散场后 · 和阿弦、林老板聊聊');
-      add(s, 'vlRecapL', 'recap', 3, 16, '📖 剧情回想 · 虚拟实体实非虚');
-      add(s, 'vlCueL', 'cue', 7, 12, '📖 继续剧情 · 虚拟实体实非虚');
+      add(s, 'vlAxian', 'axian', 18, 12, '🎤 散场后 · 和阿弦、林老板聊聊', '阿弦 · 现场');
+      add(s, 'vlRecapL', 'recap', 3, 16, '📖 剧情回想 · 虚拟实体实非虚', '剧情回想');
+      add(s, 'vlCueL', 'cue', 7, 12, '📖 继续剧情 · 虚拟实体实非虚', '继续剧情');
     }
   }
   function handle(pt) {
@@ -910,6 +995,27 @@
     }
   }
 
+  /* ---------------- v3.18.11 · 常驻「下一步去哪」指引条 ---------------- */
+  let guideCache = '', guideTick = 0;
+  function updateGuide() {
+    const bar = $('vlGuide'); if (!bar) return;
+    const f = F(), g = guide();
+    /* 剧情播放中 / 回想开着 / 通关后都不挂指引条 */
+    const hide = f.done || ui.open || !$('vlRecap').classList.contains('hidden') ||
+      !!(PC.UI && PC.UI.isOpen && PC.UI.isOpen());
+    if (hide) { if (!bar.classList.contains('hidden')) bar.classList.add('hidden'); return; }
+    const key = g.title + '|' + g.where + '|' + g.how + '|' + g.point;
+    if (key !== guideCache) {
+      guideCache = key;
+      $('vlGuideTitle').textContent = '📖 ' + TITLE + ' · 下一步：' + g.title;
+      $('vlGuideMain').textContent = '📍 ' + g.where;
+      $('vlGuideSub').textContent = g.how;
+    }
+    bar.classList.remove('hidden');
+    /* 呼吸小灯 */
+    if (++guideTick % 2 === 0) bar.classList.toggle('vlg-pulse');
+  }
+
   /* ---------------- DOM 事件 ---------------- */
   function init() {
     const ov = $('vlOverlay'); if (!ov) return;
@@ -919,6 +1025,15 @@
     $('vlIntertitle').addEventListener('click', e => { e.stopPropagation(); skipInter(); });
     $('vlRecapClose').addEventListener('click', e => { e.stopPropagation(); closeRecap(); });
     $('vlRecap').addEventListener('click', e => e.stopPropagation());
+    const gb = $('vlGuide');
+    if (gb) {
+      gb.addEventListener('click', e => {
+        e.stopPropagation();
+        if (e.target.id === 'vlGuideGo') navigate(); else openRecap();
+      });
+      /* 轻量轮询：进度 / 场景 / 弹窗状态变了就刷新，文本不变不写 DOM */
+      (function loop() { updateGuide(); setTimeout(loop, 320); })();
+    }
     ov.addEventListener('click', e => {
       if (e.target.closest('button')) return;
       if (!$('vlIntertitle').classList.contains('hidden')) { skipInter(); return; }
@@ -949,11 +1064,28 @@
     })();
   }
 
+  /* v3.18.17 改名广播：唱片店剧情正在播放时，名牌与旁白当场改口 */
+  function refreshNameplate() {
+    if (!ui.open || !PC.Identity) return;
+    const ln = ui.lines[ui.idx]; if (!ln) return;
+    if (ln.who === 'me') {
+      const np = $('vlNameplate');
+      if (np) np.innerHTML = esc(PC.Identity.label(WHO.me.name)) +
+        '<small>' + esc(ln.role || WHO.me.role) + '</small>';
+    }
+    if (ln.who === 'narr' && PC.Identity.has()) {
+      ui.full = PC.Identity.narr(ui.full);
+      const t = $('vlText');
+      if (t) t.innerHTML = t.innerHTML.replace(/主角/g, esc(PC.Identity.name()));
+    }
+  }
+
   PC.VLStory = {
     play, close, isOpen: () => !!ui.open, onEnterScene, decorate, handle,
     openRecap, closeRecap, resume, putAside, advance, restore,
-    CUE_SCENE, autoResumeCue,
-    SC, BY_ID, CHAPTERS,
+    CUE_SCENE, STEP_GUIDE, STEP_HINT, autoResumeCue,
+    guide, isHot, navigate, updateGuide,
+    SC, BY_ID, CHAPTERS, refreshNameplate,
     get ui() { return ui; },
     /* 测试 / 调试用 */
     _state: () => F(),

@@ -36,6 +36,11 @@
       // 面板事件委托
       $('panelBody').addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return;
+        /* v3.18.20 手感：任何老按钮点下去都有一记短促的按压反馈 */
+        if (b.classList.contains('mini') || b.classList.contains('opt') || b.classList.contains('av-btn')) {
+          b.classList.remove('tapped'); void b.offsetWidth; b.classList.add('tapped');
+          setTimeout(() => b.classList.remove('tapped'), 260);
+        }
         PC.Audio.init();
         if (b.dataset.play !== undefined) {
           const a = b.dataset.play;
@@ -56,11 +61,24 @@
           }
         } else if (b.dataset.buy !== undefined) {
           const r = St.buy(b.dataset.shop, b.dataset.buy);
-          this.toast(r.msg); if (!r.ok) PC.Audio.sfx('error'); // 成功音由 St.buy 的收银机音效负责
+          this.toast(r.msg, r.ok ? 'good' : 'bad'); if (!r.ok) PC.Audio.sfx('error'); // 成功音由 St.buy 的收银机音效负责
+          const card = b.closest('.shop-card');
           this.openShop(b.dataset.shop); this.updateHUD();
+          /* 买完在原来那张卡片上闪一下「已入袋」，再重的绘也不跳位置 */
+          if (r.ok && card) {
+            const nc = document.querySelector('#panelBody .shop-card[data-item="' + b.dataset.buy + '"]');
+            if (nc) { nc.classList.add('just-bought'); setTimeout(() => nc.classList.remove('just-bought'), 900); }
+          }
         } else if (b.dataset.use !== undefined) {
           const r = St.useItem(b.dataset.use);
           this.toast(r.msg); this.openBag(); this.updateHUD();
+        } else if (b.dataset.fg !== undefined) {
+          const r = PC.FitnessGames.start(b.dataset.fg);
+          if (!r.ok) this.toast(r.msg);
+        } else if (b.dataset.train !== undefined) {
+          PC.HardwareSport.doTrain(b.dataset.train);
+        } else if (b.dataset.eq !== undefined) {
+          PC.HardwareSport.openPanel(b.dataset.eq);
         } else if (b.dataset.ev !== undefined) {
           this.closePanel(); PC.Events.trigger(b.dataset.ev);
         } else if (b.dataset.job !== undefined) {
@@ -190,16 +208,35 @@
       || !!(PC.Story && PC.Story.isOpen()); },
 
     /* ---- HUD ---- */
+    /* v3.18.20：只在文本真的变了才写 DOM，HUD 刷得更勤也不拖帧 */
+    _setTxt(id, v) { const el = $(id); if (el && el.textContent !== v) el.textContent = v; },
+    _setBar(el, v, cls) {
+      const w = U.clamp(v, 0, 100) + '%';
+      if (el.style.width !== w) el.style.width = w;
+      if (el.className !== cls) el.className = cls;
+    },
     updateHUD() {
       const d = St.d(), w = St.weather();
-      $('hudMoney').textContent = Math.round(d.money).toLocaleString('zh-CN');
-      $('hudTime').textContent = St.timeStr();
-      $('hudDay').textContent = 'D' + d.day;
-      $('hudWeather').textContent = w.icon + ' ' + St.tempAt() + '°C';
-      $('hudPlace').textContent = St.placeLabel();
+      this._setTxt('hudMoney', Math.round(d.money).toLocaleString('zh-CN'));
+      this._setTxt('hudTime', St.timeStr());
+      this._setTxt('hudDay', 'D' + d.day);
+      this._setTxt('hudWeather', w.icon + ' ' + St.tempAt() + '°C');
+      /* v3.18.17 自定义名：HUD 名牌每次刷新都跟着读身份中枢 */
+      if (PC.Identity) {
+        const hn = $('hudName'), nm = PC.Identity.name();
+        if (hn) { this._setTxt('hudName', nm); hn.classList.toggle('hidden', !nm); }
+      }
+      this._setTxt('hudPlace', St.placeLabel());
       const sta = $('barSta'), mood = $('barMood');
-      sta.style.width = U.clamp(d.stamina, 0, 100) + '%'; sta.className = d.stamina < 25 ? 'low' : '';
-      mood.style.width = U.clamp(d.mood, 0, 100) + '%'; mood.className = d.mood < 25 ? 'low' : '';
+      this._setBar(sta, d.stamina, d.stamina < 25 ? 'low' : '');
+      this._setBar(mood, d.mood, d.mood < 25 ? 'low' : '');
+      /* v3.18.12 饥饿条：按天缓慢下降，不按游戏分钟 */
+      const hg = $('barHunger');
+      if (hg && PC.Body) {
+        const b = PC.Body.info();
+        this._setBar(hg, b.hunger, b.hunger < 30 ? 'low' : (b.hunger < 55 ? 'mid' : 'hunger'));
+        this._setTxt('hudHungerLabel', '饥 ' + b.hunger);
+      }
       const btnA = $('btnA');
       if (this.handlers.hasTarget && this.handlers.hasTarget()) btnA.classList.add('ready'); else btnA.classList.remove('ready');
       this.refreshMusicBtn();
@@ -208,14 +245,23 @@
     },
     refreshPhoneBtn() {
       const b = $('btnPhone'); if (!b) return;
-      const p = St.d().phone;
-      /* HUD 留一个画出来的手机符号，一眼知道这是手机；不是系统 emoji */
-      b.innerHTML = '<span class="hud-phone-sym"></span>' + (p && p.pending ? '外卖' : '手机');
-      b.title = p && p.pending ? '手机 · 外卖配送中' : '手机 · 極刻 / 顺路 / 相机（P）';
+      const p = St.d().phone, label = p && p.pending ? '外卖' : '手机';
+      /* HUD 留一个画出来的手机符号，一眼知道这是手机；不是系统 emoji
+         v3.18.20：只在标签变化时重建，HUD 刷新不打断图标也不反复重排 */
+      if (this._phoneLabel !== label) {
+        this._phoneLabel = label;
+        b.innerHTML = '<span class="hud-phone-sym"></span>' + label;
+        b.title = p && p.pending ? '手机 · 外卖配送中' : '手机 · 極刻 / 顺路 / 相机（P）';
+      }
       b.classList.toggle('ringing', !!(p && p.pending));
     },
-    toast(msg) {
-      const el = $('toast'); el.textContent = msg; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    toast(msg, kind) {
+      const el = $('toast'); el.textContent = msg;
+      /* v3.18.20：按结果给不同色条与图标，一眼看出成没成 */
+      const k = kind || (/不够|没|失败|不能|先|已过期|拒绝|不行|差/.test(String(msg)) ? 'bad' :
+        /买到|存入|取出|获得|完成|成功|入袋|已保存|解锁|领|穿上|赚|收到|✓/.test(String(msg)) ? 'good' : '');
+      el.classList.remove('good', 'bad'); if (k) el.classList.add(k);
+      el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
     },
     setTicker(msg) { this._tickerGreet = msg || ''; this.renderTicker(); },
     renderTicker() {
@@ -276,38 +322,82 @@
       /* v3.16.0：面板标题已去 emoji，手机模式改按「手机」二字判定（兼容旧 📱 标题） */
       $('panel').classList.toggle('phone-mode', /手机|📱/.test(String(title)));
       this.dialogOpen = false; $('dialog').classList.add('hidden');
+      /* v3.18.20：商店面板用更紧凑的头卡 + 更高一点的可视区 */
+      $('panel').classList.toggle('shop-mode', String(body).indexOf('shop-hero') >= 0);
+      const bodyEl = $('panelBody'), wasOpen = this.panelOpen;
+      /* v3.18.20 手感：同一个面板里重绘（买东西 / 开关 / 领奖）保留滚动位置 */
+      const same = wasOpen && this._panelTitle === String(title);
+      const keep = same ? bodyEl.scrollTop : 0;
       this.panelOpen = true; $('panel').classList.remove('hidden');
+      this._panelTitle = String(title);
       $('panelTitle').textContent = title;
-      $('panelBody').innerHTML = body;
+      bodyEl.innerHTML = body;
       $('panelFoot').innerHTML = foot || '';
-      $('panelBody').scrollTop = 0;
+      bodyEl.scrollTop = keep;
+      /* 面板打开时收起横屏提示，别压在头卡上；关掉自动还回来 */
+      if (PC.Orientation && PC.Orientation.sync) PC.Orientation.sync();
+      if (!same) {
+        const card = $('panel'); card.classList.remove('panel-in'); void card.offsetWidth;
+        card.classList.add('panel-in');
+      }
     },
-    closePanel() { if (PC.Play) PC.Play.stopGame(); this.panelOpen = false; $('panel').classList.add('hidden'); },
+    closePanel() { if (PC.Play) PC.Play.stopGame(); this.panelOpen = false;
+      $('panel').classList.add('hidden'); $('panel').classList.remove('shop-mode');
+      if (PC.Orientation && PC.Orientation.sync) PC.Orientation.sync(); },
 
-    /* ---- 商店 ---- */
+    /* ---- 商店 v3.18.20：老货架升级成卡片式货架 ----
+       data-buy / data-shop / data-go 与「当季上架」字样全部保留，旧流程照常走。 */
     openShop(shopId) {
       const shop = PC.SHOP_BY_ID[shopId] || PC.SHOP_BY_ID.vending;
       const d = St.d();
-      let h = '<div class="section-t">店内 · ' + U.escape(shop.en) + '</div>';
-      h += '<p style="margin:.2em 0 .6em">' + U.escape(shop.blurb) + '</p>';
-      if (shop.counter) h += '<p style="color:#8b87c0;font-size:.85em">店员：' + U.escape(shop.counter) + '</p>';
-      const extra = [];
-      if (d.members.indexOf('FAMILY GO') >= 0 && shopId === 'familygo') extra.push('<span class="tag vip">会员 7 折生效</span>');
-      if (d.coupons[shopId] > 0) extra.push('<span class="tag sale">8 折券 ×' + d.coupons[shopId] + '</span>');
-      if (extra.length) h += '<p>' + extra.join(' ') + '</p>';
-      h += '<div class="section-t">货架</div>';
-      (shop.items || []).forEach(id => {
-        const it = PC.ITEMS[id]; if (!it) return;
+      const CAT = {
+        food: ['食用', '#d98a3d'], read: ['阅读', '#5b8fc7'], card: ['凭证', '#8f6bc0'],
+        luxury: ['大额', '#c05b86'], game: ['游戏', '#4caf7d']
+      };
+      let h = '<div class="shop-hero">' +
+        '<div class="shop-hero-top"><span class="shop-hero-en">◈ SHOP / ' + U.escape(shop.en) + '</span>' +
+        '<span class="shop-hero-bal">余额 <b>' + U.money(d.money) + '</b></span></div>' +
+        '<div class="shop-hero-name">' + U.escape(shop.name) + '</div>' +
+        '<div class="shop-hero-blurb">' + U.escape(shop.blurb) + '</div>' +
+        '<div class="shop-hero-meta">' +
+        (shop.counter ? '<span class="shop-hero-clerk">店员 · ' + U.escape(shop.counter) + '</span>' : '') +
+        (d.members.indexOf('FAMILY GO') >= 0 && shopId === 'familygo' ? '<span class="tag vip">会员 7 折生效</span>' : '') +
+        (d.coupons[shopId] > 0 ? '<span class="tag sale">8 折券 ×' + d.coupons[shopId] + '</span>' : '') +
+        '</div></div>';
+      /* v3.18.13 四季：按系统月份给货架加当季限定 */
+      const seasonIds = PC.Seasons ? PC.Seasons.shopItems(shopId) : [];
+      if (seasonIds.length) {
+        const se = PC.Seasons.info();
+        h += '<div class="shop-season"><div class="shop-season-t">' + se.icon + ' ' + se.label + '限定 · 当季上架</div>' +
+          '<div class="shop-season-d">' + U.escape(se.desc) + '</div>' +
+          '<div class="shop-season-tags">' + seasonIds.map(id => {
+            const it = PC.ITEMS[id]; return it ? '<span>' + U.escape(it.name) + '</span>' : '';
+          }).join('') + '</div></div>';
+      }
+      const ids = [...new Set((shop.items || []).concat(seasonIds))].filter(id => PC.ITEMS[id]);
+      h += '<div class="section-t shop-shelf-t">货架 <small>共 ' + ids.length + ' 件在售</small></div>';
+      h += '<div class="shop-grid">';
+      ids.forEach((id, i) => {
+        const it = PC.ITEMS[id];
         const p = St.price(id, shopId), afford = d.money >= p;
-        const tag = it.tag === 'food' ? '食用' : it.tag === 'read' ? '阅读' : it.tag === 'card' ? '凭证' : it.tag === 'luxury' ? '大额' : it.tag === 'game' ? '游戏' : '道具';
-        h += '<div class="row"><div><span class="name">' + U.escape(it.name) + '</span> <span class="tag">' + tag + '</span>' +
-          '<span class="desc">' + U.escape(it.desc) + '</span></div>' +
-          '<div style="text-align:right"><span class="price">' + U.money(p) + (p < it.price ? ' <s style="color:#9a97bd;font-size:.75em">' + U.money(it.price) + '</s>' : '') + '</span>' +
-          '<span style="display:block;font-size:.68em;color:#8b87c0">≈ ' + (PC.ECONOMY ? PC.ECONOMY.workMinutes(p) : Math.ceil(p / 1.5)) + ' 分钟工</span><br>' +
-          '<button class="mini" data-buy="' + id + '" data-shop="' + shopId + '"' + (afford ? '' : ' disabled') + '>' + (afford ? '买下' : '钱不够') + '</button></div></div>';
+        const cat = CAT[it.tag] || ['道具', '#5b57ad'];
+        const work = PC.ECONOMY ? PC.ECONOMY.workMinutes(p) : Math.ceil(p / 1.5);
+        h += '<div class="shop-card" data-item="' + id + '" style="--catc:' + cat[1] + '">' +
+          '<div class="shop-card-top"><span class="shop-badge">' + cat[0] + '</span>' +
+          '<span class="shop-card-idx">' + String(i + 1).padStart(2, '0') + '</span></div>' +
+          '<div class="shop-card-name">' + U.escape(it.name) + '</div>' +
+          '<div class="shop-card-desc">' + U.escape(it.desc) + '</div>' +
+          '<div class="shop-card-foot"><div class="shop-card-price"><b>' + U.money(p) + '</b>' +
+          (p < it.price ? '<s>' + U.money(it.price) + '</s>' : '') +
+          '<small>≈ ' + work + ' 分钟工</small></div>' +
+          '<button class="mini buy-btn" data-buy="' + id + '" data-shop="' + shopId + '"' +
+          (afford ? '' : ' disabled') + '>' + (afford ? '买下' : '钱不够') + '</button></div>' +
+          '<span class="shop-card-glint"></span></div>';
       });
-      h += '<p style="margin-top:.6em"><button class="mini" data-go="jobs:' + shopId + '">💼 本店兼职 →</button> ' +
-        '<button class="mini" data-go="earn">💰 赚钱总览 →</button></p>';
+      h += '</div>';
+      h += '<div class="shop-actions">' +
+        '<button class="mini" data-go="jobs:' + shopId + '">本店兼职 →</button> ' +
+        '<button class="mini" data-go="earn">赚钱总览 →</button></div>';
       const foot = '<span>余额 <b>' + U.money(d.money) + '</b></span><span>ESC 关闭 · 买完按 B 用</span>';
       this.openPanel('🏪 ' + shop.name, h, foot);
     },
@@ -356,6 +446,17 @@
         '<br>沁银行账户 ' + U.money(d.bank || 0) + '（每日 1.5% 日息）</p>';
       h += '<button class="mini" style="width:100%;padding:.45em;margin-top:.3em" data-go="earn">赚钱 / 兼职 / 银行 · 去手机里办 →</button>';
       h += '<button class="mini" style="width:100%;padding:.35em;margin-top:.25em" data-go="phone">手机 · 極刻 / 顺路 / 相机 →</button>';
+      /* v3.18.12：身体状态卡（饥饿 / 体型 / 肌肉 / 下肢 / 移速） */
+      if (PC.Body) {
+        const b = PC.Body.info();
+        h += '<div class="section-t">🏋 身体状态 · 按天结算</div>' +
+          '<div class="body-card"><div>饥饿 <b>' + b.hunger + '</b>/100 · ' + b.hungerName +
+          '　体型 <b>' + b.shape + '</b>　体脂 ' + b.fat + '</div>' +
+          '<div class="body-bar"><i style="width:' + b.hunger + '%"></i></div>' +
+          '<div>肌肉 ' + b.muscle + '　下肢 ' + b.lower + '　移速加成 <b>' + b.speedPct +
+          '</b>　今日可练 ' + b.trainLeft + ' 组</div>' +
+          '<div class="body-tip">3 天不吃东西饥饿条才慢慢减到一半 · 下肢每 10 点 +0.01 移速，最多 +0.10</div></div>';
+      }
       this.openPanel('🎒 背包 / 状态', h, '<span>B / I / ESC 关闭</span><span>自动存档已开启</span>');
     },
 

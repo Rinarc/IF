@@ -100,6 +100,10 @@
     const tm = t && t.time ? t.time : performance.now() / 1000;
 
     ctx.imageSmoothingEnabled = false;
+    /* v3.18.19 圆形小地图：主体裁进圆里，四角不再是一块方屏 */
+    const RAD = Math.min(VW, VH) / 2 - 1, CCX = VW / 2, CCY = VH / 2;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(CCX, CCY, RAD, 0, Math.PI * 2); ctx.clip();
     ctx.fillStyle = '#050610'; ctx.fillRect(0, 0, VW, VH);
     // 未探索区的极暗网格，暗示「这里还是黑的」
     ctx.fillStyle = 'rgba(70,80,150,.10)';
@@ -146,12 +150,19 @@
     else if (dir === 2) ctx.fillRect(cx - 3, cy, 2, 1);
     else ctx.fillRect(cx + s + 1, cy, 2, 1);
 
-    // 外框与角标
-    ctx.strokeStyle = 'rgba(91,87,173,.9)'; ctx.lineWidth = 1;
-    ctx.strokeRect(.5, .5, VW - 1, VH - 1);
-    ctx.fillStyle = 'rgba(16,18,48,.82)'; ctx.fillRect(1, 1, 26, 8);
-    ctx.font = '6px "Courier New",monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillStyle = '#ffd25a'; ctx.fillText('MAP', 3, 2);
+    ctx.restore();
+    /* 圆环：外圈冷蓝 + 内圈暗边 + 四个方位刻度 */
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(127,224,200,.85)';
+    ctx.beginPath(); ctx.arc(CCX, CCY, RAD, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(91,87,173,.75)';
+    ctx.beginPath(); ctx.arc(CCX, CCY, RAD - 4, 0, Math.PI * 2); ctx.stroke();
+    for (let k = 0; k < 4; k++) {
+      const an = k * Math.PI / 2;
+      ctx.fillStyle = 'rgba(255,210,90,.75)';
+      ctx.fillRect(CCX + Math.cos(an) * (RAD - 2) - 1, CCY + Math.sin(an) * (RAD - 2) - 1, 2, 2);
+    }
+    ctx.font = '6px "Courier New",monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillStyle = '#ffd25a'; ctx.fillText('MAP', CCX, 5);
 
     // 文字信息
     const lab = $('minimapLabel');

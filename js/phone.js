@@ -16,22 +16,26 @@
   const U = PC.U, St = PC.State;
   const $ = id => document.getElementById(id);
 
-  /* ---------------- App 表：图标一律「底色 + 单字」，无 emoji ---------------- */
+  /* ---------------- App 表 v3.18.18 ----------------
+     图标一律纯 SVG 图形，图标内不再有汉字；桌面下方的 App 名称照常保留。
+     ！！图片档位：任意 App 填 img: 'icons/apps/xxx.png' 就改用图片；
+        feed（極刻）保持原「極」字不动，等你以后自己做，填 img 即可替换。 */
   const APPS = [
-    { id: 'feed',     g: '極', name: '極刻',   color: '#e2564d', desc: '街区正在发生' },
-    { id: 'sms',      g: '信', name: '信息',   color: '#4fb8a8', desc: '' },
-    { id: 'delivery', g: '送', name: '外卖',   color: '#ffb347', desc: '送到你所在的地方' },
-    { id: 'ride',     g: '车', name: '顺路',   color: '#7fe0c8', desc: '打辆便车回家' },
-    { id: 'earn',     g: '赚', name: '赚钱',   color: '#4caf7d', desc: '兼职 / 委托 / 银行 / 成就' },
-    { id: 'pickup',   g: '收', name: '回收',   color: '#5b8f6b', desc: '叫师傅上门收废品' },
-    { id: 'camera',   g: '相', name: '相机',   color: '#4fb8a8', desc: '取景 / 滤镜 / 拍完可回看' },
-    { id: 'album',    g: '册', name: '相册',   color: '#5b4fb3', desc: '拍过的都在这' },
-    { id: 'music',    g: '音', name: '音乐',   color: '#c05b86', desc: '全曲库 · 接管配乐' },
-    { id: 'bag',      g: '袋', name: '背包',   color: '#d99b1f', desc: '东西都在这儿' },
-    { id: 'estate',   g: '房', name: '房产',   color: '#9a6b4f', desc: '买 / 搬家 / 收租' },
-    { id: 'goals',    g: '标', name: '目标',   color: '#ffd25a', desc: '等级 / 挑战 / 图鉴' },
-    { id: 'games',    g: '游', name: '游戏',   color: '#8fb8ff', desc: '抢金币 / 捞锦鲤' },
-    { id: 'settings', g: '设', name: '设置',   color: '#8f92b5', desc: '声音 / 壁纸' }
+    { id: 'feed',     g: '極', img: '', art: 'feed',    name: '極刻',     color: '#e2564d', desc: '街区正在发生' },
+    { id: 'weather',  img: '', art: 'weather',          name: '天气预报', color: '#4b8fb5', desc: '未来三天 · 逐小时 · 预警' },
+    { id: 'sms',      img: '', art: 'sms',              name: '信息',     color: '#4fb8a8', desc: '' },
+    { id: 'delivery', img: '', art: 'delivery',         name: '外卖',     color: '#ffb347', desc: '送到你所在的地方' },
+    { id: 'ride',     img: '', art: 'ride',             name: '顺路',     color: '#7fe0c8', desc: '打辆便车回家' },
+    { id: 'earn',     img: '', art: 'earn',             name: '赚钱',     color: '#4caf7d', desc: '兼职 / 委托 / 银行 / 成就' },
+    { id: 'pickup',   img: '', art: 'pickup',           name: '回收',     color: '#5b8f6b', desc: '叫师傅上门收废品' },
+    { id: 'camera',   img: '', art: 'camera',           name: '相机',     color: '#4fb8a8', desc: '取景 / 滤镜 / 拍完可回看' },
+    { id: 'album',    img: '', art: 'album',            name: '相册',     color: '#5b4fb3', desc: '拍过的都在这' },
+    { id: 'music',    img: '', art: 'music',            name: '音乐',     color: '#c05b86', desc: '全曲库 · 接管配乐' },
+    { id: 'bag',      img: '', art: 'bag',              name: '背包',     color: '#d99b1f', desc: '东西都在这儿' },
+    { id: 'estate',   img: '', art: 'estate',           name: '房产',     color: '#9a6b4f', desc: '买 / 搬家 / 收租' },
+    { id: 'goals',    img: '', art: 'goals',            name: '目标',     color: '#ffd25a', desc: '等级 / 挑战 / 图鉴' },
+    { id: 'games',    img: '', art: 'games',            name: '游戏',     color: '#8fb8ff', desc: '抢金币 / 捞锦鲤' },
+    { id: 'settings', img: '', art: 'settings',         name: '设置',     color: '#8f92b5', desc: '声音 / 壁纸' }
   ];
   const DOCK = ['feed', 'delivery', 'camera', 'music'];
   const APP_BY_ID = Object.create(null); APPS.forEach(a => APP_BY_ID[a.id] = a);
@@ -55,6 +59,9 @@
     { name: '黑白', css: 'grayscale(1) contrast(1.22)' }
   ];
   const FEED_TABS = ['推荐', '关注', '同城', '热搜', '我的'];
+  /* v3.18.17 全游戏统一身份：没设名字时沿用原来的「我」 */
+  const ME = () => (PC.Identity ? PC.Identity.label('我') : '我');
+  const MEI = () => (PC.Identity ? PC.Identity.initial() : '我');
   /* 旧帖池保留作「早期街区存档」，只在时间线为空时垫底，不再用作主要刷帖来源 */
   const POSTS = [
     { id: 'p01', u: '曙光路观察员', txt: '92 路今天又停在过街通道口，司机说就等一小会儿，已经二十分钟了。', tag: '街区' },
@@ -140,9 +147,14 @@
 
   /* ---------------- 系统外壳（纯 CSS 图形，无 emoji） ---------------- */
   function battLevel() { return Math.max(18, 96 - (Math.floor(absMin() / 40) % 62)); }
-  function weekDay() { return ['日', '一', '二', '三', '四', '五', '六'][St.d().day % 7]; }
+  function weekDay(off) { return ['日', '一', '二', '三', '四', '五', '六'][(St.d().day + (off || 0)) % 7]; }
   function glyph(a, cls) {
-    return '<span class="ph-glyph ' + (cls || '') + '" style="--appc:' + a.color + '">' + a.g + '</span>';
+    let inner = '';
+    if (a.img) inner = '<img class="ph-app-img" src="' + U.escape(a.img) + '" alt="">';
+    else if (a.id === 'feed') inner = a.g || '極';   /* 極刻图标原样保留，留给玩家自己做 */
+    else inner = (PC.PhoneIcons && PC.PhoneIcons.art(a.art)) || '';
+    return '<span class="ph-glyph ' + (cls || '') + (inner.indexOf('<svg') >= 0 ? ' svg-mode' : '') +
+      '" style="--appc:' + a.color + '">' + inner + '</span>';
   }
   function statusBar() {
     const batt = battLevel();
@@ -269,12 +281,63 @@
     return h;
   }
 
+  /* ---------------- v3.18.18 天气预报 App ---------------- */
+  function weatherHTML() {
+    const d = St.d(), W = PC.Weather; if (!W) return '<div class="ph-empty">天气服务暂未加载</div>';
+    const f = W.forecast(d), cur = St.weather(), now = f[0];
+    const season = PC.Seasons ? PC.Seasons.info() : null;
+    const warn = cur.warn || now.warn || '';
+    const windTxt = ['无风', '微风', '轻风', '有点风', '风不小', '风很大', '大风', '狂风'];
+    let h = '<div class="wx-page">';
+    /* 实况大卡 */
+    h += '<div class="wx-now">' +
+      '<div class="wx-now-top"><span>' + U.escape(shortScene()) + '　·　' +
+      U.escape(season ? season.label : '') + '</span><small>D' + d.day + ' ' + St.timeStr() + '</small></div>' +
+      '<div class="wx-now-main"><div class="wx-ic-big">' + W.iconSVG(cur.id, 64) + '</div>' +
+      '<div class="wx-now-temp">' + St.tempAt() + '<i>°</i></div>' +
+      '<div class="wx-now-meta"><b>' + U.escape(cur.name) + '</b>' +
+      '<small>今天 ' + now.hi + '° / ' + now.lo + '°</small>' +
+      '<small>降水 ' + now.pop + '%　' + windTxt[Math.min(7, cur.wind || 2)] + '</small></div></div>' +
+      '<div class="wx-now-desc">' + U.escape(cur.desc || now.desc) + '</div></div>';
+    if (warn) h += '<div class="wx-warn">⚠ ' + U.escape(warn) + '</div>';
+    /* 逐小时 */
+    h += '<div class="wx-sec">未来几小时 <small>照今天的天气轮着来</small></div><div class="wx-hours">';
+    W.hours(d).forEach((q, i) => {
+      const lab = ['现在','+2h','+4h','+6h','+8h','+10h'][i];
+      h += '<div class="wx-hour"><span>' + lab + '</span>' + W.iconSVG(q.id, 26) +
+        '<b>' + q.temp + '°</b><small>' + q.pop + '%</small></div>';
+    });
+    h += '</div>';
+    /* 三天预报 */
+    h += '<div class="wx-sec">未来三天 <small>预报存在存档里，刷新不变</small></div><div class="wx-days">';
+    ['今天','明天','后天'].forEach((lab, i) => {
+      const q = f[i];
+      h += '<div class="wx-day' + (i === 0 ? ' on' : '') + '">' +
+        '<div class="wx-day-n"><b>' + lab + '</b><small>D' + q.day + ' 周' + weekDay(q.day - d.day) + '</small></div>' +
+        '<div class="wx-day-ic">' + W.iconSVG(q.id, 34) + '<span>' + U.escape(q.name) + '</span></div>' +
+        '<div class="wx-day-t"><b>' + q.hi + '°</b><small>/ ' + q.lo + '°</small></div>' +
+        '<div class="wx-day-x"><span>降水 ' + q.pop + '%</span><span>' +
+          windTxt[Math.min(7, q.wind)] + '</span></div>' +
+        (q.warn ? '<div class="wx-day-warn">⚠ ' + U.escape(q.warn) + '</div>' :
+          '<div class="wx-day-desc">' + U.escape(q.desc) + '</div>') + '</div>';
+    });
+    h += '</div>';
+    /* 生活指数 */
+    h += '<div class="wx-sec">生活指数</div><div class="wx-tips">' +
+      W.tips(d).map(x => '<div class="wx-tip' + (x.hot ? ' hot' : '') + '"><b>' + U.escape(x.k) +
+        '</b><span>' + U.escape(x.n) + '</span><small>' + U.escape(x.v) + '</small></div>').join('') + '</div>';
+    h += '<div class="ph-desc wx-foot">预报按存档里的日子推进，游戏里的天气会照着它轮着来；' +
+      '导出的存档也带着这份预报。</div></div>';
+    return h;
+  }
+
   /* ---------------- 極刻 · 微博式信息流 ---------------- */
   function postCard(q) {
     const p = P(), liked = !!p.liked[q.id];
     let h = '<div class="jk-card" data-post="' + q.id + '">' +
-      '<div class="jk-head"><span class="jk-av" style="--appc:' + q.ac.c + '">' + U.escape(q.ac.a) + '</span>' +
-      '<div class="jk-who"><b>' + U.escape(q.ac.n) + '</b>' +
+      '<div class="jk-head"><span class="jk-av" style="--appc:' + q.ac.c + '">' +
+      U.escape(q.mine ? MEI() : q.ac.a) + '</span>' +
+      '<div class="jk-who"><b>' + U.escape(q.mine ? ME() : q.ac.n) + '</b>' +
       (q.ac.v ? '<span class="jk-v">' + U.escape(q.ac.v) + '</span>' : '') +
       '<small>' + U.escape(q.t) + '　来自 ' + U.escape(q.source || '極刻') + '</small></div>' +
       '<button class="jk-more" data-ph="postmenu:' + q.id + '">···</button></div>';
@@ -286,14 +349,15 @@
         (liked ? '已赞' : '赞') + ' <b>' + q.likes + '</b></button>' +
       '<button data-ph="jkcomment:' + q.id + '">评 <b>' + q.comments + '</b></button>' +
       '<button data-ph="jkshare:' + q.id + '">转 <b>' + q.reposts + '</b></button>' +
-      (q.mine ? '<span class="jk-mine">我发的</span>' : '') + '</div></div>';
+      (q.mine ? '<span class="jk-mine">' + U.escape(ME()) + '发的</span>' : '') + '</div></div>';
     return h;
   }
   /* 極刻顶栏：推荐 / 关注 / 同城 / 热搜 / 我的，五个 tab 共用 */
   function jkHeader(hot) {
     let h = '<div class="jk-top"><span class="jk-logo">極</span><b>極刻</b>' +
       '<span class="jk-sub">' + U.escape(shortScene()) + ' · ' + St.timeStr() + ' · ' +
-      U.escape(St.weather().name) + ' ' + St.tempAt() + '°C</span></div>';
+      U.escape(St.weather().name) + ' ' + St.tempAt() + '°C</span>' +
+      '<button class="jk-me-btn" data-ph="jkprofile" title="个人中心">' + U.escape(MEI()) + '</button></div>';
     h += '<div class="jk-tabs">' + FEED_TABS.map(t =>
       '<button class="' + (feedTab === t && !feedTopic ? 'on' : '') + '" data-ph="jktab:' + t + '">' + t + '</button>').join('') + '</div>';
     if (feedTopic) h += '<div class="jk-filter">话题 #' + U.escape(feedTopic) +
@@ -312,7 +376,7 @@
     const posts = PC.Social ? PC.Social.feed(d, feedTopic || feedTab, feedLimit) : [];
     const hot = PC.Social ? PC.Social.topics(d) : [];
     let h = jkHeader(hot);
-    h += '<button class="jk-compose" data-ph="jkcompose"><span class="jk-av me">我</span>' +
+    h += '<button class="jk-compose" data-ph="jkcompose"><span class="jk-av me">' + U.escape(MEI()) + '</span>' +
       '<span>说说这条街现在怎么样…</span><b>发一条</b></button>';
     if (feedTab === '热搜') {
       h += '<div class="jk-hot"><div class="section-t">街区热搜 · 实时</div>';
@@ -345,12 +409,12 @@
       '<div><b>' + L + '</b><small>收到赞</small></div>' +
       '<div><b>' + C + '</b><small>收到评</small></div>' +
       '<div><b>' + R + '</b><small>被转发</small></div></div>';
-    h += '<button class="jk-compose" data-ph="jkcompose"><span class="jk-av me">我</span>' +
+    h += '<button class="jk-compose" data-ph="jkcompose"><span class="jk-av me">' + U.escape(MEI()) + '</span>' +
       '<span>再记一笔这条街…</span><b>发一条</b></button>';
     if (!list.length) h += '<div class="ph-empty">还没在極刻发过东西。<br>发一条，以后翻回来还能看见。</div>';
     list.forEach(q => {
       h += '<div class="jk-card mine"><div class="jk-head">' +
-        '<span class="jk-av me">我</span><div class="jk-who"><b>我</b>' +
+        '<span class="jk-av me">' + U.escape(MEI()) + '</span><div class="jk-who"><b>' + U.escape(ME()) + '</b>' +
         '<small>' + U.escape(q.t || '') + '　来自 ' + U.escape(q.source || '極刻') + '</small></div>' +
         (q.replied ? '<span class="jk-mine">有人回过</span>' : '') + '</div>';
       h += '<div class="jk-text">' + U.escape(q.text) + '</div>';
@@ -371,8 +435,8 @@
     if (!q) { view = null; return mineHTML(); }
     let h = '<div class="pv-head"><button class="mini" data-ph="mineback">返回我发过的</button>' +
       '<span>历史帖子</span><button class="mini" data-ph="minedel:' + q.id + '">删除</button></div>';
-    h += '<div class="jk-card mine"><div class="jk-head"><span class="jk-av me">我</span>' +
-      '<div class="jk-who"><b>我</b><small>' + U.escape(q.t || '') + '　' +
+    h += '<div class="jk-card mine"><div class="jk-head"><span class="jk-av me">' + U.escape(MEI()) + '</span>' +
+      '<div class="jk-who"><b>' + U.escape(ME()) + '</b><small>' + U.escape(q.t || '') + '　' +
       U.escape(q.source || '極刻') + '</small></div></div>';
     h += '<div class="jk-text big">' + U.escape(q.text) + '</div>';
     if (q.photo) h += '<div class="jk-photo big"><img src="' + q.photo + '" alt="配图"></div>';
@@ -387,7 +451,7 @@
     const p = P();
     const last = p.album.length ? p.album[p.album.length - 1] : null;
     return '<div class="jk-compose-box">' +
-      '<div class="jk-head"><span class="jk-av me">我</span><div class="jk-who"><b>我</b><small>' +
+      '<div class="jk-head"><span class="jk-av me">' + U.escape(MEI()) + '</span><div class="jk-who"><b>' + U.escape(ME()) + '</b><small>' +
       U.escape(shortScene()) + ' · D' + St.d().day + ' ' + St.timeStr() + '</small></div>' +
       '<button class="mini" data-ph="jkclosecompose">取消</button></div>' +
       '<textarea id="jkText" class="jk-input" maxlength="140" placeholder="这一刻，' +
@@ -398,6 +462,76 @@
       '<span class="jk-count">最多 140 字</span></div>' +
       '<button class="mini ph-big" data-ph="jksend">发布到極刻</button>' +
       '<div class="ph-desc">发出去以后，街区里的人会看见，过一会儿可能回你一句。</div></div>';
+  }
+
+  /* ---------------- v3.18.17 極刻 · 个人中心（沉浸式改名） ---------------- */
+  function profileHTML() {
+    const d = St.d(), p = P(), I = PC.Identity;
+    const nm = ME(), id = I ? I.uid(d) : 'YK1000';
+    const mine = PC.Social ? PC.Social.myPosts(d) : [];
+    const likes = mine.reduce((a, q) => a + (q.likes || 0), 0);
+    const cmts = mine.reduce((a, q) => a + (q.comments || 0), 0);
+    const reps = mine.reduce((a, q) => a + (q.reposts || 0), 0);
+    const since = (I && I.ensure(d).since) ? 'D' + I.ensure(d).since + ' 起的街坊' : '这条街的常客';
+    let h = '<div class="jk-profile">';
+    h += '<div class="jk-pf-cover"><span>無限極人生 · INFINITE LIFE</span></div>';
+    h += '<div class="jk-pf-head"><div class="jk-pf-av">' + U.escape(MEI()) + '</div>' +
+      '<div class="jk-pf-id"><b>' + U.escape(nm) + '</b><small>@' + U.escape(id) + '　·　' +
+      U.escape(since) + '</small></div>' +
+      '<button class="mini" data-ph="jkprofileback">返回極刻</button></div>';
+    h += '<div class="jk-pf-stat"><div><b>' + mine.length + '</b><small>发过</small></div>' +
+      '<div><b>' + likes + '</b><small>收到赞</small></div>' +
+      '<div><b>' + cmts + '</b><small>收到评</small></div>' +
+      '<div><b>' + reps + '</b><small>被转发</small></div></div>';
+    h += '<div class="jk-pf-card"><div class="section-t">✎ 编辑昵称</div>' +
+      '<div class="jk-pf-row"><input id="jkRename" class="jk-pf-input" maxlength="' +
+      (I ? I.MAX : 10) + '" value="' + U.escape(I ? I.name() : '') + '" placeholder="给自己起个名字">' +
+      '<button class="jk-pf-save" data-ph="jkrename">保存</button></div>' +
+      '<div class="jk-pf-preview" id="jkPfPreview">现在大家叫你 <b>' + U.escape(nm) +
+      '</b>　·　' + U.escape(I ? I.at() : '@你') + '</div>' +
+      '<div class="jk-pf-tip">最多 10 个字，中文 / 英文 / 数字 / _ · - 都行。' +
+      '改完以后剧情名牌、旁白、極刻发帖作者、HUD 名牌、雪人明信片会一起改口；' +
+      '之前发过的帖子也显示新名字，存档导出导入都带着。</div>' +
+      '<div class="ph-ops"><button class="mini" data-ph="jkrenameclear">恢复默认称呼</button></div></div>';
+    if (mine.length) {
+      h += '<div class="jk-pf-recent"><div class="section-t">最近发的</div>';
+      mine.slice(0, 2).forEach(q => { h += postCard(q); });
+      h += '</div>';
+    }
+    h += '<div class="ph-desc">个人中心 · 極刻 @' + U.escape(id) +
+      '　·　街区共 ' + (PC.Social ? PC.Social.ensure(d).posts.length : 0) + ' 条动态</div></div>';
+    return h;
+  }
+
+  /* ---------------- 極刻配图：看大图 / 保存到本地 ---------------- */
+  function openImage(src) {
+    const ov = document.getElementById('jkLightbox');
+    if (!ov || !src) return;
+    document.getElementById('jkLbImg').src = src;
+    const a = document.getElementById('jkLbSave');
+    a.href = src;
+    a.setAttribute('download', '極刻配图_D' + St.d().day + '_' + St.timeStr().replace(':', '') + '.jpg');
+    ov.classList.remove('hidden');
+  }
+  function closeImage() {
+    const ov = document.getElementById('jkLightbox');
+    if (ov) ov.classList.add('hidden');
+  }
+  function initLightbox() {
+    const ov = document.getElementById('jkLightbox');
+    if (!ov) return;
+    ov.addEventListener('click', e => {
+      if (e.target.id === 'jkLbClose' || e.target.classList.contains('jk-lb-dim') ||
+          e.target.id === 'jkLightbox') { closeImage(); return; }
+      if (e.target.closest('#jkLbSave')) {
+        PC.UI.toast('↓ 图片已保存到本地下载目录'); PC.Audio.sfx('screen');
+      }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !ov.classList.contains('hidden')) {
+        e.preventDefault(); e.stopPropagation(); closeImage();
+      }
+    }, true);
   }
 
   /* ---------------- 信息 ---------------- */
@@ -1120,8 +1254,10 @@
     if (view && view.kind === 'photo') return photoHTML(view.idx);
     if (view && view.kind === 'compose') return composeHTML();
     if (view && view.kind === 'mineDetail') return mineDetailHTML(view.id);
+    if (view && view.kind === 'profile') return profileHTML();
     switch (id) {
       case 'feed': return feedTab === '我的' ? mineHTML() : feedHTML();
+      case 'weather': return weatherHTML();
       case 'sms': return smsHTML();
       case 'delivery': return deliveryHTML();
       case 'ride': return rideHTML();
@@ -1271,7 +1407,23 @@
     draw();
   }
 
+  document.addEventListener('input', e => {
+    if (e.target && e.target.id === 'jkRename') {
+      const box = document.getElementById('jkPfPreview');
+      if (box) {
+        const v = PC.Identity ? PC.Identity.clean(e.target.value) : e.target.value.trim();
+        const nm = v || '我';
+        box.innerHTML = '预览：大家叫你 <b>' + (PC.U ? PC.U.escape(nm) : nm) +
+          '</b>　·　@' + (PC.U ? PC.U.escape(v || '你') : (v || '你'));
+      }
+    }
+  });
   document.addEventListener('click', e => {
+    /* v3.18.17 点極刻配图看大图（图片本身没有 data-ph，先在这里截住） */
+    const pic = e.target.closest && e.target.closest('.jk-photo img');
+    if (pic && $('panelBody') && $('panelBody').contains(pic)) {
+      e.preventDefault(); e.stopPropagation(); openImage(pic.src); return;
+    }
     const b = e.target.closest('[data-ph]'); if (!b) return;
     if (!$('panelBody') || !$('panelBody').contains(b)) return;
     PC.Audio.init();
@@ -1295,6 +1447,25 @@
       applySave(box.value.trim(), '导入'); return;
     }
     if (act === 'saverestore') { restoreBackup(); return; }
+    /* ---- v3.18.17 个人中心 / 改名 / 图片大图 ---- */
+    if (act === 'jkprofile') {
+      view = { kind: 'profile' }; screen = 'feed'; feedTopic = '';
+      PC.Audio.sfx('click'); draw(); return;
+    }
+    if (act === 'jkprofileback') {
+      view = null; feedTab = '我的'; PC.Audio.sfx('click'); draw(); return;
+    }
+    if (act === 'jkrename') {
+      const inp = $('jkRename');
+      const r = PC.Identity ? PC.Identity.set(inp ? inp.value : '') : { ok: false, msg: '未加载' };
+      PC.UI.toast(r.msg); PC.Audio.sfx(r.ok ? 'screen' : 'error'); draw(); return;
+    }
+    if (act === 'jkrenameclear') {
+      const r = PC.Identity ? PC.Identity.reset() : { ok: false };
+      if (r.ok) PC.UI.toast('恢复成默认称呼了');
+      PC.Audio.sfx('click'); draw(); return;
+    }
+    if (act === 'jkimgclose') { closeImage(); return; }
     if (act === 'unlock') { locked = false; PC.Audio.sfx('click'); draw(); return; }
     if (act === 'notify') { showNotify = !showNotify; showControl = false; PC.Audio.sfx('click'); draw(); return; }
     if (act === 'control') { showControl = !showControl; showNotify = false; PC.Audio.sfx('click'); draw(); return; }
@@ -1580,8 +1751,10 @@
     get locked() { return locked; },
     get screen() { return screen; },
     get tab() { return screen; }, set tab(v) { screen = APP_BY_ID[norm(v)] ? norm(v) : 'desk'; },
+    draw, openImage, closeImage, profileHTML, weatherHTML, glyph,
     go, draw
   };
+  initLightbox();
   if (PC.UI) {
     PC.UI.openPhone = open;
     PC.UI.togglePhone = toggle;

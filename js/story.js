@@ -245,12 +245,14 @@
       }
       np.classList.remove('hidden');
       np.style.setProperty('--who', w.col);
-      np.innerHTML = esc(w.name) + '<small>' + esc(roleOf(ln.who)) + '</small>';
+      const nm = (ln.who === 'me' && PC.Identity) ? PC.Identity.label(w.name) : w.name;
+      np.innerHTML = esc(nm) + '<small>' + esc(roleOf(ln.who)) + '</small>';
       box.style.setProperty('--who', w.col);
     }
     ui.lastWho = ln.who;
     if (ln.place) $('stChapter').querySelector('small').textContent = ln.place;
-    ui.full = ln.text || ''; ui.chars = 0; ui.typing = true;
+    ui.full = (ln.who === 'narr' && PC.Identity) ? PC.Identity.narr(ln.text || '') : (ln.text || '');
+    ui.chars = 0; ui.typing = true;
     ui.stepMs = w.speed || ui.speed || 26;
     $('stText').innerHTML = '<span class="cur">▍</span>';
     $('stHint').classList.add('hidden');
@@ -1701,9 +1703,24 @@
     setTimeout(migrateLegacy, 0);     // 脚本全部就绪后立刻补判一次
   }
 
+  /* v3.18.17 改名广播：剧情正在播放时，名牌与已显示的旁白当场跟着改口 */
+  function refreshNameplate() {
+    if (!ui.open) return;
+    const ln = ui.lines[ui.idx]; if (!ln || !PC.Identity) return;
+    if (ln.who === 'me') {
+      const w = WHO.me, np = $('stNameplate');
+      if (np) np.innerHTML = esc(PC.Identity.label(w.name)) + '<small>' + esc(roleOf('me')) + '</small>';
+    }
+    if (ln.who === 'narr' && PC.Identity.has()) {
+      ui.full = PC.Identity.narr(ui.full);
+      const t = $('stText');
+      if (t) t.innerHTML = t.innerHTML.replace(/主角/g, esc(PC.Identity.name()));
+    }
+  }
+
   PC.Story = {
     init, S, play, close, isOpen, tick, onNewDay, onEnterScene, onFirstUnlock, migrateLegacy,
-    decorate, handle, quest, renderQuest, replay, openRecap, sceneById, playChat,
+    decorate, handle, quest, renderQuest, replay, openRecap, sceneById, playChat, refreshNameplate,
     storyEligible, storyEntry, startFromPoint, gotoTarget, goToQuest,
     SC, CHAT, RECAP, QUIZ,
     get stage() { return S().stage; },

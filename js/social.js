@@ -302,10 +302,13 @@
       const useWorld = Math.random() < .42;
       let out = null;
       for (let i = 0; i < 12 && !out; i++) {
-        const tpl = useWorld ? pick(WORLD) : pick(AMBIENT);
+        /* v3.18.13 四季：冬季雪景 / 好冷，夏季海滩，秋季落叶，春季花开 */
+        const st = PC.Seasons && Math.random() < .5 ? PC.Seasons.postTemplate() : null;
+        const tpl = st || (useWorld ? pick(WORLD) : pick(AMBIENT));
         out = push(d, {
-          text: fill(tpl, v), kind: useWorld ? 'world' : 'ambient',
-          ac: useWorld ? account('official') : account(null), topic: v.topic
+          text: fill(tpl, v), kind: st ? 'season' : (useWorld ? 'world' : 'ambient'),
+          ac: st ? account(null) : (useWorld ? account('official') : account(null)),
+          topic: st && PC.Seasons ? PC.Seasons.topic() : v.topic
         });
         if (!out) { v.num = ri(2, 19); v.place2 = pick(PLACES); v.shop = pick(SHOPS); v.item = pick(ITEMS); v.person = pick(PEOPLE); }
       }
@@ -343,8 +346,10 @@
       const v = vars(d);
       let out = null;
       for (let j = 0; j < 12 && !out; j++) {
-        out = push(d, { text: fill(pick(Math.random() < .3 ? WORLD : AMBIENT), v),
-          kind: Math.random() < .3 ? 'world' : 'ambient', ac: account(null), topic: v.topic });
+        const st = PC.Seasons && Math.random() < .5 ? PC.Seasons.postTemplate() : null;
+        out = push(d, { text: fill(st || pick(Math.random() < .3 ? WORLD : AMBIENT), v),
+          kind: st ? 'season' : (Math.random() < .3 ? 'world' : 'ambient'),
+          ac: account(null), topic: st && PC.Seasons ? PC.Seasons.topic() : v.topic });
         if (!out) { v.num = ri(2, 19); v.place2 = pick(PLACES); v.person = pick(PEOPLE); v.shop = pick(SHOPS); }
       }
       if (out) made++;
@@ -376,7 +381,8 @@
     const q = push(d, {
       text: String(text).trim().slice(0, 140), mine: true, kind: 'mine',
       topic: opt.topic || pick(TOPICS), photo: opt.photo || '',
-      ac: { n: '我', a: '我', c: '#ffd25a', v: '' },
+      ac: { n: PC.Identity ? PC.Identity.label('我') : '我',
+            a: PC.Identity ? PC.Identity.initial() : '我', c: '#ffd25a', v: '' },
       likes: 0, comments: 0, reposts: 0, source: '極刻 · ' + place()
     }, true);
     if (q) {

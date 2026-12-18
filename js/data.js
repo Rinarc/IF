@@ -83,7 +83,29 @@
     wdTee: { name: 'HONER 基础 T 恤', price: 59, desc: '1F 自助挑选 · 一整排色卡', eff: { mood: 6, fitness: 1 }, tag: 'clothes' },
     wdCoat: { name: 'HONER 轻型外套', price: 199, desc: '1F 挂衣杆 · 当季新款', eff: { mood: 12, fitness: 3 }, tag: 'clothes' },
     wdPants: { name: 'HONER 宽松工装裤', price: 129, desc: '1F 叠衣台 · 金字塔一样码着', eff: { mood: 8, fitness: 2 }, tag: 'clothes' },
-    wdDress: { name: 'HONER 2F 限定礼服', price: 268, desc: 'UPSTAIRS HONOR! 二楼才有', eff: { mood: 20, fame: 1 }, tag: 'clothes' }
+    wdDress: { name: 'HONER 2F 限定礼服', price: 268, desc: 'UPSTAIRS HONOR! 二楼才有', eff: { mood: 20, fame: 1 }, tag: 'clothes' },
+    /* ---------------- v3.18.13 四季 · 当季限定（由 seasons.js 按系统月份注入货架） ---------------- */
+    /* 冬：霍尔德比羽绒 / 围巾 / 保暖内衣；咖啡店与便利店热饮 */
+    wdWinterCoat: { name: 'HONER 冬季羽绒', price: 429, desc: '冬季限定 · 挂在进门第一排，蓬得像被子', eff: { mood: 18, fitness: 4 }, tag: 'clothes', season: 'winter' },
+    wdScarf: { name: 'HONER 羊毛围巾', price: 89, desc: '冬季限定 · 一整排色卡，绕两圈刚好', eff: { mood: 12, fitness: 2 }, tag: 'clothes', season: 'winter' },
+    wdThermal: { name: 'HONER 保暖内层', price: 119, desc: '冬季限定 · 贴在羽绒服旁边卖', eff: { mood: 8, fitness: 5 }, tag: 'clothes', season: 'winter' },
+    hotCocoa: { name: '冬季热可可', price: 15, desc: '冬季限定 · 杯口有棉花糖，捧着暖手', eff: { stamina: 10, mood: 16 }, tag: 'food', season: 'winter' },
+    gingerLatte: { name: '姜汁拿铁', price: 18, desc: '冬季限定 · M-Coffee 雪天特供', eff: { stamina: 14, mood: 12 }, tag: 'food', season: 'winter' },
+    roastSweetPotato: { name: '烤红薯', price: 9, desc: '冬季限定 · 纸袋烫手，路边都在卖', eff: { stamina: 18, mood: 10 }, tag: 'food', season: 'winter' },
+    /* 夏：防晒 / 冰饮 */
+    wdSunShirt: { name: 'HONER 防晒薄衫', price: 149, desc: '夏季限定 · 浅色挂杆，海边穿刚好', eff: { mood: 12, fitness: 3 }, tag: 'clothes', season: 'summer' },
+    wdStrawHat: { name: 'HONER 草编帽', price: 79, desc: '夏季限定 · 摆在一进门的藤篮里', eff: { mood: 14 }, tag: 'clothes', season: 'summer' },
+    icedLatte: { name: '冰拿铁', price: 18, desc: '夏季限定 · 一上午卖空两次', eff: { stamina: 12, mood: 14 }, tag: 'food', season: 'summer' },
+    sodaFloat: { name: '汽水浮冰', price: 12, desc: '夏季限定 · 冰得手疼，还是想再来一杯', eff: { stamina: 16, mood: 10 }, tag: 'food', season: 'summer' },
+    icePop: { name: '老冰棍', price: 5, desc: '夏季限定 · 便利店门口的白色冰柜', eff: { stamina: 10, mood: 8 }, tag: 'food', season: 'summer' },
+    /* 秋：风衣 / 针织 / 栗子拿铁 */
+    wdTrench: { name: 'HONER 落叶色风衣', price: 329, desc: '秋季限定 · 和街上的叶子一个色', eff: { mood: 16, fitness: 3 }, tag: 'clothes', season: 'autumn' },
+    wdKnitVest: { name: 'HONER 针织背心', price: 159, desc: '秋季限定 · 叠在挂衣杆最外面', eff: { mood: 12, fitness: 2 }, tag: 'clothes', season: 'autumn' },
+    chestnutLatte: { name: '栗子拿铁', price: 20, desc: '秋季限定 · 杯套是落叶色的', eff: { stamina: 14, mood: 14 }, tag: 'food', season: 'autumn' },
+    /* 春：薄外套 / 花 T / 樱花拿铁 */
+    wdLightJacket: { name: 'HONER 开春薄外套', price: 219, desc: '春季限定 · 回暖那天刚挂出来', eff: { mood: 14, fitness: 2 }, tag: 'clothes', season: 'spring' },
+    wdFloralTee: { name: 'HONER 印花 T', price: 69, desc: '春季限定 · 一整排色卡里最花的几件', eff: { mood: 10 }, tag: 'clothes', season: 'spring' },
+    sakuraLatte: { name: '樱花拿铁', price: 19, desc: '春季限定 · 杯子上印了一朵花', eff: { stamina: 12, mood: 15 }, tag: 'food', season: 'spring' }
   };
 
   /* ---------------- 店铺 ---------------- */
@@ -761,11 +783,38 @@
       desc: '秦磷全力：贴身、抢断、弹无虚发，几乎没有舒服的出手' }
   ];
 
+  /* v3.18.18 天气表：前 6 项 id 与顺序保持不变（旧存档 weatherIdx 是索引），
+     后面追加 8 种新天气。kind 决定特效组，level 决定强度，warn 是预警条。 */
   PC.WEATHERS = [
-    { id: 'sunny', name: '晴', icon: '晴', temp: 9, tint: null },
-    { id: 'cloudy', name: '多云', icon: '阴', temp: 11, tint: 'rgba(60,62,110,.13)' },
-    { id: 'rain', name: '小雨', icon: '雨', temp: 7, tint: 'rgba(30,42,90,.26)' },
-    { id: 'cold', name: '降温', icon: '冷', temp: 3, tint: 'rgba(120,150,200,.15)' },
-    { id: 'dusk', name: '傍晚', icon: '暮', temp: 8, tint: 'rgba(120,50,90,.12)' }
+    { id: 'sunny', name: '晴', icon: '晴', temp: 9, tint: null,
+      kind: 'clear', level: 0, pop: 0, wind: 1, desc: '天空很干净，影子拉得清楚。' },
+    { id: 'cloudy', name: '多云', icon: '阴', temp: 11, tint: 'rgba(60,62,110,.13)',
+      kind: 'cloud', level: 0, pop: 10, wind: 2, desc: '云一块一块地过，太阳偶尔露一下。' },
+    { id: 'rain', name: '小雨', icon: '雨', temp: 7, tint: 'rgba(30,42,90,.26)',
+      kind: 'rain', level: 1, pop: 55, wind: 2, desc: '细雨，路面湿了一层，不用太急着躲。' },
+    { id: 'cold', name: '降温', icon: '冷', temp: 3, tint: 'rgba(120,150,200,.15)',
+      kind: 'cold', level: 0, pop: 5, wind: 3, desc: '风一吹就凉，外套得拉上。' },
+    /* v3.18.13 四季：冬季权重池里的雪，温度低、带雪幕 tint */
+    { id: 'snow', name: '雪', icon: '雪', temp: 0, tint: 'rgba(196,214,236,.07)', snow: true,
+      kind: 'snow', level: 1, pop: 70, wind: 2, desc: '暗白的小雪点慢慢飘，地上有积雪。' },
+    { id: 'dusk', name: '傍晚', icon: '暮', temp: 8, tint: 'rgba(120,50,90,.12)',
+      kind: 'clear', level: 0, pop: 0, wind: 1, desc: '天边一层橘红，路灯刚亮。' },
+    /* ---- 以下 v3.18.18 新增 ---- */
+    { id: 'overcast', name: '阴', icon: '阴', temp: 8, tint: 'rgba(56,62,100,.22)',
+      kind: 'cloud', level: 1, pop: 20, wind: 2, desc: '整片天都是灰的，光很平。' },
+    { id: 'fog', name: '雾', icon: '雾', temp: 6, tint: 'rgba(190,205,225,.20)',
+      kind: 'fog', level: 1, pop: 15, wind: 0, desc: '几步外就模糊了，车灯一圈一圈晕开。' },
+    { id: 'midRain', name: '中雨', icon: '雨', temp: 6, tint: 'rgba(28,40,86,.32)',
+      kind: 'rain', level: 2, pop: 80, wind: 3, desc: '雨声连成一片，伞面开始响。' },
+    { id: 'heavyRain', name: '大雨', icon: '雨', temp: 5, tint: 'rgba(24,34,76,.40)',
+      kind: 'rain', level: 3, pop: 95, wind: 4, desc: '雨砸在地上起白雾，路边积水漫开。', warn: '大雨注意路面积水' },
+    { id: 'thunder', name: '雷暴', icon: '雷', temp: 6, tint: 'rgba(20,26,66,.46)',
+      kind: 'storm', level: 3, pop: 95, wind: 5, desc: '云压得很低，一道白光把整条街照亮。', warn: '雷电预警 · 尽量待在室内' },
+    { id: 'typhoon', name: '台风', icon: '台', temp: 7, tint: 'rgba(22,34,68,.44)',
+      kind: 'storm', level: 4, pop: 98, wind: 7, desc: '风横着刮，招牌和树一起晃。', warn: '台风预警 · 减少外出' },
+    { id: 'hail', name: '冰雹', icon: '雹', temp: 3, tint: 'rgba(52,70,110,.30)',
+      kind: 'hail', level: 2, pop: 70, wind: 4, desc: '噼里啪啦砸下来，落地又弹一下。', warn: '冰雹 · 别站在空地上' },
+    { id: 'sleet', name: '雨夹雪', icon: '霙', temp: 1, tint: 'rgba(90,120,166,.26)',
+      kind: 'sleet', level: 1, pop: 75, wind: 3, desc: '雨里夹着暗白的小雪点，落下来就化。', warn: '路面湿滑' }
   ];
 })();
