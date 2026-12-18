@@ -26,20 +26,34 @@
   <div id="scanlines"></div>
 
   <div id="hud">
+    <div class="hud-logo" title="无限極人生"><img src="icons/icon-192.jpeg" alt="无限極人生"><span>无限極人生</span></div>
+    <div class="hud-box hud-name hidden" id="hudName"></div>
     <div class="hud-box"><span class="hud-k">¥</span><b id="hudMoney">268</b></div>
     <div class="hud-box"><span id="hudTime">08:00</span> <span class="hud-k" id="hudDay">D1</span></div>
     <div class="hud-box"><span id="hudWeather">晴 9°C</span></div>
     <div class="hud-box bars">
       <span class="bar"><i id="barSta"></i></span><span class="hud-k">体</span>
       <span class="bar"><i id="barMood"></i></span><span class="hud-k">心</span>
+      <span class="bar"><i id="barHunger"></i></span><span class="hud-k" id="hudHungerLabel">饥 100</span>
     </div>
     <div class="hud-box"><span class="hud-k" id="hudPlace">曙光路站</span></div>
     <button id="btnPhone" class="hud-box music-btn" title="手机 · 極刻 / 顺路 / 相机（P）"><span class="hud-phone-sym"></span>手机</button>
     <button id="btnPlay" class="hud-box music-btn" title="人生目标（T）">标</button>
   </div>
 
+  <!-- v3.18.17 極刻图片大图查看器：看大图 / 保存到本地 -->
+  <div id="jkLightbox" class="hidden">
+    <div class="jk-lb-dim"></div>
+    <div class="jk-lb-box">
+      <div class="jk-lb-head"><span>極刻 · 配图</span><button id="jkLbClose" type="button">×</button></div>
+      <img id="jkLbImg" src="" alt="極刻配图大图">
+      <div class="jk-lb-foot"><span id="jkLbTip">点图外的暗处也能关掉</span>
+        <a id="jkLbSave" href="#" download="極刻配图.jpg">↓ 保存到本地</a></div>
+    </div>
+  </div>
+
   <div id="minimapWrap" title="点击放大 / 还原小地图">
-    <canvas id="minimap" width="96" height="64"></canvas>
+    <canvas id="minimap" width="96" height="96"></canvas>
     <div id="minimapLabel">—</div>
   </div>
 
@@ -55,6 +69,12 @@
       </div>
     </div>
   </div>
+
+  <!-- ⛄ v3.18.16 堆雪人编辑器：塑形 / 装饰 / 命名 -->
+  <div id="snowmanEditor" class="hidden"></div>
+
+  <!-- 🎮 v3.18.13 健身小游戏覆盖层：区间保持 / 时机条 / 稳重心 -->
+  <div id="fitGame" class="hidden"></div>
 
   <div id="toast"></div>
   <div id="ticker"><span id="tickerText">无限極人生 · 欢迎来到曙光路</span></div>
@@ -121,6 +141,13 @@
     <div class="vl-special hidden" id="vlSpecial"></div>
   </div>
   <div class="vl-intertitle hidden" id="vlIntertitle"><b></b><span></span></div>
+
+  <!-- 📖 v3.18.11 常驻「下一步去哪」指引条：点开回想，或「带我去」直达 -->
+  <div id="vlGuide" class="hidden">
+    <div class="vlg-head"><span id="vlGuideTitle">📖 虚拟实体实非虚 · 下一步</span><button id="vlGuideGo">带我去 →</button></div>
+    <div class="vlg-main" id="vlGuideMain"></div>
+    <div class="vlg-sub" id="vlGuideSub"></div>
+  </div>
 
   <!-- 📖 剧情回想 · 虚拟实体实非虚 -->
   <div id="vlRecap" class="hidden">
@@ -347,8 +374,8 @@
       </div>
 
       <div class="title-screen-wrap">
-        <canvas id="titleScreen" width="360" height="168"></canvas>
-        <div class="title-screen-label"><span class="live-dot">●</span> 街区地面屏同步信号 · 版本 / 更新 / 主角状态 自动轮播</div>
+        <canvas id="titleScreen" width="480" height="210"></canvas>
+        <div class="title-screen-label"><span class="live-dot">●</span> 迂龙路 · 地下轨道信息层 · 列车每经过一次，枕木内容刷新一批</div>
       </div>
 
       <div class="title-start">
@@ -356,7 +383,7 @@
           <span class="btn-arrow">◀</span>
           <span class="btn-main">开 始 游 戏</span>
           <span class="btn-arrow">▶</span>
-          <small>START GAME / ENTER · 瞬移进入曙光路</small>
+          <small>START GAME / ENTER · 随下一班车驶入曙光路</small>
         </button>
       </div>
 
@@ -423,6 +450,7 @@
 </div>
 
 <script src="js/utils.js"></script>
+<script src="js/identity.js"></script>
 <script src="js/data.js"></script>
 <script src="js/art.js"></script>
 <script src="js/rail-logo.js"></script>
@@ -433,6 +461,10 @@
 <script src="js/beach.js"></script>
 <script src="js/entities.js"></script>
 <script src="js/systems.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/seasons.js"></script>
+<script src="js/fitness-games.js"></script>
+<script src="js/snowman.js"></script>
 <script src="js/estate.js"></script>
 <script src="js/play.js"></script>
 <script src="js/jobs.js"></script>
@@ -445,6 +477,8 @@
 <script src="js/music-player.js"></script>
 <script src="js/virtualland-scene.js"></script>
 <script src="js/virtualland.js"></script>
+<script src="js/body.js"></script>
+<script src="js/hardware-sport.js"></script>
 <script src="js/virtualland-story.js"></script>
 <script src="js/events.js"></script>
 <script src="js/blueprint.js"></script>
@@ -455,6 +489,7 @@
 <script src="js/avatar-panel.js"></script>
 <script src="js/minimap.js"></script>
 <script src="js/social.js"></script>
+<script src="js/phone-icons.js"></script>
 <script src="js/phone.js"></script>
 <script src="js/main.js"></script>
 <script src="js/title.js"></script>
