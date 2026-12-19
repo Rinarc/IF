@@ -6,7 +6,7 @@
       （投放广告 / 开商铺，真功能）、迂龙大排档（金龙红柱重檐）、
       星降电信（纯装饰不可进）、ACW 机场联络线（两格宽进站口）。
    3. ACW 内部：一层大厅（售票 / 闸机 / 线路图 / 左右自动扶梯），
-      二层双岛式站台 S1（谷园·T1/T2 方向）与 S2（中华门方向）。
+      二层双岛式站台 S1（迂龙路方向）与 S2（落华城方向）。
    4. 图纸上的线路图、S1/S2 站台方向、广告招租、保安亭全部保留。
 */
 (function () {
@@ -137,15 +137,15 @@
     /* 共线主线（S1 蓝 / S2 红双线并排） */
     R(ctx, lx - 12, y1 - 3, rx - lx + 24, 3, S1);
     R(ctx, lx - 12, y2 - 3, rx - lx + 24, 3, S2);
-    /* 左端 S1 谷园方向分叉 / 右端 S2 中华门方向分叉 */
+    /* 左端 S1 迂龙路方向分叉 / 右端 S2 落华城方向分叉 */
     L(ctx, lx, y1 - 2, lx - 12, y1 - 12, S1, 2);
     L(ctx, lx, y2 - 2, lx - 12, y2 + 12, S2, 2);
     L(ctx, rx, y1 - 2, rx + 12, y1 - 12, S1, 2);
     L(ctx, rx, y2 - 2, rx + 12, y2 + 12, S2, 2);
-    X(ctx, '◀ S1 谷园方向', lx - 12, y1 - 22, 6, S1, 'left', true);
+    X(ctx, '◀ S1 迂龙路', lx - 12, y1 - 22, 6, S1, 'left', true);
     X(ctx, '◀ 曙光路', lx - 12, y2 + 14, 6, S2, 'left', true);
     X(ctx, 'T1 / T2 航站楼 ▶', rx + 10, y1 - 22, 6, S1, 'right', true);
-    X(ctx, 'S2 中华门 换乘 ▶', rx + 10, y2 + 14, 6, S2, 'right', true);
+    X(ctx, 'S2 落华城 换乘 ▶', rx + 10, y2 + 14, 6, S2, 'right', true);
     STATIONS.forEach((s, i) => {
       const sx = lx + i * seg, here = i === 1;
       R(ctx, sx - 3, y1 - 8, 6, 14, '#fff');
@@ -194,7 +194,7 @@
     R(ctx, x + w - 10, yy + 6, 7, h - 12, '#16273c');
     O(ctx, x + 2, yy + h - 5, 1.6, '#fff3b0'); O(ctx, x + w - 2, yy + h - 5, 1.6, '#ff9a70');
     /* 目的地 LED */
-    const dest = opt.dest || (line === 's1' ? 'T1 / T2 航站楼' : '中华门 ZHONGHUA');
+    const dest = opt.dest || (line === 's1' ? 'T1 / T2 航站楼' : '落华城 LUOHUA');
     R(ctx, x + 11, yy + 3, 34, 6, '#0b1220');
     X(ctx, dest, x + 12, yy + 3.5, 5, '#ffcf6a');
     R(ctx, x + w - 45, yy + 3, 34, 6, '#0b1220');
@@ -564,7 +564,7 @@
       big: c.state === 'dwell' ? '停站中　00:00' : mmss(c.countdown) + '　即将到站',
       bigSize: 8, scroll: false
     });
-    X(ctx, 'S1 谷园 / T1·T2　·　S2 中华门', x + 81, y + h - 15, 6, '#9fd0ff', 'center', true);
+    X(ctx, 'S1 迂龙路 / T1·T2　·　S2 落华城', x + 81, y + h - 15, 6, '#9fd0ff', 'center', true);
     /* 中央玻璃自动门 */
     const gw = 44, gx = x + (w - gw) / 2;
     R(ctx, gx - 3, midY - 2, gw + 6, midH + 2, '#0b1727');
@@ -582,7 +582,7 @@
     X(ctx, '首班 06:00　末班 23:30', x + w - 79, midY + 14, 6, '#9fd0ff', 'center');
     panel(ctx, x + w - 125, midY + 27, 92, 24, '#0a1a2c', S2, false);
     X(ctx, '① S1 → T1 / T2', x + w - 79, midY + 30, 7, '#dff1ff', 'center', true);
-    X(ctx, '② S2 → 中华门（换乘）', x + w - 79, midY + 40, 6, '#ffd0b8', 'center');
+    X(ctx, '② S2 → 落华城（换乘）', x + w - 79, midY + 40, 6, '#ffd0b8', 'center');
     X(ctx, '换乘 1/2 号线 · 迂龙有轨电车 1 号线', x + w - 79, y + h - 15, 6, '#9fd0ff', 'center', true);
     /* 门口排队栏杆 */
     for (let i = 0; i < 3; i++) {
@@ -600,8 +600,8 @@
     R(ctx, x, y + 8, w, 2, 'rgba(255,255,255,.35)');
     /* 方向指示大牌 */
     panel(ctx, x + 2, y + 2, w * .46, 26, '#12325c', '#6fa8d8', true);
-    X(ctx, 'S1 线　谷园方向 / T1·T2', x + 5, y + 5, 8, '#dff1ff', 'left', true);
-    X(ctx, 'S2 线　中华门方向', x + 5, y + 16, 8, '#ffd0b8', 'left', true);
+    X(ctx, 'S1 线　迂龙路方向 / T1·T2', x + 5, y + 5, 8, '#dff1ff', 'left', true);
+    X(ctx, 'S2 线　落华城方向', x + 5, y + 16, 8, '#ffd0b8', 'left', true);
     X(ctx, '← 站台 1　·　站台 2 →', x + 5, y + 24, 6, '#8fd0ff');
     /* 广告招租 / We are hiring（图纸原样） */
     panel(ctx, x + w * .48, y + 2, w * .30, 26, '#f4f1e4', '#b5503c', true);
@@ -689,7 +689,7 @@
       R(ctx, px + 6, y + h / 2 - 9, 62, 14, '#0a1a2c');
       F(ctx, px + 6, y + h / 2 - 9, 62, 14, line === 's1' ? S1 : S2, 1);
       X(ctx, '迂龙路 YULONG ROAD', px + 37, y + h / 2 - 7, 6, '#eaf6ff', 'center', true);
-      X(ctx, line === 's1' ? 'S1 → T1 / T2 航站楼' : 'S2 → 中华门', px + 37, y + h / 2, 6, GOLD2, 'center');
+      X(ctx, line === 's1' ? 'S1 → T1 / T2 航站楼' : 'S2 → 落华城', px + 37, y + h / 2, 6, GOLD2, 'center');
       /* 长椅 */
       R(ctx, px + 58, y + h / 2 - 5, 18, 8, '#5b87ad');
       R(ctx, px + 58, y + h / 2 - 5, 18, 2, '#8fb8d8');
@@ -843,8 +843,8 @@
     P(s, 'acwTicket', 'acwTicket', 13, 10, '🎫 售票窗口 / 自动售票机 · 买票 ¥2');
     P(s, 'acwMap', 'acwMap', 12, 22, '🗺 ACW 机场联络线 · 线路图（看图纸上的站序）', { map: 'hall' });
     P(s, 'acwGateInfo', 'acwMap', 32, 14, '🚦 闸机 · 刷卡进站', { map: 'gate' });
-    P(s, 'acwEscL', 'acwEscL', 8, 27, '🛗 左侧自动扶梯 ↑ 2F　S1 谷园 / T1·T2 方向站台');
-    P(s, 'acwEscR', 'acwEscR', 56, 27, '🛗 右侧自动扶梯 ↑ 2F　S2 中华门方向站台');
+    P(s, 'acwEscL', 'acwEscL', 8, 27, '🛗 左侧自动扶梯 ↑ 2F　S1 迂龙路方向站台');
+    P(s, 'acwEscR', 'acwEscR', 56, 27, '🛗 右侧自动扶梯 ↑ 2F　S2 落华城方向站台');
     P(s, 'acwShopPt', 'acwMap', 53, 19, '🏪 地铁商铺 · 招商 / 经营状况', { map: 'shop' });
     P(s, 'acwExitHall', 'acwExit', 32, 28, '⬅ 出站 · 回到 迂龙路');
     /* 站内的人 */
@@ -858,7 +858,7 @@
   function platform(n) {
     const line = n === 1 ? 's1' : 's2';
     const s = mkScene('acw:p' + n, 72, 28,
-      'ACW 2F · ' + (n === 1 ? 'S1 谷园 / T1·T2 航站楼方向' : 'S2 中华门方向') + ' · 高架双岛式站台', '#cfd5dc');
+      'ACW 2F · ' + (n === 1 ? 'S1 迂龙路方向' : 'S2 落华城方向') + ' · 高架双岛式站台', '#cfd5dc');
     s.spawn = { x: 36 * T, y: 12 * T };
     s.props.push({ kind: 'acwPlatformFloor', x: 0, y: 0, w: 72, h: 28, line: line });
     /* 上轨道 / 下轨道 */
@@ -886,9 +886,9 @@
     s.props.push({ kind: 'acwPlatPeople', x: 0, y: 7, w: 72, h: 13, line: line });
     s.props.push({ kind: 'acwPlatBits', x: 0, y: 7, w: 72, h: 13, line: line });
     /* 交互点 */
-    P(s, 'acwBoard', 'acwMap', 12, 13, '🗺 本方向线路图 · ' + (n === 1 ? 'S1 谷园 / T1·T2' : 'S2 中华门'), { map: n === 1 ? 's1' : 's2' });
+    P(s, 'acwBoard', 'acwMap', 12, 13, '🗺 本方向线路图 · ' + (n === 1 ? 'S1 迂龙路' : 'S2 落华城'), { map: n === 1 ? 's1' : 's2' });
     P(s, 'acwLed', 'acwMap', 36, 11, '📺 到站信息屏', { map: 'led' });
-    P(s, 'acwRide', 'acwRide', 62, 13, '🚆 刷票上车 · ' + (n === 1 ? 'S1 往 T1 / T2 航站楼' : 'S2 往中华门'), { line: line });
+    P(s, 'acwRide', 'acwRide', 62, 13, '🚆 刷票上车 · ' + (n === 1 ? 'S1 往迂龙路' : 'S2 往落华城'), { line: line });
     P(s, 'acwSwitch', 'acwSwitch', 6, 13, '⇄ 经站厅去对面方向站台', { to: n === 1 ? 2 : 1 });
     P(s, 'acwDown', 'acwDown', 37, 18, '🛗 下扶梯 · 回一层站厅');
     P(s, 'acwExitPlat', 'acwExit', 68, 13, '⬅ 出站 · 回到 迂龙路');
@@ -961,7 +961,7 @@
     led(ctx, x, y, w, h, t, {
       title: 'ACW 迂龙路站 · 列车信息 / NEXT TRAIN',
       big: c.state === 'dwell' ? '00:00　停站中' : mmss(c.countdown) + '　即将到站',
-      sub: 'S1 → T1 / T2　·　S2 → 中华门　·　' + c.label, bigSize: 11
+      sub: 'S1 → T1 / T2　·　S2 → 落华城　·　' + c.label, bigSize: 11
     });
   }
   function clock(ctx, x, y, w, h, t) {
@@ -1092,7 +1092,7 @@
   function platLed(ctx, x, y, w, h, line, t) {
     const c = trainClock(t.time, line === 's1' ? 0 : 9);
     led(ctx, x, y, w, h, t, {
-      title: line === 's1' ? 'S1 · T1 / T2 航站楼方向' : 'S2 · 中华门方向',
+      title: line === 's1' ? 'S1 · T1 / T2 航站楼方向' : 'S2 · 落华城方向',
       big: c.state === 'dwell' ? '停站中　00:00' : mmss(c.countdown) + '　到站',
       sub: c.label, bigSize: 9, scroll: true
     });
@@ -1100,7 +1100,7 @@
   function platName(ctx, x, y, w, h, line) {
     R(ctx, x, y, w, h, '#0a1a2c'); F(ctx, x, y, w, h, line === 's1' ? S1 : S2, 2);
     X(ctx, line === 's1' ? '① S1 站台' : '② S2 站台', x + w / 2, y + 3, 9, '#eaf6ff', 'center', true);
-    X(ctx, line === 's1' ? '谷园 / 机场 T1·T2 方向' : '中华门方向（换乘 1/2 号线）', x + w / 2, y + h - 10, 6, GOLD2, 'center');
+    X(ctx, line === 's1' ? '迂龙路方向' : '落华城方向（换乘 S1/1 号线）', x + w / 2, y + h - 10, 6, GOLD2, 'center');
   }
   function platMap(ctx, x, y, w, h, line) {
     lineMap(ctx, x, y, w, h, { title: line === 's1' ? 'S1 线路图' : 'S2 线路图' });
@@ -1275,7 +1275,7 @@
     html += '<p><input id="mbShopText" maxlength="12" placeholder="给你的小店起个名字" value="' + U.escape(b.shop || '') + '" style="width:100%;box-sizing:border-box;padding:.5em;font:inherit"></p>';
     html += '<p><button class="mini" id="mbShopGo">' + (b.shop ? '改店名 / 续约　¥0' : '承租开铺　¥680') + '</button> ' +
       '<button class="mini" id="mbCollect">结领今日租金 +' + U.money(pending) + '</button></p>';
-    html += '<p style="color:#8b87c0;font-size:.85em">店员：「总部在中华门，网站也行——不过你在这儿签，全线的屏都归你用。」</p>';
+    html += '<p style="color:#8b87c0;font-size:.85em">店员：「总部在落华城，网站也行——不过你在这儿签，全线的屏都归你用。」</p>';
     UI.openPanel('🏢 迂广地铁商务公司', html, '<span>余额 <b>' + U.money(d.money) + '</b></span><span>ESC 关闭</span>');
     const byId = id => document.getElementById(id);
     byId('mbAdGo').onclick = () => {
@@ -1317,7 +1317,7 @@
     const St = PC.State, UI = PC.UI, d = St.d();
     UI.showDialog({
       title: '🎫 ACW 自动售票机 · 票价 ¥2',
-      text: '机场联络线单程票 ¥2。\n买票后闸机转绿，左右两部自动扶梯都可以上二层：\n左 → 2F ① S1 谷园 / T1·T2 航站楼方向站台\n右 → 2F ② S2 中华门方向站台\n当前：' + (goods() ? '✓ 已持票' : '未购票') + '　·　现金 ' + U.money(d.money),
+      text: '机场联络线单程票 ¥2。\n买票后闸机转绿，左右两部自动扶梯都可以上二层：\n左 → 2F ① S1 迂龙路方向站台\n右 → 2F ② S2 落华城方向站台\n当前：' + (goods() ? '✓ 已持票' : '未购票') + '　·　现金 ' + U.money(d.money),
       options: [
         { label: '买一张单程票 ¥2', onPick: () => {
           if (d.money < 2) return '零钱不够，机器亮了一下又灭了。';
@@ -1334,8 +1334,8 @@
     const St = PC.State, UI = PC.UI, Main = PC.Main;
     if (!goods()) { UI.toast('闸机亮红灯 · 先到售票窗口买票（¥2）'); PC.Audio.sfx('error'); ticket(); return; }
     Main.setScene(id);
-    St.logMsg('乘自动扶梯上 2F · ' + (id === 'acw:p1' ? '① S1 谷园 / T1·T2 方向' : '② S2 中华门方向'));
-    UI.toast(id === 'acw:p1' ? '🛗 2F ① S1 站台 · 谷园 / T1·T2 航站楼方向' : '🛗 2F ② S2 站台 · 中华门方向');
+    St.logMsg('乘自动扶梯上 2F · ' + (id === 'acw:p1' ? '① S1 迂龙路方向' : '② S2 落华城方向'));
+    UI.toast(id === 'acw:p1' ? '🛗 2F ① S1 站台 · 迂龙路方向' : '🛗 2F ② S2 站台 · 落华城方向');
     PC.Audio.sfx('scene');
   }
   function down() {
@@ -1357,19 +1357,19 @@
   const MAP_TEXT = {
     hall: 'ACW 机场联络线 · 线路图（照手绘稿）\n\n' +
       '【共线主线】迂龙南路 → ●迂龙路（本站） → 龙川路 → 迂龙北 → T1 航站楼 → T2 航站楼\n\n' +
-      '【S1 线】◀ 谷园方向　/　▶ T1 · T2 航站楼（机场接驳）\n' +
-      '【S2 线】◀ 曙光路方向　/　▶ 中华门（换乘 1 / 2 号线）\n\n' +
+      '【S1 线】◀ 迂龙路方向　/　▶ T1 · T2 航站楼（机场接驳）\n' +
+      '【S2 线】◀ 迂龙路方向　/　▶ 落华城（换乘 S1 / 1 号线）\n\n' +
       '换乘图：迂龙南路 → 迂龙路 → 龙川路 → 迂龙北 → 赶飞机 T1 航站楼\n' +
       '票价 ¥2　·　首班 06:00　·　末班 23:30　·　本站为高架二层双岛式车站（2 面 4 线）\n' +
       '一层站厅买票 → 左右扶梯分别上 S1 / S2 方向站台。',
     gate: '闸机 / AFC\n\n未购票：扇门关闭、红灯。\n购票后：扇门开放、绿灯，左右两部扶梯都能上 2F。\n单程票 ¥2，出站回收。',
     shop: '地铁商铺 / 广告位\n\n在「迂广地铁商务公司」承租一间属于自己的小店，\n店名会出现在站厅的商铺门头上，每天结算租金；\n投放的广告会在高架站、站厅、二层站台与车厢滚动屏上播出。',
     led: '到站信息屏 / NEXT TRAIN\n\n倒计时与高架站的列车完全同步：\n驶入 → 停站开门 → 关门驶出，26 秒一轮，S1 / S2 错开 9 秒。',
-    s1: 'S1 线 · ① 站台（谷园 / T1·T2 航站楼方向）\n\n' +
-      '谷园 G UYUAN ─ 迂龙南路 ─ ●迂龙路 ─ 龙川路 ─ 迂龙北 ─ T1 ─ T2\n' +
-      '机场方向请上这一侧；去中华门请经站厅换到 ② 站台。',
-    s2: 'S2 线 · ② 站台（中华门方向）\n\n' +
-      '曙光路 ─ 迂龙南路 ─ ●迂龙路 ─ 中华门（换乘 1 / 2 号线）\n' +
+    s1: 'S1 线 · ① 站台（迂龙路方向）\n\n' +
+      '曙光路 ─ 迂龙南路 ─ ●迂龙路 ─ 龙川路 ─ 迂龙北 ─ T1 ─ T2\n' +
+      '去迂龙路 / 机场请上这一侧；去落华城请经站厅换到 ② 站台。',
+    s2: 'S2 线 · ② 站台（落华城方向）\n\n' +
+      '迂龙路 ─ 迂龙南路 ─ 落华城（换乘 S1 / 1 号线）\n' +
       '去机场 T1 / T2 请经站厅换到 ① 站台。'
   };
   function showMap(kind) {
@@ -1382,21 +1382,22 @@
   function ride(pt) {
     const St = PC.State, UI = PC.UI, d = St.d(), line = (pt && pt.line) || 's1';
     UI.showDialog({
-      title: '🚆 ' + (line === 's1' ? 'S1 · 往 T1 / T2 航站楼' : 'S2 · 往中华门') + ' · 刷票上车',
+      title: '🚆 ' + (line === 's1' ? 'S1 · 往 T1 / T2 航站楼' : 'S2 · 往落华城') + ' · 刷票上车',
       text: '屏蔽门正在打开，车厢空调风有点凉。\n' +
         (goods() ? '✓ 持票 · 可以上车' : '未持票 · 需回一层站厅补票') + '\n' +
-        '线路：迂龙路 → 龙川路 → 迂龙北 → ' + (line === 's1' ? 'T1 / T2 航站楼' : '中华门（换乘）'),
+        '线路：迂龙路 → 龙川路 → 迂龙北 → ' + (line === 's1' ? 'T1 / T2 航站楼' : '落华城（换乘）'),
       options: [
-        { label: '刷票上车，坐一站', onPick: () => {
+        { label: line === 's2' ? '刷票上车 · 去落华城' : '刷票上车，坐一站', onPick: () => {
           if (!goods()) return '闸机没反应，先回一层买张票吧。';
           d.flags.acwTicket = false; St.change('mood', 2); St.save();
           PC.Audio.sfx('coin');
-          St.logMsg('搭乘 ACW ' + line.toUpperCase() + ' 线 · 迂龙路 → ' + (line === 's1' ? 'T1 / T2 航站楼' : '中华门'));
+          St.logMsg('搭乘 ACW ' + line.toUpperCase() + ' 线 · 迂龙路 → ' + (line === 's1' ? 'T1 / T2 航站楼' : '落华城'));
+          /* 3.3 大版本：S2 方向这班车真的开到落华城，出站就是古风庙会 */
           PC.Main.setScene('train', { name: 'ACW 机场联络线 · ' + line.toUpperCase(), en: 'AIRPORT CONNECTING LINE',
-            car: line === 's1' ? S1 : S2, to: 'yulong', mins: 8,
-            note: '高架双岛式 · 下一站 龙川路' });
+            car: line === 's1' ? S1 : S2, to: line === 's2' ? 'luohua' : 'yulong', mins: 8,
+            note: line === 's2' ? '高架双岛式 · 下一站 落华城 LUOHUA CITY' : '高架双岛式 · 下一站 龙川路' });
           PC.Main.forceArrive();
-          UI.toast('🚆 列车关门驶出高架站 · 到站后按 A 下车');
+          UI.toast(line === 's2' ? '🚆 列车关门驶出高架站 · 落华城到了按 A 下车' : '🚆 列车关门驶出高架站 · 到站后按 A 下车');
           return '__close';
         } },
         { label: '再看看列车', onPick: () => '__close' }

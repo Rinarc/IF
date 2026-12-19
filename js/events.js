@@ -326,13 +326,13 @@
     id: 'y_hire', title: 'We are hiring!', weight: 3, where: ['yulong'],
     text: '举牌子的人已经站了一上午，纸板上写着「公司招人！」和一行小字「<广告招租>」。',
     options: [
-      opt('接下传单看看', () => { api.addItem('yJobAd'); api.change('knowledge', 2); return '日结、不限经验、地点在中华门。学识 +2，报名表 +1'; }),
+      opt('接下传单看看', () => { api.addItem('yJobAd'); api.change('knowledge', 2); return '日结、不限经验、地点在落华城。学识 +2，报名表 +1'; }),
       opt('帮他举十分钟（¥14）', () => {
         api.change('money', 14); api.change('stamina', -5); api.change('fame', 2);
         api.log('替人举了十分钟招聘牌'); api.sfx('coin');
         return '牌子比看上去沉。¥14 到手，体力 -5，声望 +2';
       }),
-      opt('指指 S2 线的方向', () => { api.change('mood', 3); return '「中华门往那边。」他道了声谢。心情 +3'; })
+      opt('指指 S2 线的方向', () => { api.change('mood', 3); return '「落华城往那边。」他道了声谢。心情 +3'; })
     ]
   });
   ev({
@@ -346,7 +346,7 @@
   });
   ev({
     id: 'y_tram', title: '迂龙有轨电车 1 号线', weight: 3, where: ['yulong'],
-    text: '地面线叮当开过，车头屏上「下一站 中华门 ZHONGHUA」。\n它不进地铁站，就沿着街边慢慢走。',
+    text: '地面线叮当开过，车头屏上「下一站 落华城 LUOHUA」。\n它不进地铁站，就沿着街边慢慢走。',
     options: [
       opt('买张票坐一圈（¥2）', () => {
         if (St.d().money < 2) return '差两块钱，车已经开走了。';
@@ -355,7 +355,7 @@
         return '一路看过去全是街景，比隧道亮。心情 +8，学识 +2';
       }),
       opt('给带小孩的乘客让个座', () => { api.change('fame', 4); api.change('mood', 5); return '「谢谢啊。」声望 +4，心情 +5'; }),
-      opt('看清方向再上车', () => { api.change('knowledge', 2); return 'S1 谷园、S2 中华门，别坐反。学识 +2'; })
+      opt('看清方向再上车', () => { api.change('knowledge', 2); return 'S1 迂龙路、S2 落华城，别坐反。学识 +2'; })
     ]
   });
   ev({

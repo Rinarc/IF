@@ -43,7 +43,10 @@
     tram: '迂龙路 · 有轨电车站台', linjing_pond: '林景园 · 中央水池',
     underground: '地下小吃一条街',
     beach_shore: '海滩 · 浪打到脚边', beach_station: '海滩 · 有轨电车终点站',
-    beach_dusk: '海滩 · 木栈道看海'
+    beach_dusk: '海滩 · 木栈道看海',
+    /* 3.3 大版本 · 落华城古风庙会的四处打卡 */
+    luohua_gate: '落华城 · 城门全景', luohua_river: '落华城 · 久稻河灯市',
+    luohua_lanterns: '落华城 · 红灯长廊', luohua_inn: '落华城 · 洛华客栈'
   };
 
   const BOND_LINES = {

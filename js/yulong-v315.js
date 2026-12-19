@@ -82,7 +82,7 @@
     if (opt.sub) X(ctx, opt.sub, x + 5, ty + (opt.big ? 14 : 8), 6, CYAN);
     if (opt.scroll && h > 30) {
       const yy = y + h - 10, s = ad() ? '◆ ' + ad() + '　◆　' : '';
-      const strip = s + '◆ 迂龙有轨电车 1 号线　下一站 中华门 ZHONGHUA　◆　海滩线 终点 海滩站　◆　';
+      const strip = s + '◆ 迂龙有轨电车 1 号线　下一站 落华城 LUOHUA　◆　海滩线 终点 海滩站　◆　';
       ctx.save(); ctx.beginPath(); ctx.rect(x + 3, yy - 1, w - 6, 9); ctx.clip();
       ctx.font = '7px "Courier New","WenQuanYi Micro Hei",monospace';
       const sw = Math.max(180, ctx.measureText(strip).width), off = ((t.time || 0) * 22) % sw;
@@ -162,7 +162,7 @@
     if (PC.RailLogo) PC.RailLogo.draw(ctx, sx + 14, y + 29, 20);
     X(ctx, '迂龙有轨', sx + sw / 2, y + 17, 8, GOLD2, 'center', true);
     X(ctx, '1号线 · LINE 1', sx + sw / 2, y + 27, 6, '#dff1ff', 'center');
-    X(ctx, side === 'left' ? '◀ 往 中华门' : '往 海滩站 ▶', sx + sw / 2, y + 37, 6, CYAN, 'center');
+    X(ctx, side === 'left' ? '◀ 往 落华城' : '往 海滩站 ▶', sx + sw / 2, y + 37, 6, CYAN, 'center');
     /* 时刻表 LED */
     led(ctx, sx + 2, y + 50, sw - 4, 30, t, {
       title: 'NEXT TRAM / 下一班',
@@ -288,7 +288,7 @@
     if (night) { O(ctx, x + 8, y + h - 8, 9, 'rgba(255,230,150,.12)'); O(ctx, x + w - 8, y + h - 8, 9, 'rgba(255,230,150,.12)'); }
     /* 车顶目的地 LED */
     R(ctx, x + 8, y + 12, w - 16, 11, '#0b1220');
-    X(ctx, '1L  中华门 / 海滩', x + w / 2, y + 14, 6, '#ffcf6a', 'center', true);
+    X(ctx, '1L  落华城 / 海滩', x + w / 2, y + 14, 6, '#ffcf6a', 'center', true);
     if (PC.RailLogo) PC.RailLogo.draw(ctx, x + w / 2, y + h / 2, 20);
     /* 侧窗（两列）*/
     for (let q = 0; q < 6; q++) {
@@ -350,16 +350,16 @@
     /* 房顶信息屏 */
     led(ctx, x + 6, y + 44, w - 12, 34, t, {
       title: 'LINE 1 / AIR L1 · 迂龙有轨电车',
-      big: '票价 ¥2　·　晴 17°C　·　下一站 中华门',
+      big: '票价 ¥2　·　晴 17°C　·　下一站 落华城',
       bigSize: 7, scroll: true
     });
     /* 站名列表 */
     X(ctx, 'AIR L1', cx, y + 84, 9, '#5b4fb3', 'center', true);
-    ['景迂路', '中华门', '癸年路', '爱民路', '沁公园', '海滩站'].forEach((s, i) =>
+    ['景迂路', '落华城', '癸年路', '爱民路', '沁公园', '海滩站'].forEach((s, i) =>
       X(ctx, '· ' + s, x + 10, y + 98 + i * 11, 7, i === 1 ? '#c2453f' : '#7f7bc0'));
     R(ctx, x + 8, y + 168, w - 16, 3, INK);
     X(ctx, '迂龙有轨 YLoong AIR', cx, y + 174, 7, INK, 'center', true);
-    ['✓ 下一站 中华门', '✓ ZHONGHUA', '✓ 海滩线 终点'].forEach((s, i) =>
+    ['✓ 下一站 落华城', '✓ LUOHUA', '✓ 海滩线 终点'].forEach((s, i) =>
       X(ctx, s, x + 10, y + 188 + i * 10, 6, INK));
     X(ctx, 'ENTRANCE ↑', cx, y + h - 36, 7, '#c2453f', 'center', true);
     if (night) O(ctx, cx, y + 84, 26, 'rgba(255,220,150,.07)');
@@ -521,10 +521,10 @@
     /* 图纸右下：S1 / S2 方向牌 */
     panelSmall(ctx, x + 2, y + h - 22, 46, 18, '#12325c', S1C());
     X(ctx, 'S1 线', x + 25, y + h - 20, 7, '#dff1ff', 'center', true);
-    X(ctx, '谷园方向 / 中华门', x + 25, y + h - 11, 5, '#9fd0ff', 'center');
+    X(ctx, '迂龙路方向 / 落华城', x + 25, y + h - 11, 5, '#9fd0ff', 'center');
     panelSmall(ctx, x + w - 48, y + h - 22, 46, 18, '#3b1c22', '#d8412f');
     X(ctx, 'S2 线', x + w - 25, y + h - 20, 7, '#ffd8c8', 'center', true);
-    X(ctx, '中华门方向 · 换乘', x + w - 25, y + h - 11, 5, '#f0a88f', 'center');
+    X(ctx, '落华城方向 · 换乘', x + w - 25, y + h - 11, 5, '#f0a88f', 'center');
     /* We are hiring! / 广告招租（图纸原字） */
     panelSmall(ctx, x + 4, y + h - 44, 62, 20, '#f4f1e4', '#b5503c');
     X(ctx, 'We are hiring!', x + 35, y + h - 42, 8, RED, 'center', true);
@@ -1464,8 +1464,8 @@
     R(ctx, x, y + 8, w, 2, 'rgba(255,255,255,.35)');
     /* 方向牌 */
     panelSmall(ctx, x + 3, y + 3, w - 6, 22, '#12325c', S1C());
-    X(ctx, 'S1 线 谷园方向', x + w / 2, y + 5, 7, '#dff1ff', 'center', true);
-    X(ctx, 'S2 线 中华门方向 · 换乘', x + w / 2, y + 15, 6, '#ffd0b8', 'center');
+    X(ctx, 'S1 线 迂龙路方向', x + w / 2, y + 5, 7, '#dff1ff', 'center', true);
+    X(ctx, 'S2 线 落华城方向 · 换乘', x + w / 2, y + 15, 6, '#ffd0b8', 'center');
     /* 站前钟 + 绿化 + 护栏 */
     O(ctx, x + 14, y + 42, 8, '#e9eef4'); O(ctx, x + 14, y + 42, 6, '#fff');
     L(ctx, x + 14, y + 42, x + 14, y + 37, INK, 1); L(ctx, x + 14, y + 42, x + 18, y + 44, INK, 1);
@@ -1541,7 +1541,7 @@
     UI.showDialog({
       title: '🚋 迂龙有轨电车 · ' + side,
       text: '两条钢轨竖着穿过街区，左右各一座雨棚站台。\n' +
-        '票价 ¥2　·　LINE 1 / AIR L1　·　下一站 中华门 ZHONGHUA　·　海滩线终点 海滩站。\n' +
+        '票价 ¥2　·　LINE 1 / AIR L1　·　下一站 落华城 LUOHUA　·　海滩线终点 海滩站。\n' +
         '道口停车杆随列车进站落下，红灯亮起；车停稳后屏蔽门与车门对齐。\n' +
         '现金 ' + U.money(d.money) + '　·　' + c.label + '　·　下一班 ' + mmss(c.countdown),
       options: [
@@ -1549,11 +1549,11 @@
           if (d.money < 2) return '差两块钱，车已经叮当开过去了。';
           Main.rideTram('beach'); return '__close';
         } },
-        { label: '🎫 买票坐一圈 · 中华门方向（¥2）', onPick: () => {
+        { label: '🎫 买票坐一圈 · 落华城方向（¥2）', onPick: () => {
           if (d.money < 2) return '差两块钱，车已经叮当开过去了。';
           d.money -= 2; d.minute += 11;
           St.change('mood', 8); St.change('knowledge', 2);
-          St.addItem('yTramTicket'); St.logMsg('在' + side + '买票，坐了一圈迂龙有轨电车 1号线 → 中华门方向');
+          St.addItem('yTramTicket'); St.logMsg('在' + side + '买票，坐了一圈迂龙有轨电车 1号线 → 落华城方向');
           PC.Audio.sfx('coin'); St.save(); UI.updateHUD();
           return '叮当——沿着钢轨慢慢走了一圈，道口杆在车后抬了起来。心情 +8，学识 +2，电车票 +1';
         } },
@@ -1562,7 +1562,7 @@
             title: '🕒 迂龙有轨 · 运行时刻',
             text: 'LINE 1 / AIR L1　·　迂龙有轨电车 1 号线\n' +
               '28 秒一轮：候车 → 进站（停车杆落下 / 红灯亮）→ 停站开门 → 关门离站 → 杆抬起。\n' +
-              '站序：景迂路 → 迂龙路（本站）→ 中华门 → 癸年路 → 爱民路 → 沁公园 → 海滩站。\n' +
+              '站序：景迂路 → 迂龙路（本站）→ 落华城 → 癸年路 → 爱民路 → 沁公园 → 海滩站。\n' +
               '票价 ¥2　·　首班 06:00　·　末班 22:40　·　左右站台均可购票上车。',
             options: [{ label: '收好', onPick: () => '__close' }]
           }), 40);

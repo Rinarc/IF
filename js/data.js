@@ -431,6 +431,15 @@
     '小区保安': ['「3 栋 502？进门直走，第二排那栋。」', '「A/B/C 座在南边，看房先去售楼处。」'],
     '看房的情侣': ['「290 万那套朝向好，470 万那套带水池。」', '「售楼处说游戏里能直接买，我们试试。」'],
     '修剪蔷薇的园丁': ['「B 座那圈蔷薇是我种的，别踩。」', '「健身区往西，水池在中间。」'],
+    /* 3.10 落华城：不说夜里好不好，只说人怎么留下来 */
+    '大排档迎宾': ['「进去坐吧，灯笼底下那几张桌子翻台最慢。」', '「天黑以后，后厨的火反而更旺。」'],
+    '挑灯的游客': ['「我手里这盏，是等天黑才买的。」', '「白天走过一趟，晚上忍不住又走一趟。」'],
+    '扛相机的老伯': ['「胶卷还剩两张，先留着。」', '「同一个机位我拍过两回，第二回没舍得按快门。」'],
+    '站口等车的人': ['「末班车还早，再站一会儿。」', '「站口能听见桥头那边的调子。」'],
+    '提荷灯的姑娘': ['「灯要等天黑再放，早了看不清。」', '「放到桥洞底下才松手。」'],
+    '书院前写生的人': ['「收了笔也不急着走。」', '「颜色要再等一等才对。」'],
+    '客栈小二': ['「楼上靠窗那间，客人总订到最晚。」', '「夜里不用叫早，没人早起。」'],
+    '看戏的老人': ['「戏台那边的班子，天黑才开嗓。」', '「我每回都坐同一张凳子。」'],
     '秦磷': ['「体育老师秦磷。四片场子归我管，想打半场？过来挑个难度。」', '「先动左手摇杆，右手那圈是过人、背运、胯下。」', '「投篮条绿区再松手，别急着甩。」', '「轮着发球，进了也别抱着球不放。」', '「打赢我，回头给你加一节自由活动课。」'],
     /* ---- 汾阳中学教师 ---- */
     '袁雪': ['「德育处在一楼，走廊里别跑，砖地滑。」', '「胸卡戴好，校徽别蹭花了。」', '「中心花园那侧是敞开的，过去可以，别踩灌木。」'],
@@ -453,9 +462,9 @@
      迂龙路 ☀17°C 下一班车 3·13·20min 天气降温记得保暖添衣 /
      道路千万条安全第一条 / 渊迂市高级人民法院 立案·判决查询 /
      PARK LAR / POLICE 保安亭 / LINE 1 AIR L1 / 票价2元 /
-     无限極人生 创造你的路 ENTRANCE / 迂龙有轨电车1号线 下一站中华门 /
+     无限極人生 创造你的路 ENTRANCE / 迂龙有轨电车1号线 下一站景迂路 /
      迂龙路地铁站 M / 迂龙大排档 三黄鸡32元 / 星降电信 /
-     ACMA机场联络线 / SI线谷园方向 S2线中华门方向 / We are hiring!
+     ACMA机场联络线 / S1线迂龙路方向 S2线落华城方向 / We are hiring!
      ================================================================ */
   Object.assign(I, {
     metroTicket: { name: '地铁单程票', price: 2, desc: '设计稿「票价 2元」· 刷卡进站', eff: { addFlag: 'metroTicket', knowledge: 1 }, tag: 'card' },
@@ -471,7 +480,7 @@
     yRegForm: { name: '立案登记表', price: 5, desc: 'Register · 渊迂市高级人民法院', eff: { knowledge: 5 }, tag: 'read' },
     yJudgement: { name: '判决查询打印件', price: 8, desc: 'Judgement · 为人民服务', eff: { knowledge: 6 }, tag: 'read' },
     yJobAd: { name: 'We are hiring! 报名表', price: 3, desc: '公司招人！广告招租', eff: { knowledge: 2, fame: 1 }, tag: 'read' },
-    yTramTicket: { name: '迂龙有轨电车 1号线票', price: 2, desc: '下一站 中华门 ZHONGHUA', eff: { mood: 3, knowledge: 1 }, tag: 'card' },
+    yTramTicket: { name: '迂龙有轨电车 1号线票', price: 2, desc: '下一站 落华城 LUOHUA', eff: { mood: 3, knowledge: 1 }, tag: 'card' },
     yAtlas: { name: '迂龙路轨交图', price: 12, desc: '迂龙南路 / 迂龙路 / 龙川路 / 迂龙北', eff: { knowledge: 9, mood: 2 }, tag: 'read' },
     /* v3.17.0 · 虚拟实体实非虚 · Virtualland 唱片音乐店 */
     vlAlbum: { name: '《我是一只小仓鼠》实体专辑', price: 58, desc: 'Virtualland Records · 豆沙包先生 · 收藏党狂喜', eff: { mood: 16, knowledge: 2 }, tag: 'music' },
@@ -503,11 +512,11 @@
     /* v3.15.4：「迂龙路 北中 · 51」就是迂龙路地铁站本身，不是单独一家到站屏店铺。
        门点在 yulong() 里改派成 type=metro，按 A 直接进站坐车；这里不再有店内场景。 */
     { id: 'y_arrival', name: '迂龙路站 · 北中 51', en: 'YULONG ROAD STATION', type: 'metro', color: '#2c5686', icon: 'metro', door: 'top', sign: '渊迂轨道交通 · 1号线 · 列车到达 ARRIVAL / TRAIN · 票价 2元', blurb: '渊迂轨道交通 1 号线迂龙路站。下沉站口、到站屏、闸机都在这一个入口，不再另设「坐地铁」。', counter: '「下一班还有两分钟，进站下楼等。」', items: ['metroTicket', 'yAtlas', 'postcard', 'newsPaper'] },
-    { id: 'y_metrooffice', name: '迂广地铁商务公司', en: 'METRO BUSINESS CO.', type: 'rent', color: '#8a7a4a', icon: 'house', door: 'top', sign: '地铁旺铺招商 · 广告投放 · 商铺经营', blurb: '玻璃门上贴着「地铁旺铺」，里面只有一张桌子和一台饮水机。', counter: '「总部在中华门，网站也行。」', items: ['lease', 'floorplan', 'yAtlas'] },
+    { id: 'y_metrooffice', name: '迂广地铁商务公司', en: 'METRO BUSINESS CO.', type: 'rent', color: '#8a7a4a', icon: 'house', door: 'top', sign: '地铁旺铺招商 · 广告投放 · 商铺经营', blurb: '玻璃门上贴着「地铁旺铺」，里面只有一张桌子和一台饮水机。', counter: '「总部在落华城，网站也行。」', items: ['lease', 'floorplan', 'yAtlas'] },
     { id: 'y_dapaidang', name: '迂龙大排档', en: 'YULONG GRAND RESTAURANT', type: 'dapaidang', color: '#a51e22', icon: 'meat', door: 'top', sign: '金龙红柱 · 重檐金字匾 · 今日爆款：迂龙三黄鸡 32元/份', blurb: '气派的中华老字号：金色琉璃重檐、两根盘龙红柱、石狮与大红灯笼。招牌上「今日爆款」四个字最大。', counter: '「三黄鸡 32，今天刚出的。」', items: ['yChicken', 'yNoodle', 'beer', 'skewer'] },
     { id: 'y_telecom', name: '星降电信', en: 'STAR TELECOM · DISPLAY ONLY', type: 'telecom', color: '#1d5b58', icon: 'phone', door: 'top', noEnter: true, sign: '办理手机号 · 更换电话卡 · 网络办理 · 仅展示不受理业务', blurb: '墙上贴满号码段，柜台上摆着一排 SIM 卡托。', counter: '「办卡还是换卡？都在这排。」', items: ['ySim', 'ySimSwap', 'phoneCase', 'screenFilm'] },
     { id: 'y_airport', name: 'ACW 机场联络线 · 迂龙路站', en: 'ACW AIRPORT CONNECTING LINE', type: 'travel', color: '#214a78', icon: 'plane', door: 'top', sign: 'ACW 机场联络线 · 1F 站厅 / 2F 双岛式站台 · T1 / T2', blurb: '整面墙是轨交图，T1、T2 两个航站楼的箭头分得很清楚。', counter: '「去机场坐这趟，别上反方向。」', items: ['yAirTicket', 'yAtlas', 'travelBook', 'postcard'] },
-    { id: 'y_sline', name: 'S1 / S2 线 站台', en: 'LINE S1 / S2', type: 'ticket', color: '#5b4fb3', icon: 'metro', door: 'top', sign: 'SI线 谷园方向列车 · S2线 中华门方向 · 列车进站', blurb: '两块屏并排：左边谷园方向，右边中华门方向，中间夹着「广告招租」。', counter: '「看清方向再上车。」', items: ['metroTicket', 'yTramTicket', 'yAtlas'] },
+    { id: 'y_sline', name: 'S1 / S2 线 站台', en: 'LINE S1 / S2', type: 'ticket', color: '#5b4fb3', icon: 'metro', door: 'top', sign: 'S1线 迂龙路方向列车 · S2线 落华城方向 · 列车进站', blurb: '两块屏并排：左边迂龙路方向，右边落华城方向，中间夹着「广告招租」。', counter: '「看清方向再上车。」', items: ['metroTicket', 'yTramTicket', 'yAtlas'] },
     { id: 'y_hiring', name: 'We are hiring! 公司招人', en: 'WE ARE HIRING', type: 'rent', color: '#a08a5b', icon: 'house', door: 'top', sign: 'We are hiring! 公司招人！ · <广告招租>', blurb: '半间屋子全是纸箱，墙上用马克笔写着 We are hiring!', counter: '「今天就能上工，日结。」', items: ['yJobAd', 'newsPaper', 'yAtlas'] },
     { id: 'y_police', name: 'POLICE 保安亭', en: 'POLICE BOX', type: 'police', color: '#3f6b8f', icon: 'key', door: 'top', sign: 'POLICE 保安亭 · 为人民服务', blurb: '小亭子只容得下一张桌子和一把椅子，窗上贴着「为人民服务」。', counter: '「问路先敲门。」', items: ['yAtlas', 'newsPaper', 'keyring'] }
   );
@@ -603,16 +612,16 @@
   Object.assign(PC.ADS, {
     Y1: { t: '迂龙路 17°C', en: 'YULONG ROAD / SUNNY', body: '下一班车 3min / 13min / 20min\n天气降温，记得保暖添衣。', tag: '站牌' },
     Y2: { t: '迂龙大排档', en: 'TODAY SPECIAL', body: '今日爆款：迂龙三黄鸡 32元/份\n客栈里边请。', tag: '大排档', coupon: 'y_dapaidang' },
-    Y3: { t: 'We are hiring!', en: '公司招人！', body: '广告招租　We are hiring!\nSI线 谷园方向 / S2线 中华门方向。', tag: '招租' },
+    Y3: { t: 'We are hiring!', en: '公司招人！', body: '广告招租　We are hiring!\nS1线 迂龙路方向 / S2线 落华城方向。', tag: '招租' },
     Y4: { t: '渊迂市高级人民法院', en: 'Register / Judgement', body: '立案 Register　判决查询 Judgement\n为人民服务。', tag: '公告' },
     Y5: { t: 'ACMA 机场联络线', en: 'AIRPORT LINK', body: '轨交图：迂龙南路 / 迂龙路 / 龙川路 / 迂龙北\nT1 · T2 航站楼　列车进站。', tag: '轨交' },
-    Y6: { t: '无限極人生', en: 'INFINITY LIVES', body: '创造你的路 ◆ 票价 2元 ◆ ENTRANCE ↑\n下一站 中华门 ZHONGHUA。', tag: '街区' }
+    Y6: { t: '无限極人生', en: 'INFINITY LIVES', body: '创造你的路 ◆ 票价 2元 ◆ ENTRANCE ↑\n下一站 落华城 LUOHUA。', tag: '街区' }
   });
   PC.SCREEN_ADS_YULONG = ['Y1', 'Y2', 'Y3', 'Y4', 'Y5', 'Y6'];
   PC.SCREEN_NAV_YULONG = [
     '↑ 迂龙路 地铁站 ENTRANCE', '→ 渊迂市渊迂中学 YUANYU HIGH SCHOOL',
     '→ 迂龙大排档 三黄鸡 32元', '→ 渊迂市高级人民法院',
-    '→ 下一站 中华门 ZHONGHUA', '→ 曙光路（1号线换乘）'
+    '→ 下一站 落华城 LUOHUA', '→ 曙光路（1号线换乘）'
   ];
   Object.assign(PC.BOARDS, {
     Y1: { t: '921 路 · 曙光路 ⇆ 景迂路', body: 'SAFE LINE　安全线\n曙光路 / 迂龙路 / 为疾路 / 景迂路 四站。' },
@@ -620,7 +629,7 @@
     Y3: { t: '迂龙地铁商务', body: '地铁旺铺　请前往总部 或访问网站\nletsgomlq.code.blpg' },
     Y4: { t: '星降电信 1L', body: '办理手机号 / 更换电话卡 / 网络办理' },
     Y5: { t: 'ACMA 机场联络线', body: '轨交图：迂龙南路 · 迂龙路 · 龙川路 · 迂龙北\nT1 赶花北航站楼 / T2 航站楼。' },
-    Y6: { t: 'S1 / S2 线', body: 'SI 线 谷园方向列车　S2 线 中华门方向\n< 广告招租 >　We are hiring! 公司招人！' }
+    Y6: { t: 'S1 / S2 线', body: 'S1 线 迂龙路方向列车　S2 线 落华城方向\n< 广告招租 >　We are hiring! 公司招人！' }
   });
   Object.assign(PC.SIGNS, {
     ySafe: { t: 'SAFE LINE · 安全线', body: '921 路站台边上那条粗线。设计稿上 SAFE 和 LINE 分开写，中间空了一格。' },
@@ -628,9 +637,9 @@
     yUnderground: { t: '⬇ 地下小吃一条街', body: '「迂龙地下通道」旁边那个圆圈里写着「地口」。\n一串斜线是往下去的楼梯，坡道尽头挂着一排小吃摊的雨棚。' },
     ySlogan: { t: '道路千万条，安全第一条', body: '「道路千万条，安全第一条。／行车不规范，亲人两行泪。」\n不是牌子，是直接漆在车道地面上的白字，被车轮磨掉了一点。' },
     yPrice: { t: '票价 2元 · 晴 17°C SUNNY', body: 'AB 1号线 / 2号线，票价 2 元。\n迂龙路今天 17 度，比曙光路暖 8 度。' },
-    yTramGate: { t: '🚋 有轨电车 · 进站口', body: '尖顶小房子的房顶是块信息屏：LINE 1 / AIR L1、票价 2元、晴 17°C SUNNY、\n下一站 中华门 ZHONGHUA、ENTRANCE ↑ 无限極人生 · 创造你的路。' },
+    yTramGate: { t: '🚋 有轨电车 · 进站口', body: '尖顶小房子的房顶是块信息屏：LINE 1 / AIR L1、票价 2元、晴 17°C SUNNY、\n下一站 落华城 LUOHUA、ENTRANCE ↑ 无限極人生 · 创造你的路。' },
     yTramPlatform: { t: '🚉 有轨电车 · 站台', body: '两条钢轨竖着穿过街区，夹在游趣和法院中间。\n站台有雨棚、长椅和黄线，轨道尽头是 XXXXX 的道口护栏。' },
-    yTram: { t: '迂龙有轨电车 1号线', body: 'YLoong AIR 1号线　下一站：中华门 ZHONGHUA\nENTRANCE ↑ 无限極人生 · 创造你的路。有轨，真的有轨。' },
+    yTram: { t: '迂龙有轨电车 1号线', body: 'YLoong AIR 1号线　下一站：落华城 LUOHUA\nENTRANCE ↑ 无限極人生 · 创造你的路。有轨，真的有轨。' },
     yEntrance: { t: 'ENTRANCE ↑', body: '无限極人生 / INFINITY LIVES　创造你的路。\n箭头朝上，指向地铁入口。' },
     yCourtSign: { t: '渊迂市高级人民法院', body: '立案 Register　判决查询 Judgement\n台阶上写着「为人民服务」，旁边是 PARK LAR 停车场。' },
     yParkLar: { t: '停车场 PARK LAR', body: '法院侧门旁的一块空地，画了几条歪歪的停车线。' },
@@ -642,13 +651,13 @@
     '大排档伙计': ['「三黄鸡 32，今日爆款，卖完就没了。」', '「客栈里边请，塑料凳随便坐。」'],
     '法院门口的法警': ['「立案在左边窗口，判决查询在右边。」', '「为人民服务。」'],
     '等 921 路的人': ['「曙光路 ⇆ 景迂路，四站，我坐了六年。」', '「降温了，记得保暖添衣。」'],
-    '举着牌子的骑手': ['「We are hiring！我举了一上午了。」', '「S2 线中华门方向，别坐反。」'],
+    '举着牌子的骑手': ['「We are hiring！我举了一上午了。」', '「S1 往迂龙路、S2 往落华城，别坐反。」'],
     '摊主': ['「地口那串斜线就是楼梯，别跑，台阶滑。」', '「蒸笼刚上，等一分钟。」'],
     '端着碗的客人': ['「地下比地面上暖，风进不来。」', '「烤串九块，别讲价。」'],
     '渊迂中学值日生': ['「地上那支大箭头就是我们学校指路牌。」', '「汾阳中学在曙光路，别走错。」'],
     '渊迂中学的同学': ['「YUANYU HIGH SCHOOL，我们这所。」', '「市交巡体中心往南中——括号里就这么写的。」'],
     '等车的中学生': ['「屏蔽门开了再上，别挤。」', '「1 号线两站到迂龙路。」'],
-    '看手机的乘客': ['「车厢里信号居然还行。」', '「下一站中华门，屏上滚了三遍了。」'],
+    '看手机的乘客': ['「车厢里信号居然还行。」', '「下一站落华城，屏上滚了三遍了。」'],
     '小区保安': ['「3 栋 502？进门直走，第二排那栋。」', '「A/B/C 座在南边，看房先去售楼处。」'],
     '看房的情侣': ['「两居朝南，顶层复式能看见整条曙光路。」', '「别墅还带泳池和车库。」'],
     '修剪蔷薇的园丁': ['「B 座那圈蔷薇是我种的，别踩。」', '「健身区往西，水池在中间。」']
@@ -662,12 +671,17 @@
     beach_hook_west: { t: '📖 海滩线 · 西滩锚点', body: '剧情预留位：排球网旁的空滩。' }
   });
 
-  /* 地铁线路表：从任一街区进站都能选，票价 ¥2 */
+  /* 3.9 地铁线路图：S1 到迂龙路、S2 到落华城，1 号线在曙光路与迂龙路之间来回。
+     每条线自己带方向，不再靠「2 号线硬编码」判断能不能到落华城。票价 ¥2 */
   PC.METRO_LINES = [
-    { id: 'l1', no: '1 号线', name: '1 号线 · 迂龙路方向', en: 'LINE 1 / AB', car: '#4fb8a8', mins: 6, note: '经 迂龙南路 → 迂龙路，下一站 中华门' },
-    { id: 'l2', no: '2 号线', name: '2 号线 · 中华门方向', en: 'LINE 2', car: '#5b4fb3', mins: 8, note: '停站多一点，但座位多' },
-    { id: 's1', no: 'S1 线', name: 'S1 线 · 谷园方向', en: 'LINE S1', car: '#d99b1f', mins: 5, note: '《谷园 晨楼东》接续，快车' },
-    { id: 'tram', no: '有轨电车', name: '迂龙有轨电车 1 号线', en: 'YLoong AIR 1L', car: '#e2564d', mins: 11, note: '地面线，能看一路的街景，票价也是 2 元' }
+    { id: 'l1', no: '1 号线', name: '1 号线 · 曙光路 ⇄ 迂龙路', en: 'LINE 1 / AB', car: '#4fb8a8', mins: 6,
+      note: '经 迂龙南路，曙光路 ⇄ 迂龙路' },
+    { id: 's1', no: 'S1 线', name: 'S1 线 · 迂龙路方向', en: 'LINE S1', car: '#2f6fd0', mins: 5,
+      note: '市域快线 · 落华城 / 曙光路 → 迂龙路' },
+    { id: 's2', no: 'S2 线', name: 'S2 线 · 落华城方向', en: 'LINE S2', car: '#d8412f', mins: 7,
+      note: '市域快线 · 迂龙路 / 曙光路 → 落华城，红灯长廊那站' },
+    { id: 'tram', no: '有轨电车', name: '迂龙有轨电车 1 号线', en: 'YLoong AIR 1L', car: '#e2564d', mins: 11,
+      note: '地面线，能看一路的街景，票价也是 2 元' }
   ];
 
   /* ================================================================

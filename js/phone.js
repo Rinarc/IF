@@ -1205,6 +1205,9 @@
       if (!d.phone) d.phone = {};
       if (!Array.isArray(d.phone.sms)) d.phone.sms = [];
       localStorage.setItem(SAVE_KEY, JSON.stringify(d));
+      /* 内存里也立刻换成导入的这份：导入到 reload 之间若撞上自动存档
+         （極刻发帖 / 位置记录），不会再把旧进度写回去覆盖掉刚导入的数据 */
+      try { St.data = d; } catch (e) { }
       if (PC.SaveTransfer) PC.SaveTransfer.restore(o.extras);
     } catch (e) { PC.UI.toast('这台设备存不下（空间不足）'); PC.Audio.sfx('error'); return false; }
     PC.UI.toast((label || '导入') + '成功，正在重新进入街区…');

@@ -1002,7 +1002,9 @@
     const f = F(), g = guide();
     /* 剧情播放中 / 回想开着 / 通关后都不挂指引条 */
     const hide = f.done || ui.open || !$('vlRecap').classList.contains('hidden') ||
-      !!(PC.UI && PC.UI.isOpen && PC.UI.isOpen());
+      !!(PC.UI && PC.UI.isOpen && PC.UI.isOpen()) ||
+      /* 3.7：逛落华城各家店内时收起「下一步去哪」，别把别条街的指引带进屋里 */
+      !!(PC.Main && PC.Main.scene && PC.Main.scene.indoor);
     if (hide) { if (!bar.classList.contains('hidden')) bar.classList.add('hidden'); return; }
     const key = g.title + '|' + g.where + '|' + g.how + '|' + g.point;
     if (key !== guideCache) {

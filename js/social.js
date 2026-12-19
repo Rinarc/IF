@@ -105,10 +105,12 @@
     '{weather}，{temp}°C，{place}的影子拉得很长。',
     '刚发现{shop}和{shop2}其实是同一条街的两头，走{num}分钟。',
     '{person}在{place}拍照，我顺手让了个位置。',
-    '今天的{item}比昨天的好一点，也可能是我{mood}。'
+    '今天的{item}比昨天的好一点，也可能是我{mood}。',
+    '天刚擦黑，{place}先亮了一盏，{person}把脚步放慢了。',
+    '有人把音量调小了，说等灯全亮再听。'
   ];
   const QUOTES = ['慢慢来', '就等一小会儿', '别急，两分钟', '走这边', '明天再说', '还是老样子', '先下后上'];
-  const QUOTES2 = ['车门关上的提示音', '卷帘门拉下来的声音', '一声自行车铃', '一串钥匙响', '广播里的站名'];
+  const QUOTES2 = ['车门关上的提示音', '卷帘门拉下来的声音', '一声自行车铃', '一串钥匙响', '广播里的站名', '桥头收录机换的那支前奏', '灯市合闸的一声轻响'];
 
   /* 世界播报：读真实状态填空 */
   const WORLD = [
@@ -119,7 +121,8 @@
     '【回收】街上回收价今天按声望 Lv.{fame} 结算，空易拉罐 ¥3、纸箱 ¥5，攒着能换一顿饭。',
     '【房价】{estate}。售楼处的沙盘灯又亮了一整天。',
     '【街区】{place}此刻{people}比较多，{shop}的灯还亮着。',
-    '【配乐】{place}现在放的是《{music}》，路过可以站一会儿再走。',
+    '【配乐】{place}这会儿换了一支《{music}》，桥头有人把脚步放慢了。',
+    '【灯市】更鼓一过，{place}那排灯笼就该合闸了。今晚风小，{person}没急着回去。',
     '【播报】{day} {time}，{place}没发生什么大事，这本身就挺好。',
     '【提示】{line} 单程票 ¥2，出站回收。别把票带回家当书签。'
   ];
@@ -209,7 +212,7 @@
       coat: Math.random() < .5 ? '裹紧' : '脱下来搭手上',
       time: St.timeStr(), day: 'D' + d.day, num: ri(2, 19), num2: ri(20, 90),
       quote: pick(QUOTES), quote2: pick(QUOTES2), music: musicName(),
-      line: pick(['1 号线', 'S1 往 T1 / T2', 'S2 往中华门', 'ACW 机场联络线', '迂龙有轨电车 1 号线']),
+      line: pick(['1 号线', 'S1 往迂龙路', 'S2 往落华城', 'ACW 机场联络线', '迂龙有轨电车 1 号线']),
       trainState, doorState, bank: U.money(d.bank || 0),
       interest: U.money(Math.max(1, Math.floor((d.bank || 0) * .015))),
       fame: PC.Fame ? PC.Fame.level(d) : Math.round(d.fame || 0),
@@ -262,7 +265,7 @@
     const shopHit = SHOPS.find(x => text.indexOf(x) >= 0);
     const itemHit = ITEMS.find(x => text.indexOf(x) >= 0);
     const placeHit = PLACES.find(x => text.indexOf(x) >= 0);
-    const lineHit = ['1 号线', 'S1 往 T1 / T2', 'S2 往中华门', 'ACW 机场联络线', '迂龙有轨电车 1 号线']
+    const lineHit = ['1 号线', 'S1 往迂龙路', 'S2 往落华城', 'ACW 机场联络线', '迂龙有轨电车 1 号线']
       .find(x => text.indexOf(x) >= 0 || text.indexOf(x.slice(0, 2)) >= 0);
     const wx = text.match(/→\s*([^\s，,。]+)/);
     if (shopHit) v.shop = shopHit;

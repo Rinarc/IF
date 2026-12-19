@@ -1348,7 +1348,7 @@
     D.text(ctx, '路面 ' + (St.isRain() ? '湿滑' : '正常'), wx, by + 47, 6, PALE);
     // 底部一行「路」：滚动的线路信息
     D.rect(ctx, bx + 2, by + bh - 13, bw - 4, 11, '#1b1c3a');
-    const route = '921 路　曙光路 ⇆ 迂龙路 ⇆ 为疾路 ⇆ 景迂路　◆　下一站 中华门 ZHONGHUA　◆　';
+    const route = '921 路　曙光路 ⇆ 迂龙路 ⇆ 为疾路 ⇆ 景迂路　◆　下一站 落华城 LUOHUA　◆　';
     ctx.save(); ctx.beginPath(); ctx.rect(bx + 4, by + bh - 12, bw - 8, 9); ctx.clip();
     ctx.font = '7px "Courier New","WenQuanYi Micro Hei",monospace';
     const rw = Math.max(160, ctx.measureText(route).width);

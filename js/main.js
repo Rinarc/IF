@@ -122,9 +122,11 @@
   }
 
   let districtFrom = 'street';   // 当前所属街区：从店铺 / 地铁站出来该回哪
+  let lhZoom = 1.5;   /* 3.9 落华城远近镜头：1.5 看整条街，2 细看 */
   function goDistrict(id, pos) {
     id = id || 'street';
     scene = W.build(id);
+    if (scene.id === 'luohua' || scene.id.indexOf('lh:') === 0) scene.zoom = lhZoom;
     player = E.createPlayer(scene);
     if (pos) { player.x = pos.x; player.y = pos.y; }
     districtFrom = id;
@@ -146,17 +148,20 @@
   function setScene(id, opts) {
     returnPos = { x: player.x, y: player.y };
     scene = W.build(id, opts);
+    if (scene.id === 'luohua' || scene.id.indexOf('lh:') === 0) scene.zoom = lhZoom;
     player = E.createPlayer(scene);
     camSnap = true;
     if (opts && opts.spawn) { player.x = opts.spawn.x; player.y = opts.spawn.y; }
     t.night = St.isNight();
     // 进店是叮咚门铃，去地铁 / 校园 / 公园是转场音
-    PC.Audio.sfx(id.indexOf('shop:') === 0 ? 'doorBell' : 'scene');
+    PC.Audio.sfx(id.indexOf('shop:') === 0 || id.indexOf('lh:') === 0 ? 'doorBell' : 'scene');
     savePos();
     PC.Music.update(musicKey(scene.id), t.night, St.weather().id);
     /* 3.2 大版本：任何进店方式都走一遍欢迎演出（门铃之上的氛围层） */
     if (id.indexOf('shop:') === 0 && PC.ShopInterior && PC.ShopInterior.onEnter)
       PC.ShopInterior.onEnter(id.slice(5));
+    /* 3.7 落华城店内：进店欢迎演出（门铃之上的氛围层） */
+    if (id.indexOf('lh:') === 0 && PC.LuohuaIndoor) PC.LuohuaIndoor.onEnter(id);
     if (id === 'beach' && PC.Beach && PC.Beach.onEnter) PC.Beach.onEnter();
     if (PC.Story && PC.Story.onEnterScene) PC.Story.onEnterScene(id);
     if (PC.VLStory && PC.VLStory.onEnterScene) PC.VLStory.onEnterScene(id);
@@ -185,7 +190,8 @@
   const STATION_EXIT = {
     street: { x: 7 * C.TILE, y: 18 * C.TILE },
     yulong: { x: 12 * C.TILE, y: 47 * C.TILE },
-    beach:  { x: 84 * C.TILE + 8, y: 28 * C.TILE + 8 }
+    beach:  { x: 84 * C.TILE + 8, y: 28 * C.TILE + 8 },
+    luohua: { x: 12 * C.TILE + 8, y: 28 * C.TILE + 8 }
   };
   /* 海滩线：只在「迂龙路有轨电车站台」和「海滩站」出现，不进地铁选线表，
      所以去海滩必须真的坐这班地面有轨电车。 */
@@ -224,16 +230,17 @@
     St.save(); UI.updateHUD();
   }
   function enterMetro() {
-    rideFrom = (scene.id === 'street' || scene.id === 'yulong') ? scene.id : districtFrom;
+    rideFrom = (scene.id === 'street' || scene.id === 'yulong' || scene.id === 'luohua') ? scene.id : districtFrom;
     setScene('metro');
-    UI.toast(rideFrom === 'street' ? '走下曙光路站的楼梯 · 去站台按 A 上车' : '走下迂龙路地铁站的楼梯 · 去站台按 A 上车');
-    St.logMsg('进入 ' + (rideFrom === 'street' ? '曙光路站' : '迂龙路站') + ' · 1号线站台');
+    UI.toast(rideFrom === 'street' ? '走下曙光路站的楼梯 · 去站台按 A 上车'
+      : rideFrom === 'luohua' ? '走下落华城站的楼梯 · 去站台按 A 上车' : '走下迂龙路站的楼梯 · 去站台按 A 上车');
+    St.logMsg('进入 ' + (rideFrom === 'street' ? '曙光路站' : rideFrom === 'luohua' ? '落华城站' : '迂龙路站') + ' · 站厅');
   }
   function ticketDialog() {
     const d = St.d();
     UI.showDialog({
       title: '🎫 自动售票机 · 票价 2 元',
-      text: '设计稿右上角写着「票价 2元」。\nAB 1号线 / 2号线、S1 谷园方向、S2 中华门方向，还有迂龙有轨电车 1 号线。\n现金 ' + U.money(d.money) + (d.flags.metroTicket ? '　✓ 已购票' : ''),
+      text: '设计稿右上角写着「票价 2元」。\n线路图：S1 → 迂龙路　S2 → 落华城　1 号线 ⇄ 曙光路 / 迂龙路，还有迂龙有轨电车 1 号线。\n现金 ' + U.money(d.money) + (d.flags.metroTicket ? '　✓ 已购票' : ''),
       options: [
         { label: '买一张单程票 ¥2', onPick: () => {
           if (d.money < 2) return '零钱不够，机器亮了一下又灭了。';
@@ -243,23 +250,37 @@
         } },
         { label: '看看轨交图', onPick: () => {
           St.change('knowledge', 2);
-          return '迂龙南路 → 迂龙路 → 龙川路 → 迂龙北 → T1 / T2 航站楼。学识 +2';
+          return 'S1 → 迂龙路　S2 → 落华城　1 号线：曙光路 ⇄ 迂龙南路 ⇄ 迂龙路。\n机场联络线：迂龙南路 → 迂龙路 → 龙川路 → 迂龙北 → T1 / T2。学识 +2';
         } },
         { label: '查余额', onPick: () => '现金 ' + U.money(d.money) + '，账户 ' + U.money(d.bank || 0) + '。' }
       ]
     });
   }
+  /* 3.9 站厅线路图：每条线写明终点，S1 到迂龙路、S2 到落华城，
+     反向坐同一条线回程，不再有「出了庙门回迂龙路」这种跨街传送。 */
+  const DEST_CN = { street: '曙光路', yulong: '迂龙路', luohua: '落华城', beach: '海滩站' };
+  function lineDest(L, from) {
+    if (L.id === 's2') return from === 'luohua' ? 'yulong' : 'luohua';
+    if (L.id === 's1') return from === 'yulong' ? 'street' : 'yulong';
+    if (L.id === 'l1') return from === 'street' ? 'yulong' : 'street';
+    if (L.id === 'tram') return from === 'beach' ? 'yulong' : 'beach';
+    return 'yulong';
+  }
   function chooseLine() {
-    const to = rideFrom === 'street' ? 'yulong' : 'street';
     const lines = PC.METRO_LINES || [];
-    const opts = lines.map(L => ({
-      label: L.name + '　' + L.mins + '分钟 · ¥2',
-      onPick: () => { board(L, to); }
-    }));
+    const opts = lines.map(L => {
+      const to = lineDest(L, rideFrom);
+      return {
+        label: L.no + '　→ ' + DEST_CN[to] + '　' + L.mins + '分钟 · ¥2',
+        onPick: () => board(L, to)
+      };
+    });
     opts.push({ label: '先不上车，再逛会儿站', onPick: () => null });
     UI.showDialog({
-      title: '🚇 1号线站台 · 请选择线路',
-      text: '当前站：' + (rideFrom === 'street' ? '曙光路站' : '迂龙路站') + '　→　目的地：' + (to === 'yulong' ? '迂龙路' : '曙光路') + '\n' +
+      title: '🚇 站厅线路图 · 请选择线路',
+      text: '当前站：' + (DEST_CN[rideFrom] || '曙光路') + '站\n' +
+        '线路图：S1 → 迂龙路　S2 → 落华城　1 号线 ⇄ 曙光路 / 迂龙路\n' +
+        '有轨电车 1 号线只在地面站台开往海滩站。\n' +
         '站台广播：「道路千万条，安全第一条，请先下后上。」\n票价 2 元，进站后可刷票或现金。',
       options: opts
     });
@@ -278,12 +299,12 @@
     d.minute += L.mins;                       // 车程按游戏时间推进
     while (d.minute >= 1440) St.newDay();
     St.change('mood', 2);
-    St.logMsg('搭乘 ' + L.name + '　' + L.note + '　→ ' + (to === 'yulong' ? '迂龙路' : '曙光路'));
+    St.logMsg('搭乘 ' + L.name + '　' + L.note + '　→ ' + (DEST_CN[to] || '曙光路'));
     PC.Audio.sfx('doorBell');
     UI.closeDialog();
     setScene('train', { name: L.name, en: L.en, car: L.car, to, mins: L.mins, note: L.note });
     districtFrom = to;                        // 到站后属于另一个街区
-    rideSecs = L.id === 'tram' ? 10 : L.id === 's1' ? 6.5 : 9;
+    rideSecs = L.id === 'tram' ? 10 : L.id === 's1' ? 6.5 : L.id === 's2' ? 8 : 9;
     arriveAt = performance.now() + rideSecs * 1000;
     arriveHinted = false;
     if (PC.MetroRide) PC.MetroRide.begin(Object.assign({}, L, {
@@ -302,10 +323,12 @@
     d.flags.rodeMetro = true;
     St.change('knowledge', 1);
     St.logMsg('列车到站：' + (to === 'yulong' ? '迂龙路 · YULONG ROAD'
-      : to === 'beach' ? '海滩站 · HAITAN BEACH' : '曙光路 · SHUGUANG LU'));
+      : to === 'beach' ? '海滩站 · HAITAN BEACH'
+      : to === 'luohua' ? '落华城 · LUOHUA CITY' : to === 'beach' ? '海滩站 · HAITAN' : '曙光路 · SHUGUANG LU'));
     PC.Audio.sfx('scene');
     UI.toast(to === 'yulong' ? '🚉 迂龙路到了 · 17°C 晴，比曙光路暖 8 度'
       : to === 'beach' ? '🚉 海滩站到了 · 左边是海，右边是滩，最右边是电车站'
+      : to === 'luohua' ? '🚉 落华城到了 · 出站的人往东走得很慢，按 V 切换镜头'
       : '🚉 曙光路站到了 · 9°C 的风还在');
     St.save(); UI.updateHUD();
   }
@@ -420,8 +443,8 @@
     UI.showDialog({
       title: '🚋 有轨电车 · 进站口（房顶信息屏）',
       text: '尖顶小房子的房顶是块会滚的屏：\n' +
-        'LINE 1 / AIR L1　◆　票价 2元　◆　晴 17°C SUNNY　◆　下一站 中华门 ZHONGHUA　◆　ENTRANCE ↑\n\n' +
-        '房身里列着 景迂路 / 中华门 / 癸年路 / 爱民路 / 沁公园，\n底下是「迂龙有轨 YLoong AIR」和三个 ✓ 下一站 中华门。',
+        'LINE 1 / AIR L1　◆　票价 2元　◆　晴 17°C SUNNY　◆　下一站 落华城 LUOHUA　◆　ENTRANCE ↑\n\n' +
+        '房身里列着 景迂路 / 落华城 / 癸年路 / 爱民路 / 沁公园，\n底下是「迂龙有轨 YLoong AIR」和三个 ✓ 下一站 落华城。',
       options: [
         { label: '顺着 ENTRANCE 走到站台', onPick: () => { teleport(78 * C.TILE, 39 * C.TILE); return '沿着轨道边的雨棚走到了站台。'; } },
         { label: '拍下房顶信息屏', onPick: () => { St.addItem('postcard'); St.change('mood', 2); return '明信片 +1，心情 +2'; } },
@@ -435,7 +458,7 @@
       title: '🚉 有轨电车 · 站台',
       text: '两条钢轨竖着穿过街区，夹在游趣和法院中间。\n' +
         '站台有雨棚、长椅、黄线和站牌，轨道尽头是 XXXXX 的道口护栏。\n' +
-        '下一站 中华门 ZHONGHUA　·　票价 2 元。\n' +
+        '下一站 落华城 LUOHUA　·　票价 2 元。\n' +
         '◆ 新增终点：海滩站 HAITAN（左边是海，右边是滩，最右边是本站）。只有这班地面线能到。',
       options: [
         { label: '🚋 坐 1 号线去 海滩站（¥2 · 11 分钟）', onPick: () => { rideTram('beach'); return null; } },
@@ -463,7 +486,7 @@
         '现金 ' + U.money(d.money) + (d.flags.rodeBeachTram ? '　✓ 已坐过海滩线' : ''),
       options: [
         { label: '🚋 坐回 迂龙路（¥2 · 11 分钟）', onPick: () => { rideTram('yulong'); return null; } },
-        { label: '看看时刻表与钢轨', onPick: () => { St.change('knowledge', 2); return '迂龙路 11 min / 中华门 18 min / 末班 22:40。钢轨是真的有轨。学识 +2'; } },
+        { label: '看看时刻表与钢轨', onPick: () => { St.change('knowledge', 2); return '迂龙路 11 min / 落华城 18 min / 末班 22:40。钢轨是真的有轨。学识 +2'; } },
         { label: '拍下站名牌', onPick: () => { St.addItem('postcard'); St.change('mood', 3); return '明信片 +1，心情 +3'; } }
       ]
     });
@@ -644,6 +667,10 @@
       const tx = was === 'shop:y_paynow' ? 56 : 30;
       goDistrict('yulong', { x: tx * C.TILE, y: 15 * C.TILE });
       UI.toast('出了店，回到迂龙路'); PC.Audio.sfx('exit'); St.save(); return;
+    }
+    /* 3.7：出落华城店内，回到街上对应那家店门口 */
+    if (was.indexOf('lh:') === 0 && PC.LuohuaIndoor) {
+      PC.LuohuaIndoor.exit(was.slice(3)); return;
     }
     /* v3.18.0：出试衣间回霍尔德比 1F；出理发店回迂龙路涂鸦墙那面 */
     if (was === 'fitting') {
@@ -940,6 +967,42 @@
         fadeTo(() => { setScene('wardrobe:1'); UI.toast('出了试衣间 · 回到霍尔德比 1F'); });
         break;
       case 'homeEs5': PC.YulongV315.homeEs5(); break;
+      /* 3.3 街区 + 3.7 落华城各家店内 */
+      case 'lhBooth':   if (PC.LuohuaIndoor) PC.LuohuaIndoor.boothMenu(pt);
+                        else if (PC.LuohuaCity) PC.LuohuaCity.buy(pt); break;
+      case 'lhiLook':   if (PC.LuohuaIndoor) PC.LuohuaIndoor.look(pt); break;
+      case 'lhiExit':   if (PC.LuohuaIndoor) PC.LuohuaIndoor.exit(pt.key); break;
+      case 'lhEnter': if (PC.LuohuaIndoor) PC.LuohuaIndoor.enter(pt.key); break;
+      case 'lhSoon': {
+        /* 老存档里残留的「店内待启」点：也能进店，不弹过期说明 */
+        const k = PC.LuohuaIndoor && PC.LuohuaIndoor.SOON_MAP[pt.label];
+        if (k) PC.LuohuaIndoor.enter(k);
+        else dialogFor('🏮 落华城', (pt.label || '这间店') + '\n\n推门进去慢慢逛吧。', []);
+        break;
+      }
+      case 'lhStage': {
+        if (PC.Audio) PC.Audio.sfx('click');
+        dialogFor(pt.id === 'lhStage2' ? '🎭 庙会戏台' : '🎭 街头艺人演出舞台',
+          '红绸幕拉开，锣鼓点一起，台下就围了三层人。\n台角摆着脸谱、皮影和一架旧留声机，檐下灯笼跟着鼓点轻轻晃。',
+          [{ label: '站着看完整段', onPick: () => { St.change('mood', 5); St.change('knowledge', 2); return '看完一段，心情 +5 / 学识 +2'; } },
+           { label: '往台前挤一挤', onPick: () => { St.change('mood', 3); return '挤到第一排，灯笼就在头顶。心情 +3'; } }]);
+        break;
+      }
+      case 'lhWish': {
+        if (PC.Audio) PC.Audio.sfx('click');
+        dialogFor('🏮 放一盏河灯',
+          '久稻河面上已经飘着几十盏荷灯，纸瓣被烛光映成暖橘色。\n石阶上摆着没点的灯，旁边有人闭着眼在许愿。',
+          [{ label: '放一盏，许个愿', onPick: () => { St.change('mood', 6); St.logMsg('在落华城久稻河边放了一盏荷灯'); return '灯顺水漂远了。心情 +6'; } },
+           { label: '看别人放灯', onPick: () => { St.change('mood', 3); return '看了好一会儿。心情 +3'; } }]);
+        break;
+      }
+      case 'lhMetro': enterMetro(); break;
+      case 'lhGateOut': {
+        /* 老存档残留的旧点：城门里外都是落华城，去迂龙路要坐地铁 */
+        dialogFor('🏮 落华城门', '城门里外都属落华城，没有穿门过街的传送。\n去迂龙路请到落华城站：S1 线（迂龙路方向）或 1 号线。', []);
+        break;
+      }
+      case 'lhArrive': if (PC.LuohuaCity) PC.LuohuaCity.arrive(); break;
       case 'siLook':  if (PC.ShopInterior) PC.ShopInterior.look(pt); break;
       case 'counter': UI.openShop(scene.shop ? scene.shop.id : 'mart'); break;
       case 'exit': exitScene(); break;
@@ -1156,6 +1219,14 @@
     if (e.key === 'n' || e.key === 'N') { e.preventDefault(); PC.Phone.gotoMusic(); }
     if (e.key === 'p' || e.key === 'P') { e.preventDefault(); UI.togglePhone(); }
     if (e.key === 't' || e.key === 'T') { e.preventDefault(); UI.togglePlay(); }
+    if (e.key === 'v' || e.key === 'V') {
+      e.preventDefault();
+      if (scene.id === 'luohua' || scene.id.indexOf('lh:') === 0) {
+        lhZoom = lhZoom === 1.5 ? 2 : 1.5;
+        scene.zoom = lhZoom;
+        UI.toast(lhZoom === 2 ? '🔍 镜头拉近 · 再按 V 看整条街' : '🏮 镜头拉远 · 再按 V 细看');
+      } else UI.toast('到落华城可按 V 切换远近镜头');
+    }
     if (e.key === 'D') UI.openLog();
   });
   window.addEventListener('keyup', e => {
@@ -1183,7 +1254,14 @@
   let vig = null, vigKey = '';
   function overlay() {
     const w = St.weather();
-    if (St.isNight()) { ctx.fillStyle = 'rgba(11,16,48,.46)'; ctx.fillRect(0, 0, C.VIEW_W, C.VIEW_H); }
+    if (St.isNight()) {
+      const isLH = scene && (scene.id === 'luohua' || scene.id.indexOf('lh:') === 0);
+      /* 古镇与店内夜色稍淡，留给灯笼与窗光自己发亮 */
+      ctx.fillStyle = isLH ? 'rgba(11,16,48,.30)' : 'rgba(11,16,48,.46)';
+      ctx.fillRect(0, 0, C.VIEW_W, C.VIEW_H);
+      if (scene && scene.id === 'luohua' && PC.LuohuaCity && PC.LuohuaCity.nightOverlay)
+        PC.LuohuaCity.nightOverlay(ctx, cam, t, scene.zoom || 1, scene);
+    }
     if (w.tint) { ctx.fillStyle = w.tint; ctx.fillRect(0, 0, C.VIEW_W, C.VIEW_H); }
     /* v3.18.13 四季：飘雪 / 落叶纷飞 / 花瓣 / 热浪，季节 tint 也在这里 */
     if (PC.Seasons) PC.Seasons.drawOverlay(ctx, t, C.VIEW_W, C.VIEW_H, scene);
@@ -1214,7 +1292,8 @@
       if (t.arrived && !arriveHinted) {
         arriveHinted = true;
         const to = (scene.ride && scene.ride.to) === 'yulong' ? '迂龙路'
-                 : (scene.ride && scene.ride.to) === 'beach' ? '海滩站' : '曙光路站';
+                 : (scene.ride && scene.ride.to) === 'beach' ? '海滩站'
+                 : (scene.ride && scene.ride.to) === 'luohua' ? '落华城' : '曙光路站';
         UI.toast('🚉 ' + to + ' 到了 · 车门已开，走到车门按 A 下车');
         PC.Audio.sfx('ok');
         St.logMsg('列车进站：' + to + ' · 请先下后上');
@@ -1334,7 +1413,7 @@
   PC.Main = {
     get scene() { return scene; }, get player() { return player; },
     get cam() { return cam; },   /* v3.18.20 镜头缓动：方便调试 / 验证镜头是否跟上 */
-    teleport, goStreet, goDistrict, setScene, enterShop, exitScene, interact, goHome, walkHome, leaveHome,
+    teleport, goStreet, goDistrict, setScene, enterShop, exitScene, interact, dispatch, goHome, walkHome, leaveHome,
     enterMetro, chooseLine, board, alight, forceArrive, ticketDialog, underpassTeleport,
     rideTram, beachTramDialog, tramGateDialog, tramPlatformDialog, screenYDialog,
     estateDialog, estateGymDialog, estatePondDialog, aptDoorDialog, villaDoorDialog,

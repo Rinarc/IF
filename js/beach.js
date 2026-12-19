@@ -340,7 +340,7 @@
         R(2, 34, w - 4, 50, night ? '#1a2440' : '#e8e2d0');
         FR(2, 34, w - 4, 50, '#8a8a9e', 1);
         TXT('时刻表 / TIMETABLE', 7, 46, 6, night ? '#ffd25a' : '#2a2a5e', 'left', true);
-        const rows = ['迂龙路 11min', '中华门 18min', '末班 22:40'];
+        const rows = ['迂龙路 11min', '落华城 18min', '末班 22:40'];
         rows.forEach((r, i) => TXT(r, 7, 58 + i * 9, 7, night ? '#cfe0f5' : '#4a4a5e'));
         break;
       }

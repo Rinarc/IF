@@ -78,7 +78,29 @@
       motion: 'dust', accent: '#d99b1f', line: '#fff0c4' },
     salon: { n: '转角理发店', amb: '转灯柱在门口转，镜台前一排吹风机，地上落着几缕碎发。',
       clerk: ['想剪什么样？', '色卡在镜台边。', '剪过的款式以后免费改。'],
-      motion: 'dust', accent: '#4fb8a8', line: '#d9f7ee' }
+      motion: 'dust', accent: '#4fb8a8', line: '#d9f7ee' },
+    /* ===== 迂龙路 · 第二张设计稿那批店的店内氛围 ===== */
+    snackstreet: { n: '小吃一条街', amb: '十几家摊子连成一排，蒸笼的白气把招牌熏得发黄。',
+      clerk: ['先吃后付，别跑就行。', '炒面要等三分钟。', '蒸笼刚上汽，小心烫。'],
+      motion: 'steam', accent: '#ffd25a', line: '#fff0c4' },
+    netbar: { n: '星晨网吧', amb: '一排屏幕全亮着，键盘声连成一片，门口贴着「未满 18 禁止上网」。',
+      clerk: ['开机按左边那个键，别按电源。', 'VIP 区在里排。', '饮料别放主机上。'],
+      motion: 'neon', accent: '#7fe0c8', line: '#d8f4f0' },
+    ticket: { n: 'S1 / S2 站台', amb: '两块到站屏并排，左边迂龙路方向、右边落华城方向，中间夹着广告招租。',
+      clerk: ['看清方向再上车。', '下一班还有两分钟。', '票价两块，闸机在前头。'],
+      motion: 'screen', accent: '#4fb8a8', line: '#d8f4f0' },
+    court: { n: '渊迂市高级人民法院', amb: '台阶很高，门厅里挂着「为人民服务」，说话都不自觉放轻了。',
+      clerk: ['材料带齐了吗？表格在左边。', '立案在 1 号窗，查询在 2 号。', '叫号屏刚跳了一号。'],
+      motion: 'dust', accent: '#c9b89c', line: '#f0e8cc' },
+    dapaidang: { n: '迂龙大排档', amb: '金龙红柱、重檐金字匾，大红灯笼底下后厨的火一直没停。',
+      clerk: ['三黄鸡 32，今天刚出的。', '里边请，楼上还有座。', '灯笼底下那桌刚空。'],
+      motion: 'flame', accent: '#ffb46a', line: '#ffe3c9' },
+    telecom: { n: '星降电信', amb: '墙上贴满号码段，柜台上摆着一排 SIM 卡托，只展示不受理业务。',
+      clerk: ['办卡还是换卡？都在这排。', '号段表在墙上。', '仅展示，今天不办业务。'],
+      motion: 'screen', accent: '#4fb8a8', line: '#d9f7ee' },
+    police: { n: 'POLICE 保安亭', amb: '小亭子只容得下一张桌子和一把椅子，窗上贴着「为人民服务」。',
+      clerk: ['问路先敲门。', '地图册在桌上，自己翻。', '这条街夜里也亮着灯。'],
+      motion: 'dust', accent: '#7fa8e8', line: '#d9ecff' }
   };
 
   /* ---------------- 每类店的 3 个「细看」点 ---------------- */
@@ -244,6 +266,63 @@
         acts: [A('看它转一圈', 'mood', 3, '看着看着有点困。'), A('找那块手写字', 'knowledge', 2, '是旧涂鸦留下的。'), A('数颜色', 'mood', 2, '红蓝白，三色。')] },
       { label: '洗头区', title: '躺椅与温水声', text: '两张躺椅、一排瓶子，地上落着几缕碎发，水里有一点薄荷味。', art: 'water',
         acts: [A('试一下水温', 'stamina', 3, '刚刚好。'), A('闻闻瓶子', 'mood', 3, '薄荷味很清。'), A('把碎发扫开', 'mood', 2, '顺手的事。')] }
+    ],
+    /* ===== 迂龙路 · 第二张设计稿那批店的 3 个细看点 ===== */
+    snackstreet: [
+      { label: '蒸笼摊', title: '白气把招牌熏黄的那摊', text: '三层竹蒸笼摞着，盖子一掀白气扑上来，摊位木牌上写着先吃后付，价签被油浸得发亮。', art: 'steam',
+        acts: [A('凑近看揭盖', 'mood', 4, '白气扑了一脸。'), A('数蒸笼层数', 'knowledge', 2, '三层，最上层刚熟。'), A('闻一下', 'stamina', 3, '肚子很诚实地叫了。')] },
+      { label: '烤串炉', title: '炭火上翻面的串子', text: '长条炉上一排串子，摊主翻面的手很快，铁网边搁着辣椒粉和一把竹签。', art: 'flame',
+        acts: [A('看火苗窜一下', 'mood', 3, '炭星子往上飘。'), A('数串子', 'knowledge', 2, '十八串，刚翻过面。'), A('闻孜然味', 'stamina', 3, '香得走不动。')] },
+      { label: '炒面锅', title: '颠得哐哐响的大锅', text: '铁锅在灶上颠，面条划出一道弧，旁边码着一次性碗和几瓶调料。', art: 'desk',
+        acts: [A('看颠勺', 'knowledge', 3, '手腕这么一抖就行。'), A('等三分钟', 'mood', 3, '等到了刚出锅那份。'), A('拿个碗', 'mood', 2, '先拿着，逛完再装。')] }
+    ],
+    netbar: [
+      { label: '连排机位', title: '六台全亮着的屏幕', text: '两排机位，键盘声连成一片，椅背都搭着外套，屏幕里各停在不同画面。', art: 'screen',
+        acts: [A('看一轮屏保', 'mood', 4, '第三台还停在标题画面。'), A('空敲两下键盘', 'mood', 3, '手感很脆。'), A('数机位', 'knowledge', 2, '六台，空了一台。')] },
+      { label: '前台与 18 LIMITED', title: '门口那张红色告示', text: '前台压着 VIP 卡和开机牌，墙上「未满 18 禁止上网」贴得很正，里面却没人查。', art: 'desk',
+        acts: [A('读一遍告示', 'knowledge', 2, '字比招牌还大。'), A('翻 VIP 卡', 'mood', 3, '卡面写着 80%。'), A('按一下开机键', 'mood', 2, '网管抬头看了半秒。')] },
+      { label: '饮料自助机', title: '机位尽头的小机器', text: 'LED 灯带一直亮到这头，自助机里几罐能量饮料，旁边是空杯回收桶。', art: 'case',
+        acts: [A('看灯带走线', 'knowledge', 2, '原来绕了整间屋。'), A('挑一罐', 'mood', 3, '挑了最蓝的那罐。'), A('按亮按钮灯', 'mood', 2, '没投币，灯还是亮了。')] }
+    ],
+    ticket: [
+      { label: '双到站屏', title: '迂龙路 / 落华城 并排', text: '左边 S1 迂龙路方向、右边 S2 落华城方向，中间夹着一块「广告招租」。', art: 'screen',
+        acts: [A('等下一屏', 'mood', 3, '跳出一个没听过的站名。'), A('认方向', 'knowledge', 3, '落华城在右边那块。'), A('读招租小字', 'mood', 2, '电话被摸花了。')] },
+      { label: '自动售票机', title: '票价 2 元的那台', text: '两台售票机，屏幕上是线路图，出票口歪了一点，硬币槽边贴着手写说明。', art: 'desk',
+        acts: [A('点一下线路图', 'knowledge', 3, '原来有七个站。'), A('看出票口', 'mood', 2, '挡板确实歪了。'), A('读手写说明', 'mood', 2, '字挺凶，心挺好。')] },
+      { label: '闸机与路线图', title: '进站那一排闸机', text: '三台闸机绿灯亮着，旁边一整面轨交图，地上画着候车黄线。', art: 'wall',
+        acts: [A('数闸机', 'knowledge', 2, '三台，中间那台空着。'), A('沿图找下一站', 'knowledge', 3, '找到了落华城。'), A('踩一下黄线', 'mood', 2, '下意识退了半步。')] }
+    ],
+    court: [
+      { label: '门厅标语', title: '「为人民服务」', text: '高台阶尽头是门厅，正中挂着那五个字，两侧摆着叫号椅和饮水机。', art: 'wall',
+        acts: [A('抬头看一遍', 'knowledge', 3, '看完把声音放轻了。'), A('数等候椅', 'mood', 2, '十二把，空了九把。'), A('坐一会儿', 'stamina', 4, '坐了五分钟，没人叫号。')] },
+      { label: '立案窗口', title: '1 号窗 · 表格在左边', text: '玻璃窗口下压着一叠表格、一支笔和印泥，叫号屏刚跳过一号。', art: 'desk',
+        acts: [A('翻两张表格', 'knowledge', 3, '栏目比想象得多。'), A('看叫号屏', 'mood', 2, '又跳了一号。'), A('按一下印泥', 'mood', 2, '没敢真按下去。')] },
+      { label: '判决查询窗', title: '2 号窗 · 卷宗架', text: '窗后一整排卷宗按年份码好，台面上摊着登记簿，笔筒里三支笔。', art: 'shelf',
+        acts: [A('数年份', 'knowledge', 3, '一直排到今年。'), A('翻登记簿', 'knowledge', 2, '字写得一笔不草。'), A('把笔摆齐', 'mood', 3, '三支，齐了。')] }
+    ],
+    dapaidang: [
+      { label: '盘龙红柱', title: '两根金龙红柱', text: '重檐金字匾底下两根盘龙红柱，石狮蹲在门边，大红灯笼一串挂到里头。', art: 'wall',
+        acts: [A('数灯笼', 'knowledge', 2, '八盏，一路挂进去。'), A('看盘龙纹', 'knowledge', 3, '鳞是一片片刻的。'), A('摸摸石狮', 'mood', 3, '被摸得发亮。')] },
+      { label: '明档后厨', title: '火一直没停的灶台', text: '玻璃后面三口锅，三黄鸡挂在明档，师傅颠勺的火苗窜得老高。', art: 'flame',
+        acts: [A('看一轮颠勺', 'mood', 4, '火苗跟着锅走。'), A('闻一下', 'stamina', 3, '香味盖过一切。'), A('读今日爆款', 'knowledge', 2, '32 元，今天刚出的。')] },
+      { label: '圆桌区', title: '灯笼底下的圆桌', text: '十几张圆桌铺着红布，转盘中间压着菜单，凳子随意歪着。', art: 'table',
+        acts: [A('坐下歇会儿', 'stamina', 5, '灯笼在头顶晃。'), A('转一下转盘', 'mood', 3, '转得很顺。'), A('翻菜单', 'knowledge', 2, '菜名一个比一个气派。')] }
+    ],
+    telecom: [
+      { label: '号段墙', title: '贴满号码段的整面墙', text: '一列列号码段按号头排好，几张被反复摸过卷了角，旁边贴着「仅展示不受理业务」。', art: 'wall',
+        acts: [A('找一个顺子号', 'knowledge', 3, '真找到一个。'), A('数号段', 'knowledge', 2, '十一段，最下面那张最新。'), A('把卷角压平', 'mood', 2, '压平了又慢慢卷回去。')] },
+      { label: 'SIM 卡托排', title: '柜台上一排卡托', text: '玻璃柜台里一排卡托，每张卡旁写着套餐，取卡针用细绳拴在台面上。', art: 'case',
+        acts: [A('数卡托', 'knowledge', 2, '九张，少了一张。'), A('看取卡针', 'mood', 2, '拴得挺认真。'), A('读套餐小字', 'knowledge', 3, '流量写得比字大。')] },
+      { label: '展示灯箱', title: '「DISPLAY ONLY」', text: '灯箱亮着，下面一行小字写着办理手机号 / 更换电话卡 / 网络办理，全是展示。', art: 'screen',
+        acts: [A('等灯箱翻一页', 'mood', 3, '翻到了宽带那页。'), A('读那行小字', 'knowledge', 2, '三个业务都写着「仅展示」。'), A('拍一张', 'mood', 3, '存进了相册似的记忆里。')] }
+    ],
+    police: [
+      { label: '亭内小桌', title: '只容得下的一张桌子', text: '桌上摊着街区地图册、登记簿和一只搪瓷缸，笔筒里插着两支笔。', art: 'desk',
+        acts: [A('翻街区地图', 'knowledge', 4, '曙光路到迂龙路画得很细。'), A('看登记簿', 'mood', 2, '今天只写了一行。'), A('端一下搪瓷缸', 'mood', 3, '还是温的。')] },
+      { label: '窗上标语', title: '「为人民服务」', text: '小窗擦得很亮，红字贴在玻璃内侧，窗台上一盆小绿植。', art: 'wall',
+        acts: [A('读一遍', 'mood', 3, '读完有点安心。'), A('看窗外的街', 'mood', 3, '有轨电车刚好开过去。'), A('给绿植转个面', 'mood', 2, '向阳那面更绿。')] },
+      { label: '门口岗灯', title: '夜里也亮着的那盏', text: '亭子外一盏小岗灯、一块问路牌，墙角靠着一把备用伞。', art: 'screen',
+        acts: [A('看岗灯亮着', 'mood', 3, '白天也没关。'), A('读问路牌', 'knowledge', 3, '落华城的方向都标了。'), A('拎一下备用伞', 'mood', 2, '伞柄磨得很光。')] }
     ]
   };
 
@@ -567,6 +646,89 @@
         r(ctx, 4, 11, 5, 3, '#c9c6b4'); f(ctx, 4, 11, 5, 3, paper); D.text(ctx, '请勿踢', 6.5 * T, 12 * T, 8, '#e2564d', 'center', true);
         break;
       }
+      /* ===== 迂龙路店内的专属补笔：只加点缀，不盖 KITS 原有软装 ===== */
+      case 'snackstreet': {
+        for (let i = 0; i < 9; i++) {                       // 一排小灯笼与招幌
+          const x = 2 + i * 3;
+          D.rect(ctx, x * T, 2 * T + 6, 1, 6, 'rgba(80,50,30,.55)');
+          D.circle(ctx, (x + .4) * T, 3 * T + 5, 4, i % 2 ? '#e2564d' : '#d99b1f');
+          D.rect(ctx, (x - .1) * T, 3 * T + 9, .8 * T, 2, '#ffd25a');
+        }
+        for (let i = 0; i < 4; i++) {                       // 蒸笼顶上冒出的竹盖与竹签桶
+          const x = 4 + i * 6;
+          D.rect(ctx, x * T, 8 * T - 3, 22, 3, 'rgba(210,170,100,.6)');
+          D.rect(ctx, (x + 5) * T, 15 * T, 6, 12, 'rgba(160,120,70,.6)');
+          for (let k = 0; k < 4; k++) D.line(ctx, (x + 5) * T + 1 + k, 15 * T, (x + 5) * T + 3 + k, 15 * T - 9, '#d8c9a8', 1);
+        }
+        D.text(ctx, '先吃后付', 15 * T, 16 * T + 4, 8, '#8a5b3b', 'center', true);
+        break;
+      }
+      case 'netbar': {
+        for (let i = 0; i < 6; i++) {                       // 每台屏幕一层扫光
+          const x = 3 + (i % 3) * 7, y = 6 + Math.floor(i / 3) * 5;
+          D.rect(ctx, (x + .4) * T, (y + .5) * T + ((time * 12 + i * 7) % 22), 2.6 * T, 2,
+            'rgba(127,224,200,' + (.10 + Math.sin(time * 2 + i) * .07).toFixed(2) + ')');
+          D.rect(ctx, (x + .5) * T, (y + 2.1) * T, 2.4 * T, 2, 'rgba(127,224,200,.22)');
+        }
+        D.rect(ctx, 2 * T, 9 * T, 26 * T, 2, 'rgba(127,224,200,' + (.25 + Math.sin(time * 2.4) * .16).toFixed(2) + ')');
+        for (let i = 0; i < 5; i++) D.rect(ctx, (23 + i * .5) * T, 4 * T + 2, 3, 6, i % 2 ? '#d99b1f' : '#e2564d');
+        break;
+      }
+      case 'ticket': {
+        for (let i = 0; i < 3; i++) {                       // 闸机绿灯与候车黄线
+          const x = 8 + i * 5.5;
+          D.circle(ctx, (x + 1) * T, 12 * T + 4, 3, i === Math.floor(time) % 3 ? '#7fe0c8' : '#4fb8a8');
+          D.rect(ctx, x * T, 14 * T, 3 * T, 2, 'rgba(255,210,90,.55)');
+        }
+        for (let i = 0; i < 4; i++) D.rect(ctx, (12 + i * 2.2) * T, 6 * T, 1.6 * T, 3,
+          i === Math.floor(time / 2) % 4 ? '#ffd25a' : 'rgba(255,255,255,.42)');
+        D.text(ctx, '落华城 →', 24 * T, 10 * T, 7, '#4fb8a8', 'center', true);
+        break;
+      }
+      case 'court': {
+        D.circle(ctx, 15 * T, 3 * T + 8, 9, '#c9a97e'); D.circle(ctx, 15 * T, 3 * T + 8, 7, '#b62026'); // 门厅徽章
+        D.rect(ctx, 14.6 * T, 3 * T + 7, 6, 4, '#ffd25a');
+        for (let i = 0; i < 6; i++) D.rect(ctx, (22 + (i % 3) * 1.6) * T, (5 + Math.floor(i / 3) * .7) * T,
+          1.2 * T, 4, 'rgba(107,74,51,.35)');                                                     // 卷宗色条
+        for (let i = 0; i < 8; i++) D.rect(ctx, (3 + i * 3) * T, 15 * T, 2 * T, 3, 'rgba(143,146,181,.35)');
+        D.rect(ctx, 6 * T, 6 * T, 5 * T, 2, 'rgba(255,210,90,' + (.25 + Math.sin(time * 2) * .15).toFixed(2) + ')');
+        break;
+      }
+      case 'dapaidang': {
+        for (let i = 0; i < 8; i++) {                       // 一串大红灯笼
+          const x = 3 + i * 3.2;
+          D.line(ctx, (x + .5) * T, 2 * T + 6, (x + .5) * T, 3 * T + 4, '#8a2a22', 1);
+          D.circle(ctx, (x + .5) * T, 3 * T + 8, 5, '#b62026');
+          D.rect(ctx, (x + .1) * T, 3 * T + 12, .8 * T, 3, '#ffd25a');
+        }
+        for (let i = 0; i < 3; i++) {                       // 红布圆桌
+          const x = 5 + i * 7;
+          D.circle(ctx, (x + 2) * T, 13 * T, 13, 'rgba(165,30,34,.55)');
+          D.circle(ctx, (x + 2) * T, 13 * T, 8, 'rgba(240,220,180,.45)');
+          D.rect(ctx, (x + 1.6) * T, 12.7 * T, .8 * T, 3, '#8a6b4a');
+        }
+        D.text(ctx, '今日爆款 32', 15 * T, 16 * T + 3, 8, '#b62026', 'center', true);
+        break;
+      }
+      case 'telecom': {
+        for (let i = 0; i < 11; i++)                       // 号码段飘条
+          D.rect(ctx, (3 + (i % 4) * 6) * T, (5 + Math.floor(i / 4) * .8) * T,
+            4.6 * T, 4, i === Math.floor(time) % 11 ? '#4fb8a8' : 'rgba(29,91,88,.32)');
+        for (let i = 0; i < 9; i++)                        // SIM 卡托小格
+          D.rect(ctx, (18 + (i % 5) * 1.6) * T, (10 + Math.floor(i / 5) * 1.4) * T, 1.1 * T, 9,
+            ['#4fb8a8', '#d99b1f', '#e2564d'][i % 3]);
+        D.rect(ctx, 4 * T, 13 * T, 8 * T, 2, 'rgba(127,224,200,' + (.20 + Math.sin(time * 2) * .12).toFixed(2) + ')');
+        break;
+      }
+      case 'police': {
+        D.circle(ctx, 6 * T, 3 * T + 6, 12, 'rgba(127,168,232,' + (.10 + Math.sin(time * 1.8) * .06).toFixed(2) + ')');
+        D.rect(ctx, 4 * T, 6 * T, 5 * T, 1, '#3f6b8f');                  // 桌上地图册
+        D.rect(ctx, 4.5 * T, 6.2 * T, 4 * T, 2, 'rgba(240,232,204,.65)');
+        for (let i = 0; i < 3; i++) D.line(ctx, (5 + i) * T, 6.2 * T, (5.4 + i) * T, 6.7 * T, '#4b8fb5', 1);
+        D.rect(ctx, 22 * T, 8 * T, 4 * T, 2, 'rgba(255,255,255,.5)');     // 登记簿
+        D.circle(ctx, 26 * T, 12 * T, 4, '#4caf7d'); D.rect(ctx, 25.7 * T, 12 * T, .6 * T, 5, '#8a6b4a');
+        break;
+      }
     }
     /* 每店都有的小物：价签排、购物篮、地贴箭头、墙上小告示 */
     for (let i = 0; i < 4; i++) {
@@ -634,11 +796,60 @@
     }
   }
 
+  /* ---------------- 专属精绘店的氛围增强层 ----------------
+     这 5 家店自己那套室内已经画得很满，不叠硬装 / 软装盖住它，
+     只在最上层加一层自适应尺寸的半透明光：灯槽柔光锥、光尘、吊旗、
+     地贴反光，再按店型给一点小动画，跟着同一台时间钟动。 */
+  function glow(ctx, p, t) {
+    const W = p.w * T, H = p.h * T, time = t.time || 0;
+    const th = THEMES[p.type] || THEMES.mart, ac = th.accent;
+    const n = Math.max(4, Math.round(p.w / 7));
+    for (let i = 0; i < n; i++) {
+      const lx = (i + .5) * W / n;
+      D.rect(ctx, lx - 9, 2 * T + 2, 18, 3, 'rgba(255,248,224,' + (.32 + Math.sin(time * 1.6 + i) * .07).toFixed(2) + ')');
+      for (let k = 1; k <= 5; k++)
+        D.rect(ctx, lx - 9 - k * 5, 2 * T + 5 + k * 7, 18 + k * 10, 7,
+          'rgba(255,255,255,' + ((.045 / k) + Math.sin(time * 1.3 + i) * .006).toFixed(3) + ')');
+    }
+    /* 光尘：按面积铺，慢慢浮 */
+    for (let i = 0; i < 26; i++) {
+      const px = ((i * 71 + time * 5) % (W - 40)) + 20;
+      const py = 3 * T + ((i * 47 + time * 8) % (H - 6 * T));
+      D.rect(ctx, px, py, 1, 1, 'rgba(255,240,200,' + (.10 + Math.sin(time + i) * .09).toFixed(2) + ')');
+    }
+    /* 吊旗 */
+    for (let i = 0; i < n; i++) {
+      const bx = (i + .5) * W / n - 5, by = 2 * T + 8 + Math.sin(time * 1.2 + i) * 1.2;
+      D.rect(ctx, bx, by, 10, 9, i % 2 ? 'rgba(255,255,255,.22)' : 'rgba(255,210,90,.28)');
+      D.rect(ctx, bx + 2, by + 2, 6, 2, 'rgba(27,28,58,.20)');
+    }
+    /* 店型小动画：只加光，不改任何实体 */
+    if (p.type === 'wardrobe') {                    // 扶梯灯带一格格往上走
+      for (let i = 0; i < 7; i++)
+        D.rect(ctx, (p.w - 8) * T + i * 4, (p.h - 5) * T - ((time * 9 + i * 4) % 28), 3, 5,
+          'rgba(195,191,255,' + (.22 + Math.sin(time * 3 + i) * .16).toFixed(2) + ')');
+    } else if (p.type === 'arcade') {               // 屏幕扫光 / 霓虹呼吸
+      D.rect(ctx, 4 * T, 5 * T, (p.w - 8) * T, 2, 'rgba(195,191,255,' + (.14 + Math.sin(time * 2.2) * .10).toFixed(2) + ')');
+      for (let i = 0; i < 5; i++)
+        D.rect(ctx, (5 + i * 3) * T, 8 * T + ((time * 10 + i * 6) % 26), 10, 2,
+          'rgba(127,224,200,' + (.10 + Math.sin(time * 2 + i) * .07).toFixed(2) + ')');
+    } else if (p.type === 'record') {               // 唱片机转盘的一点反光
+      const a = time * 1.3;
+      D.rect(ctx, 5 * T + Math.cos(a) * 9, 11 * T + Math.sin(a) * 5, 3, 3, 'rgba(255,214,90,.45)');
+    } else if (p.type === 'salon') {                // 转灯柱的光扫过地砖
+      D.rect(ctx, 2 * T, (p.h - 4) * T, (p.w - 4) * T, 2,
+        'rgba(226,86,77,' + (.10 + Math.sin(time * 2) * .07).toFixed(2) + ')');
+    }
+    /* 入口地贴反光 */
+    D.rect(ctx, W / 2 - 2 * T, (p.h - 2) * T, 4 * T, 2, 'rgba(255,210,90,.30)');
+  }
+
   /* ---------------- prop 分发 ---------------- */
   function prop(ctx, p, t) {
     if (p.kind === 'siEnv') return env(ctx, p, t);
     if (p.kind === 'siKit') return kit(ctx, p, t);
     if (p.kind === 'siMotion') return motion(ctx, p, t);
+    if (p.kind === 'siGlow') return glow(ctx, p, t);
     if (p.kind === 'siCustomer') {
       const x = p.x * T, y = p.y * T + (p.bob ? Math.sin((t.time || 0) * 2 + p.bob) * 1.2 : 0);
       D.rect(ctx, x - 4, y + 14, 10, 3, 'rgba(10,10,30,.22)');
@@ -698,7 +909,8 @@
      只补交互与人物，不覆盖它们自己那套更精细的硬装与软装。 */
   function decorateAny(id, s) {
     if (!s || s.siDone || !s.shop || !s.indoor) return s;
-    if (id.indexOf('shop:') !== 0 && id !== 'livehouse' && id !== 'fitting') return s;
+    if (id.indexOf('shop:') !== 0 && id.indexOf('wardrobe:') !== 0 &&
+        id !== 'livehouse' && id !== 'fitting') return s;
     const shopId = s.shop.id, ty = s.shop.type;
     if (!THEMES[ty]) return s;
     s.siDone = true;
@@ -750,6 +962,7 @@
         hair: '#26265a', bag: false, bob: nc + 5 });
       nc++;
     }
+    s.props.push({ kind: 'siGlow', x: 0, y: 0, w: s.w, h: s.h, type: ty });
     s.siShop = shopId;
     return s;
   }

@@ -65,6 +65,8 @@
     return [
       one('自定义主角名', d.identity && d.identity.name, 1),
       one('堆过的雪人', (d.snowmen || []).length, (d.snowmen || []).length),
+      one('落华城店内见闻', d.lhi && Object.keys(d.lhi.seen || {}).length,
+        d.lhi ? Object.keys(d.lhi.seen || {}).length : 0),
       one('三天天气预报', (d.forecast || []).length, (d.forecast || []).length),
       one('手机短信', (p.sms || []).length, (p.sms || []).length),
       one('相册照片', (p.album || []).length, (p.album || []).length),

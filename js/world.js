@@ -374,7 +374,7 @@
         { kind: 'ticketMachine', x: 3, y: 8 }, { kind: 'routeMapIn', x: 22, y: 8 },
         { kind: 'lightbox', x: 9, y: 1, w: 8, h: 2, text: '票价 2元 / LINE 1' },
         { kind: 'gateM', x: 8, y: 12, w: 3, h: 2 }, { kind: 'gateM', x: 19, y: 12, w: 3, h: 2 },
-        { kind: 'banner', x: 2, y: 15, text: '下一站 中华门 ZHONGHUA' }
+        { kind: 'banner', x: 2, y: 15, text: '下一站 落华城 LUOHUA' }
       ]
     },
     court: {
@@ -1295,6 +1295,19 @@
         break;
       }
       case 'floor':
+      case 'lhiFloor': {
+        /* 落华城店内：青砖错缝 + 木纹噪点，不描瓷砖格框 */
+        D.rect(ctx, x, y, T, T, '#a49e8c');
+        D.dither(ctx, x, y, T, T, 'rgba(255,255,255,.07)', .18, tx * 3 + ty * 7);
+        D.dither(ctx, x, y, T, T, 'rgba(80,70,60,.10)', .14, tx * 5 + ty);
+        D.line(ctx, x, y + 8, x + T, y + 8, 'rgba(90,84,68,.22)', 1);
+        D.line(ctx, x, y + 9, x + T, y + 9, 'rgba(255,255,255,.07)', 1);
+        D.line(ctx, x + (ty % 2 ? 12 : 4), y, x + (ty % 2 ? 12 : 4), y + 8, 'rgba(90,84,68,.20)', 1);
+        D.line(ctx, x + (ty % 2 ? 4 : 12), y + 8, x + (ty % 2 ? 4 : 12), y + T, 'rgba(90,84,68,.20)', 1);
+        if (U.noise2(tx, ty, 37) > .88) D.rect(ctx, x + 6, y + 3, 3, 2, 'rgba(93,111,74,.24)');
+        if ((tx * 3 + ty * 7) % 43 === 0) D.rect(ctx, x + 3, y + 12, 2, 1, 'rgba(138,59,47,.20)');
+        break;
+      }
       case 'roomFloor': {
         D.rect(ctx, x, y, T, T, activeFloor);
         D.line(ctx, x, y + 8, x + T, y + 8, 'rgba(40,30,20,.13)', 1);
@@ -1312,15 +1325,90 @@
         D.rect(ctx, x, y + 12, T, 3, '#d9b64f');
         for (let i = 2; i < T; i += 5) D.rect(ctx, x + i, y + 13, 2, 1, '#8a7430');
         break;
+      /* ---- 3.3 大版本 · 落华城：古风青石板 / 砖路 / 广场 / 石砖苔藓 / 久稻河 / 马路 ---- */
+      case 'lhStone': {
+        /* 错缝青石板：不画满格框，靠 dither 与错缝线出质感 */
+        D.rect(ctx, x, y, T, T, '#c8c0ab');
+        D.dither(ctx, x, y, T, T, 'rgba(90,84,68,.10)', .20, tx * 3 + ty);
+        D.line(ctx, x, y + 8, x + T, y + 8, 'rgba(88,78,60,.20)', 1);
+        D.line(ctx, x + (ty % 2 ? 11 : 4), y, x + (ty % 2 ? 11 : 4), y + 8, 'rgba(88,78,60,.16)', 1);
+        D.line(ctx, x + (ty % 2 ? 4 : 11), y + 8, x + (ty % 2 ? 4 : 11), y + T, 'rgba(88,78,60,.16)', 1);
+        D.rect(ctx, x, y, T, 1, 'rgba(255,255,255,.10)');
+        if (U.noise2(tx, ty, 7) > .84) D.dither(ctx, x + 2, y + 2, T - 4, T - 4, 'rgba(76,122,74,.22)', .22, tx + ty);
+        if (U.noise2(tx, ty, 19) > .90) D.rect(ctx, x + 5, y + 11, 3, 1, 'rgba(88,78,60,.35)');
+        if ((tx * 7 + ty * 13) % 41 === 0) D.rect(ctx, x + 5, y + 6, 2, 2, 'rgba(182,32,38,.30)');
+        break;
+      }
+      case 'lhBrick': {
+        D.rect(ctx, x, y, T, T, '#bdae97');
+        D.dither(ctx, x, y, T, T, 'rgba(120,70,55,.09)', .18, tx * 5 + ty);
+        D.line(ctx, x, y + 8, x + T, y + 8, 'rgba(120,70,55,.22)', 1);
+        D.line(ctx, x + (ty % 2 ? 11 : 4), y, x + (ty % 2 ? 11 : 4), y + 8, 'rgba(120,70,55,.18)', 1);
+        D.line(ctx, x + (ty % 2 ? 4 : 11), y + 8, x + (ty % 2 ? 4 : 11), y + T, 'rgba(120,70,55,.18)', 1);
+        if ((tx + ty) % 7 === 0) D.rect(ctx, x + 3, y + 3, 3, 2, 'rgba(168,58,52,.20)');
+        if (U.noise2(tx, ty, 11) > .92) D.rect(ctx, x + 9, y + 12, 2, 2, 'rgba(76,122,74,.35)');
+        break;
+      }
+      case 'lhPlaza': {
+        /* 庙会灰砖地：噪点 + 稀疏色斑，不再每格描边成瓷砖 */
+        D.rect(ctx, x, y, T, T, '#d6cdb6');
+        D.dither(ctx, x, y, T, T, 'rgba(120,100,80,.09)', .22, tx * 3 + ty * 5);
+        D.dither(ctx, x, y, T, T, 'rgba(255,255,255,.07)', .10, tx + ty);
+        if ((tx + ty * 2) % 3 === 0) D.line(ctx, x, y + 8, x + T, y + 8, 'rgba(120,100,80,.10)', 1);
+        if ((tx * 2 + ty) % 4 === 0) D.line(ctx, x + 8, y, x + 8, y + T, 'rgba(120,100,80,.08)', 1);
+        if (U.noise2(tx, ty, 23) > .80) D.rect(ctx, x + 4, y + 6, 4, 3, 'rgba(168,58,52,.09)');
+        if (U.noise2(tx, ty, 31) > .88) D.rect(ctx, x + 10, y + 2, 2, 2, 'rgba(76,122,74,.22)');
+        if ((tx * 5 + ty * 3) % 29 === 0) D.rect(ctx, x + 6, y + 4, 2, 2, 'rgba(182,32,38,.28)');
+        if ((tx + ty * 4) % 23 === 0) D.rect(ctx, x + 3, y + 11, 3, 1, 'rgba(255,210,90,.32)');
+        break;
+      }
+      case 'lhWalk': {
+        D.rect(ctx, x, y, T, T, '#8f9187');
+        D.dither(ctx, x, y, T, T, 'rgba(50,60,45,.14)', .24, tx * 5 + ty);
+        D.line(ctx, x, y + 8, x + T, y + 8, 'rgba(50,60,45,.24)', 1);
+        D.line(ctx, x + (ty % 2 ? 10 : 3), y, x + (ty % 2 ? 10 : 3), y + 8, 'rgba(50,60,45,.20)', 1);
+        D.dither(ctx, x, y, T, T, 'rgba(76,122,74,.30)', .26, tx * 5 + ty);
+        if (U.noise2(tx, ty, 4) > .84) D.rect(ctx, x + 6, y + 11, 2, 2, '#6fa05a');
+        if ((tx * 3 + ty) % 9 === 0) D.rect(ctx, x + 3, y + 4, 3, 1, 'rgba(255,255,255,.16)');
+        break;
+      }
+      case 'lhWater': {
+        /* 江南深青碧水：不复刻设计图的亮蓝，也不发假光 */
+        D.rect(ctx, x, y, T, T, '#2f5d5c');
+        D.dither(ctx, x, y, T, T, 'rgba(16,42,44,.18)', .26, tx * 3 + ty);
+        for (let k = 0; k < 3; k++) {
+          const ph = (t.time * (6 + k * 5) + tx * (7 + k * 3) + ty * (5 + k * 4)) % 16;
+          const yy = y + 3 + k * 5 + (ty % 2);
+          D.rect(ctx, x + (ph % 11), yy, 5 + k * 2, 1,
+            'rgba(150,205,196,' + (.14 - k * .03).toFixed(2) + ')');
+          D.rect(ctx, x + (16 - ph) % 13, yy + 2, 3, 1, 'rgba(16,42,44,.20)');
+        }
+        if ((tx + Math.floor(t.time * .6)) % 11 === 0)
+          D.rect(ctx, x + 2, y + 6, 9, 1, 'rgba(16,42,44,.16)');
+        if (U.noise2(tx, ty, 23) > .86) D.circle(ctx, x + 8, y + 8, 3, 'rgba(93,111,74,.22)');
+        break;
+      }
+      case 'lhRoad':
+        D.rect(ctx, x, y, T, T, '#33333c');
+        D.dither(ctx, x, y, T, T, '#4a4a58', .16, tx + ty);
+        break;
       default: D.rect(ctx, x, y, T, T, P.pave);
     }
   }
 
   /* ---------------- 道具绘制 ---------------- */
   function prop(ctx, p, t) {
+    /* 3.7 大版本：落华城「店内」专属内景，lhi 前缀必须先于 lh 分发 */
+    if (PC.LuohuaIndoor && typeof p.kind === 'string' && p.kind.indexOf('lhi') === 0) {
+      PC.LuohuaIndoor.prop(ctx, p, t); return;
+    }
+    /* 3.3 大版本：落华城古风庙会精绘，全部 lh 前缀道具交给专属模块 */
+    if (PC.LuohuaCity && typeof p.kind === 'string' && p.kind.indexOf('lh') === 0) {
+      PC.LuohuaCity.prop(ctx, p, t); return;
+    }
     /* 3.2 大版本：全店铺沉浸式内装（siEnv / siKit / siMotion / siCustomer） */
     if (PC.ShopInterior && (p.kind === 'siEnv' || p.kind === 'siKit' ||
-        p.kind === 'siMotion' || p.kind === 'siCustomer')) {
+        p.kind === 'siMotion' || p.kind === 'siGlow' || p.kind === 'siCustomer')) {
       PC.ShopInterior.prop(ctx, p, t); return;
     }
     /* 海滩街区专属道具（站台 / 电车 / 浪拍礁石 …）交给 PC.Beach */
@@ -2487,7 +2575,7 @@
         // 房顶信息屏（房顶上显示信息）
         D.rect(ctx, x + 8, y + 2 * T, w - 16, 26, '#0b1636');
         D.frame(ctx, x + 8, y + 2 * T, w - 16, 26, '#e2a33a', 1);
-        const info = 'LINE 1 / AIR L1　◆　票价 2元　◆　晴 17°C SUNNY　◆　下一站 中华门 ZHONGHUA　◆　ENTRANCE ↑　◆　';
+        const info = 'LINE 1 / AIR L1　◆　票价 2元　◆　晴 17°C SUNNY　◆　下一站 落华城 LUOHUA　◆　ENTRANCE ↑　◆　';
         ctx.save(); ctx.beginPath(); ctx.rect(x + 10, y + 2 * T + 3, w - 20, 10); ctx.clip();
         ctx.font = '7px "Courier New","WenQuanYi Micro Hei",monospace';
         const iw = Math.max(180, ctx.measureText(info).width), io = (tm * 22) % iw;
@@ -2497,11 +2585,11 @@
         D.text(ctx, Math.floor(tm * 1.6) % 2 ? 'LINE 1 ▮' : 'LINE 1  ', x + 12, y + 2 * T + 15, 8, '#ffd25a', 'left', true);
         // 房身：站名列表
         D.text(ctx, 'AIR L1', cx, y + 2 * T + 34, 9, '#5b4fb3', 'center', true);
-        ['景迂路', '中华门', '癸年路', '爱民路', '沁公园'].forEach((s, i) =>
+        ['景迂路', '落华城', '癸年路', '爱民路', '沁公园'].forEach((s, i) =>
           D.text(ctx, '· ' + s, x + 12, y + 2 * T + 48 + i * 11, 7, i === 1 ? '#c2453f' : '#7f7bc0'));
         D.rect(ctx, x + 8, y + 2 * T + 108, w - 16, 3, P.ink);
         D.text(ctx, '迂龙有轨 YLoong AIR', cx, y + 2 * T + 116, 7, P.ink, 'center', true);
-        ['✓ 下一站', '✓ 中华门', '✓ ZHONGHUA'].forEach((s, i) =>
+        ['✓ 下一站', '✓ 落华城', '✓ LUOHUA'].forEach((s, i) =>
           D.text(ctx, s, x + 12, y + 2 * T + 130 + i * 11, 7, P.ink));
         D.text(ctx, 'ENTRANCE ↑', cx, y + h - 3 * T - 6, 7, '#c2453f', 'center', true);
         break;
@@ -2552,7 +2640,7 @@
         D.frame(ctx, x + 6, y + 20, w - 12, 30, P.ink, 1);
         D.text(ctx, '迂龙有轨', x + w / 2, y + 23, 7, P.ink, 'center', true);
         D.text(ctx, '1号线', x + w / 2, y + 33, 7, '#c2453f', 'center', true);
-        D.text(ctx, '下一站 中华门', x + w / 2, y + 42, 6, '#5b4fb3', 'center');
+        D.text(ctx, '下一站 落华城', x + w / 2, y + 42, 6, '#5b4fb3', 'center');
         D.text(ctx, 'ENTRANCE ↑', x + w / 2, y + h - 14, 7, '#c2453f', 'center', true);
         break;
       }
@@ -2616,7 +2704,7 @@
         ctx.moveTo(x, y + 2 * T); ctx.lineTo(x + w / 2, y); ctx.lineTo(x + w, y + 2 * T); ctx.stroke();
         D.text(ctx, 'LINE 1', x + w / 2, y + 3 * T, 9, P.ink, 'center', true);
         D.text(ctx, 'AIR L1', x + w / 2, y + 4 * T + 4, 8, '#5b4fb3', 'center');
-        ['景迂路', '中华门', '癸年路', '爱民路', '沁公园'].forEach((s, i) =>
+        ['景迂路', '落华城', '癸年路', '爱民路', '沁公园'].forEach((s, i) =>
           D.text(ctx, s, x + 4, y + 5 * T + i * 10, 6, '#7f7bc0'));
         break;
       case 'tram':
@@ -4161,7 +4249,7 @@
       case 'tramSign':
         D.rect(ctx, x, y, w, 22, '#f4f1e4'); D.frame(ctx, x, y, w, 22, '#3b3b8f', 1);
         D.text(ctx, '下一站', x + 4, y + 3, 6, '#5b4fb3');
-        D.text(ctx, '中华门 ZHONGHUA', x + 4, y + 12, 6, P.ink, 'left', true);
+        D.text(ctx, '落华城 LUOHUA', x + 4, y + 12, 6, P.ink, 'left', true);
         break;
       case 'groundArrow':
         ctx.fillStyle = 'rgba(255,255,255,.75)';
@@ -4210,7 +4298,7 @@
         }
         [[x + 30, '#7fe0c8'], [x + w / 2, '#ffd25a'], [x + w - 30, '#7fe0c8']].forEach(q =>
           D.circle(ctx, q[0], y + 8, Math.floor((t.time || 0) * 2) % 2 ? 3 : 2, q[1]));
-        D.text(ctx, '1 号线  /  INFINITY LIVES  ⇄  下一站 中华门', x + w / 2, y + h - 4, 7, '#2a2a5e', 'center', true);
+        D.text(ctx, '1 号线  /  INFINITY LIVES  ⇄  下一站 落华城', x + w / 2, y + h - 4, 7, '#2a2a5e', 'center', true);
         break;
       case 'carWindow':
         D.rect(ctx, x, y, 5 * T, 3 * T, '#1b1c3a');
@@ -4235,7 +4323,7 @@
         D.rect(ctx, x, y, w, 12, '#0b1636');
         if (PC.RailLogo) PC.RailLogo.draw(ctx, x + w - 8, y + 6, 10);
         const myAd = PC.YulongACW && PC.YulongACW.ad() ? '◆ ' + PC.YulongACW.ad() + '　◆　' : '';
-        const strip = myAd + '◆ 下一站　迂龙路 YULONG ROAD　◆　曙光路站 → 迂龙南路 → 迂龙路 → 中华门 ZHONGHUA　◆　';
+        const strip = myAd + '◆ 下一站　迂龙路 YULONG ROAD　◆　曙光路站 → 迂龙南路 → 迂龙路 → 落华城 LUOHUA　◆　';
         ctx.save(); ctx.beginPath(); ctx.rect(x + 2, y + 2, w - 4, 9); ctx.clip();
         ctx.font = '7px "Courier New","WenQuanYi Micro Hei",monospace';
         const sw = Math.max(160, ctx.measureText(strip).width);
@@ -4671,9 +4759,12 @@
     activeFloor = s.floorColor || '#ded6b8';
     ctx.save();
     ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
+    /* 按当前真实缩放算可见世界尺寸：拉近时不必多画一倍的格子 */
+    const tr0 = ctx.getTransform(), sx0 = tr0.a || 1, sy0 = tr0.d || 1;
+    const visW = ctx.canvas.width / sx0, visH = ctx.canvas.height / sy0;
     const x0 = Math.max(0, Math.floor(cam.x / T) - 1), y0 = Math.max(0, Math.floor(cam.y / T) - 1);
-    const x1 = Math.min(s.w - 1, Math.ceil((cam.x + PC.CFG.VIEW_W) / T) + 1);
-    const y1 = Math.min(s.h - 1, Math.ceil((cam.y + PC.CFG.VIEW_H) / T) + 1);
+    const x1 = Math.min(s.w - 1, Math.ceil((cam.x + visW) / T) + 1);
+    const y1 = Math.min(s.h - 1, Math.ceil((cam.y + visH) / T) + 1);
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++)
       tile(ctx, s.ground[ty][tx], tx * T, ty * T, tx, ty, t);
     /* v3.18.13 四季：地砖之上的积雪 / 落叶 / 花瓣 / 热痕，只作用于室外 */
@@ -4818,6 +4909,13 @@
   function build(id, opts) {
     let s;
     if (id === 'street') s = cache.street || (cache.street = street());
+    else if (id === 'luohua' && PC.LuohuaCity) {
+      s = cache.luohua || (cache.luohua = PC.LuohuaCity.build());
+    }
+    /* 3.7：落华城各家店的店内，独立精绘内景，不走通用 interior() */
+    else if (id.indexOf('lh:') === 0 && PC.LuohuaIndoor) {
+      const k = id; s = cache[k] || (cache[k] = PC.LuohuaIndoor.build(id));
+    }
     else if (id === 'yulong') s = cache.yulong || (cache.yulong = yulong());
     else if (id === 'underground') s = cache.underground || (cache.underground = underground());
     else if (id === 'park') s = cache.park || (cache.park = park());
@@ -4881,7 +4979,7 @@
   /* 买房 / 搬家后丢掉旧缓存，让公寓与别墅重新生成 */
   function refresh(id) {
     if (id === 'home' || id.indexOf('villa:') === 0 || id === 'campus' ||
-        id.indexOf('floor:') === 0 || id === 'yulong' || id === 'beach') delete cache[id];
+        id.indexOf('floor:') === 0 || id === 'yulong' || id === 'luohua' || id === 'beach') delete cache[id];
     else if (id === 'park') { delete cache.park; }
     return build(id);
   }

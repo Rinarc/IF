@@ -16,36 +16,40 @@
 
   /* ---------------- 站表（沿用街区既有地名，不另编新站） ---------------- */
   const ST = (cn, en, tr) => ({ cn, en, tr: tr || '' });
-  const L1 = [
-    ST('曙光路', 'SHUGUANG LU', '换乘 2 号线'),
-    ST('迂龙南路', 'YULONG NANLU', ''),
-    ST('中华门', 'ZHONGHUA MEN', '换乘 S1 / S2 线'),
-    ST('迂龙路', 'YULONG ROAD', '换乘 有轨电车 1 号线')
-  ];
-  const BEACH = [
-    ST('迂龙路', 'YULONG ROAD', '换乘 1 号线'),
-    ST('景迂路', 'JINGYU LU', ''),
-    ST('中华门', 'ZHONGHUA MEN', '换乘 S1 / S2 线'),
-    ST('海滩站', 'HAITAN', '终点站 · 左边是海')
-  ];
+  /* 3.9 站表跟着线路图走：S1 到迂龙路、S2 到落华城，不再把落华城塞进
+     1 号线或有轨电车的站序里（那是之前线路图乱掉的根因）。 */
+  const ST_SG = ST('曙光路', 'SHUGUANG LU', '换乘 S1 / S2 线');
+  const ST_YN = ST('迂龙南路', 'YULONG NANLU', '换乘 S1 / S2 线');
+  const ST_YL = ST('迂龙路', 'YULONG ROAD', '换乘 S1 / S2 · 有轨 1 号线');
+  const ST_LH = ST('落华城', 'LUOHUA CITY', '换乘 S1 / S2 线 · 红灯长廊');
+  const ST_JY = ST('景迂路', 'JINGYU LU', '');
+  const ST_HT = ST('海滩站', 'HAITAN', '终点站 · 左边是海');
+  const L1 = [ST_SG, ST_YN, ST_YL];
+  const BEACH = [ST_YL, ST_JY, ST_HT];
 
   let ride = null, startedAt = 0, lastPhase = '', lastStop = -1;
   let arriveAt = 0, lastAnnounce = '';
   let scrollX = 0, lastTm = null;
 
   function routeOf(r) {
-    if (r && (r.to === 'beach' || r.from === 'beach')) {
-      const a = BEACH.slice();
-      return (r && r.to === 'yulong') ? a.slice().reverse() : a;
+    if (!r) return L1.slice();
+    if (r.id === 'tram' || r.to === 'beach' || r.from === 'beach')
+      return r.to === 'yulong' ? BEACH.slice().reverse() : BEACH.slice();
+    /* S2 落华城方向：从曙光路始发或迂龙路始发，反向回程 */
+    if (r.id === 's2' || r.to === 'luohua' || r.from === 'luohua') {
+      const a = r.from === 'street' ? [ST_SG, ST_YN, ST_LH] : [ST_YL, ST_YN, ST_LH];
+      return r.to === 'luohua' ? a.slice() : a.slice().reverse();
     }
+    /* S1 迂龙路方向：落华城始发时经过迂龙南路 */
+    if (r.id === 's1' && r.from === 'luohua') return [ST_LH, ST_YN, ST_YL];
     const a = L1.slice();
-    return (r && r.to === 'street') ? a.slice().reverse() : a;
+    return r.to === 'yulong' ? a : a.slice().reverse();
   }
   function lineColor() { return (ride && ride.car) || '#4fb8a8'; }
   function lineNo() {
     if (!ride) return '1 号线';
     return ride.no || (ride.en && ride.en.indexOf('AIR') >= 0 ? '有轨 1 号线' :
-      ride.id === 'l2' ? '2 号线' : ride.id === 's1' ? 'S1 线' : '1 号线');
+      ride.id === 's1' ? 'S1 线' : ride.id === 's2' ? 'S2 线' : '1 号线');
   }
   function isTram() { return !!(ride && (ride.id === 'tram' || ride.id === 'tramBeach' || ride.to === 'beach')); }
 
@@ -121,6 +125,7 @@
     const s = stops(), i = stopIndex(), nx = nextStop(), ph = phase();
     return {
       line: lineNo(), en: (ride && ride.en) || 'LINE 1 / AB', color: lineColor(),
+      dest: (ride && ride.to) || 'yulong',
       from: s[0].cn, to: s[s.length - 1].cn, destEn: s[s.length - 1].en,
       current: s[i].cn, next: nx.cn, nextEn: nx.en, nextTr: nx.tr,
       phase: ph, arrived: arrived(), doorSide: doorSide(), eta: etaMin(),
