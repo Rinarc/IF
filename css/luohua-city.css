@@ -1,0 +1,31 @@
+/* ================================================================
+   3.3 大版本 · 落华城古风庙会：外售窗口面板
+   ================================================================ */
+.lh-booth{padding:.1em .1em .4em}
+.lh-booth-hero{position:relative;display:flex;flex-direction:column;gap:.25em;
+  padding:.85em .9em .9em;border-radius:12px;color:#fff5e2;
+  background:linear-gradient(150deg,#8f1d22,#b62026 58%,#d4403c);
+  border:2px solid #ffd25a;box-shadow:inset 0 0 0 3px rgba(255,210,90,.18),0 8px 20px rgba(90,20,20,.22);
+  overflow:hidden}
+.lh-booth-hero:after{content:'';position:absolute;right:-18px;top:-26px;width:80px;height:80px;
+  border:2px solid rgba(255,210,90,.28);border-radius:50%}
+.lh-en{font-size:.66em;letter-spacing:.12em;color:#ffe6a8}
+.lh-booth-hero b{font-size:1.12em;letter-spacing:.06em;color:#fff3d0}
+.lh-booth-hero small{font-size:.76em;line-height:1.6;color:#ffe8dc}
+.lh-booth-card{margin:.6em 0;padding:.7em .8em;border-radius:12px;
+  background:#fbf4e2;border:1px solid #e2cfa6;box-shadow:0 2px 0 rgba(120,90,50,.12)}
+.lh-tag{display:inline-block;font-size:.62em;padding:.15em .5em;border-radius:999px;
+  background:#b62026;color:#ffe6a8;letter-spacing:.08em}
+.lh-booth-card b{display:block;font-size:.94em;color:#5b3620;margin:.35em 0 .1em}
+.lh-price{font-size:1.35em;font-weight:bold;color:#b62026;letter-spacing:.04em}
+.lh-eff{font-size:.72em;color:#2c7d72;margin-top:.2em}
+.lh-note{font-size:.72em;line-height:1.6;color:#7a6a55;background:#f0eefb;
+  border-left:3px solid #c3bfff;border-radius:6px;padding:.45em .6em;margin:.5em 0}
+.lh-buy-btn{border-color:#b62026!important;background:#b62026!important;color:#ffe6a8!important}
+.lh-buy-btn:hover{background:#d4403c!important}
+.lh-msg{min-height:1.2em;font-size:.74em;color:#2c7d72;text-align:center;margin-top:.4em}
+@media (max-width:520px){
+  .lh-booth-hero{padding:.65em .7em .75em}
+  .lh-booth-hero b{font-size:1em}
+  .lh-booth-hero small{font-size:.7em}
+}

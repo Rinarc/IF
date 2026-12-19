@@ -1,0 +1,38 @@
+/* ================================================================
+   3.7 · 落华城店内：进店欢迎横幅（与 3.2 的 siWelcome 各自独立）
+   细看页 / 见闻图鉴复用 shop-interior.css 的 .si-*，只换横幅皮肤
+   ================================================================ */
+#lhiWelcome{position:absolute;left:50%;top:2.4em;z-index:29;width:min(21em,78vw);
+  box-sizing:border-box;display:flex;align-items:flex-start;gap:.6em;
+  padding:.65em .8em;border:2px solid #d9b45b;border-radius:12px;
+  background:linear-gradient(145deg,rgba(93,42,34,.97),rgba(36,22,26,.97));
+  box-shadow:0 0 0 3px rgba(217,180,91,.18),0 12px 30px rgba(20,8,10,.55);
+  color:#f7efd8;opacity:0;transform:translate(-50%,-140%) scale(.96);pointer-events:none}
+#lhiWelcome.in{animation:lhiWIn .42s cubic-bezier(.2,.9,.3,1) forwards}
+#lhiWelcome.out{animation:lhiWOut .38s ease forwards}
+@keyframes lhiWIn{0%{opacity:0;transform:translate(-50%,-140%) scale(.96)}
+  72%{opacity:1;transform:translate(-50%,4%) scale(1.02)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes lhiWOut{from{opacity:1;transform:translate(-50%,0) scale(1)}
+  to{opacity:0;transform:translate(-50%,-140%) scale(.96)}}
+.lhi-w-icon{flex:none;width:2.1em;height:2.1em;line-height:2.1em;text-align:center;
+  border:2px solid #d9b45b;border-radius:8px;background:#8a3b2f;color:#f2dc9e;
+  font-weight:bold;font-size:.9em}
+.lhi-w-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:.18em}
+.lhi-w-body b{font-size:.88em;letter-spacing:.04em;color:#f2dc9e}
+.lhi-w-body small{font-size:.72em;line-height:1.45;color:#e8d9c0}
+.lhi-w-body em{font-size:.72em;line-height:1.4;color:#ffd98a;font-style:normal}
+.lhi-w-tip{flex:none;align-self:center;font-size:.64em;color:#c9b487;white-space:nowrap}
+#app.intro-hide #lhiWelcome,#app.opening-active #lhiWelcome,#app.opening-fade #lhiWelcome{display:none!important}
+
+/* 摊位菜单里「推门进去」这枚主按钮更醒目一点 */
+.lhi-enter{background:linear-gradient(145deg,#8a3b2f,#5d2a22)!important;
+  color:#f2dc9e!important;border-color:#d9b45b!important;font-weight:bold}
+
+/* 3.8 迂龙大排档落华城分号：老字号点单菜单 */
+.lh-dish{display:flex;align-items:center;justify-content:space-between;gap:.6em;
+  padding:.5em .2em;border-bottom:1px dashed rgba(93,42,34,.28)}
+.lh-dish:last-child{border-bottom:0}
+.lh-dish span{display:flex;flex-direction:column;gap:.15em;min-width:0;flex:1}
+.lh-dish b{font-size:.86em;color:#5d2a22}
+.lh-dish small{font-size:.66em;line-height:1.4;color:#8a6b4a}
+.lh-dish button{flex:none;white-space:nowrap}
