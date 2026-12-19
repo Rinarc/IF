@@ -38,6 +38,8 @@
     S("beach", "海滩 · 浪声", "街区", "music/beach.mp3", "留空则静默 · 可放海浪环境音"),
     S("beach.night", "海滩 · 夜晚", "街区", "", "留空沿用 beach"),
     S("beach.rain", "海滩 · 雨天", "街区", "", "留空沿用 beach"),
+    S("luohua.day", "落华城 · 早市", "街区", "music/luohua_day.mp3", "开市到日落 · 灯笼还没点的那段"),
+    S("luohua.night", "落华城 · 灯市", "街区", "music/luohua_night.mp3", "入夜自动换曲 · 第一盏灯合上闸时起"),
 
     /* ── 场景 ────────────────────────────────────────── */
     S("campus", "渊迂市汾阳中学", "场景", "music/fenyang_school.mp3", "进校园自动播放"),
