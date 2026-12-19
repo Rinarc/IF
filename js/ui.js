@@ -84,9 +84,14 @@
         } else if (b.dataset.job !== undefined) {
           this.startJob(b.dataset.ctx, b.dataset.job);
         } else if (b.dataset.gig !== undefined) {
-          const r = PC.JobSystem.takeGig(b.dataset.gig);
-          this.toast(r.msg); PC.Audio.sfx(r.ok ? 'ok' : 'error');
-          this.openGigBoard(); this.updateHUD();
+          /* 3.11：先讲小剧情再接单 */
+          PC.JobSystem.openGigStory(b.dataset.gig);
+        } else if (b.dataset.gigwhere !== undefined) {
+          PC.JobSystem.openGigWhere();
+        } else if (b.dataset.gigdrop !== undefined) {
+          PC.JobSystem.openGigDrop();
+        } else if (b.dataset.giglog !== undefined) {
+          PC.JobSystem.openGigLog();
         } else if (b.dataset.rec !== undefined) {
           const r = PC.JobSystem.recycleAll();
           this.toast(r.msg); PC.Audio.sfx(r.ok ? 'coin' : 'error');
@@ -522,20 +527,30 @@
       const d = St.d(); PC.JobSystem.ensure(d);
       if (!d.gigs || !d.gigs.length) PC.JobSystem.refreshGigs(d);
       let h = '<div class="section-t">📋 今日委托 · 接单送到指定地点</div>';
+      const JS = PC.JobSystem;
       if (d.gigActive) {
+        const wp = JS.gigWaypoint(d.gigActive);
         h += '<div class="row" style="background:rgba(255,210,90,.22)"><div><span class="name">🔖 手上的单：' + U.escape(d.gigActive.title) + '</span>' +
-          '<span class="desc">' + U.escape(d.gigActive.desc) + '</span></div><div class="price">' + U.money(d.gigActive.pay) + '</div></div>';
-        h += '<p style="font-size:.85em">走到对应地点，靠近发光标记按 A / E 交差即可。同时只能接一单。</p>';
+          '<span class="desc">' + U.escape(d.gigActive.desc) + '<br>送到 <b>' + U.escape(wp.place) + '</b>（' +
+          U.escape(JS.sceneName(wp.scene)) + '）·　' + U.escape(wp.hint) + '</span></div>' +
+          '<div style="text-align:right"><span class="price">' + U.money(d.gigActive.pay) + '</span><br>' +
+          '<button class="mini" data-gigwhere="1">看位置</button> ' +
+          '<button class="mini" data-gigdrop="1">放弃</button></div></div>';
+        h += '<p style="font-size:.85em">📖 ' + U.escape((JS.gigStory(d.gigActive, 'intro') || d.gigActive.desc).split('\n')[0]) +
+          '<br>走到交付点，靠近发光标记按 A / E 交差。同时只能接一单；不想送了可按「放弃」退回板子。</p>';
       }
       if (!d.gigs.length) h += '<p style="color:#8b87c0">今天的单都被接走了，明天再来（或去 ATM 存钱推进时间）。</p>';
       d.gigs.forEach(g => {
+        const wp = JS.gigWaypoint(g);
         h += '<div class="row"><div><span class="name">' + U.escape(g.title) + '</span>' +
-          '<span class="desc">来自 ' + U.escape(g.from) + ' · ' + U.escape(g.desc) + '</span></div>' +
+          '<span class="desc">来自 ' + U.escape(g.from) + ' · ' + U.escape(g.desc) +
+          '<br>送到 ' + U.escape(wp.place) + '（' + U.escape(JS.sceneName(wp.scene)) + '）</span></div>' +
           '<div style="text-align:right"><span class="price">' + U.money(g.pay) + '</span><br>' +
-          '<button class="mini" data-gig="' + g.id + '"' + (d.gigActive ? ' disabled' : '') + '>接单</button></div></div>';
+          '<button class="mini" data-gig="' + g.id + '"' + (d.gigActive ? ' disabled' : '') + '>看剧情 / 接单</button></div></div>';
       });
-      h += '<p style="font-size:.85em;margin-top:.5em">交付时如果声望 ≥10，报酬额外 +20%。</p>';
-      h += '<p><button class="mini" data-go="earn">💰 全部赚钱渠道 →</button></p>';
+      h += '<p style="font-size:.85em;margin-top:.5em">交付时如果声望 ≥5，报酬额外 +20%。每单都有一小段故事，接单前先讲给你听。</p>';
+      h += '<p><button class="mini" data-giglog="1">📖 委托手记</button> ' +
+        '<button class="mini" data-go="earn">💰 全部赚钱渠道 →</button></p>';
       this.openPanel('📋 零工委托板', h, '<span>已完成 ' + (d.gigDone || 0) + ' 单</span><span>D' + d.day + ' 刷新</span>');
     },
     /* 回收箱 */

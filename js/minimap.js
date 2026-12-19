@@ -150,6 +150,20 @@
     else if (dir === 2) ctx.fillRect(cx - 3, cy, 2, 1);
     else ctx.fillRect(cx + s + 1, cy, 2, 1);
 
+    /* 3.11 手上的委托：交付点画闪动金点，不受迷雾遮挡，玩家知道该往哪走 */
+    const ga = PC.State && PC.State.d().gigActive;
+    if (ga && PC.JobSystem && scene.id === (ga.scene || 'street')) {
+      const wp = PC.JobSystem.gigWaypoint(ga);
+      if (wp && wp.ok) {
+        const gx = ox + Math.floor(wp.x / T) * s, gy = oy + Math.floor(wp.y / T) * s;
+        const blink = Math.floor(tm * 3) % 2 === 0;
+        ctx.fillStyle = blink ? '#fff3c4' : '#ffd25a';
+        ctx.fillRect(gx - 3, gy - 3, Math.max(6, s + 4), Math.max(6, s + 4));
+        ctx.fillStyle = '#16183a';
+        ctx.fillRect(gx - 1, gy - 1, Math.max(2, s), Math.max(2, s));
+      }
+    }
+
     ctx.restore();
     /* 圆环：外圈冷蓝 + 内圈暗边 + 四个方位刻度 */
     ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(127,224,200,.85)';

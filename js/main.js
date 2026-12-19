@@ -9,7 +9,7 @@
   let scene = null, player = null, cam = { x: 0, y: 0 }, started = false;
   let camSnap = true;   // v3.18.20 切场景后镜头瞬时吸附，不做缓动飞行
   let returnPos = { x: 7 * C.TILE, y: 18 * C.TILE }, currentTarget = null;
-  let last = 0, saveTimer = 0, hudTimer = 0;
+  let last = 0, saveTimer = 0, hudTimer = 0, gigTick = '';
   const t = { time: 0, night: false };
   const keys = {};
 
@@ -1107,6 +1107,16 @@
   function interact() {
     if (PC.Basketball && PC.Basketball.active) return;   // 篮球半场里不触发街区交互
     if (!started || UI.isOpen()) return;
+    /* 3.11 委托修复：站在交付点旁边就一定能交，不再被旁边路过的 NPC 抢走交互目标 */
+    if (PC.JobSystem && PC.JobSystem.tryNearDelivery) {
+      const near = PC.JobSystem.tryNearDelivery();
+      if (near) {
+        UI.showDialog({ title: '📋 委托交付', text: near,
+          options: [{ label: '收下工钱 →', onPick: () => null }] });
+        UI.updateHUD(); PC.Audio.sfx('coin');
+        return;
+      }
+    }
     const pt = currentTarget || E.nearest(scene, player, C.INTERACT_R);
     if (!pt) { UI.toast('附近没有能交互的东西，走近发光的小标记'); PC.Audio.sfx('error'); return; }
     dispatch(pt);
@@ -1252,6 +1262,22 @@
 
   /* ---------------- 天气 / 光照 ---------------- */
   let vig = null, vigKey = '';
+  /* 3.11 交付点标记：闪动的金框 + 小字，配合小地图金点指路 */
+  function drawGigMarker(cam, t, z) {
+    if (!PC.JobSystem || !St.d().gigActive) return;
+    const wp = PC.JobSystem.gigWaypoint();
+    if (!wp || !wp.ok || !scene || scene.id !== wp.scene) return;
+    const x = wp.x - cam.x, y = wp.y - cam.y;
+    const vw = C.VIEW_W / z, vh = C.VIEW_H / z;
+    if (x < -30 || x > vw + 30 || y < -30 || y > vh + 30) return;
+    const pulse = .5 + .5 * Math.sin(t.time * 4);
+    const r = 9 + pulse * 3;
+    D.rect(ctx, x - r, y - r, r * 2, r * 2, 'rgba(255,210,90,' + (.10 + pulse * .10).toFixed(2) + ')');
+    D.frame(ctx, x - r, y - r, r * 2, r * 2, '#ffd25a', 1);
+    D.rect(ctx, x - 2, y - 2, 4, 4, '#fff3c4');
+    D.text(ctx, '交付', x, y - r - 12, 7, '#ffd25a', 'center', true);
+  }
+
   function overlay() {
     const w = St.weather();
     if (St.isNight()) {
@@ -1329,6 +1355,17 @@
         hudTimer = 0; UI.updateHUD(); t.night = St.isNight();
         // 白天↔夜晚、晴↔雨都会让 resolve 换槽位，Music.update 负责淡入淡出
         PC.Music.update(musicKey(scene.id), t.night, St.weather().id);
+        /* 3.11 手上的委托一直挂在跑马灯上，玩家不会忘了送到哪儿 */
+        let gt = '';
+        if (PC.JobSystem && St.d().gigActive) {
+          const wp = PC.JobSystem.gigWaypoint();
+          if (wp) gt = '📋 委托：送到 ' + wp.place + '（' + PC.JobSystem.sceneName(wp.scene) + '）';
+        }
+        if (gt !== gigTick) { gigTick = gt; UI.setTicker(gt); }
+        if (gt && !open && !bb) {
+          const line = PC.JobSystem.onwayHint();
+          if (line) UI.toast('📖 ' + line);
+        }
       }
     }
 
@@ -1361,6 +1398,7 @@
     ctx.save();
     ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
     E.draw(ctx, scene, player, t);
+    drawGigMarker(cam, t, z);
     ctx.restore();
     if (started && !bb && !UI.isOpen() && currentTarget) E.drawHint(ctx, player, currentTarget, t, cam, C.VIEW_W / z);
     ctx.restore();

@@ -795,17 +795,33 @@
         (left <= 0 ? '明日' : '接单上工') + '</button></div>';
     });
     h += '<div class="ph-desc">接单后会关掉手机进现场，按表现结算工钱。一天最多两份。</div>';
-    /* 委托 */
-    h += '<div class="section-t">今日委托</div>';
-    if (d.gigActive) h += '<div class="row"><div><span class="name">手上的单：' + U.escape(d.gigActive.title) +
-      '</span><span class="desc">' + U.escape(d.gigActive.desc) + '　·　走到指定地点按 A 交差</span></div>' +
-      '<span class="price">' + U.money(d.gigActive.pay) + '</span></div>';
+    /* 委托 · 3.11：写明送到哪儿、先讲一小段剧情，手上的单可看位置 / 放弃 */
+    const JS = PC.JobSystem;
+    h += '<div class="section-t">今日委托 · 每单都有一小段故事</div>';
+    if (d.gigActive) {
+      const wp = JS.gigWaypoint(d.gigActive);
+      h += '<div class="row" style="background:rgba(255,210,90,.10)"><div>' +
+        '<span class="name">🔖 手上的单：' + U.escape(d.gigActive.title) + '</span>' +
+        '<span class="desc">来自 ' + U.escape(d.gigActive.from) + '　·　送到 <b>' + U.escape(wp.place) +
+        '</b>（' + U.escape(JS.sceneName(wp.scene)) + '）<br>' + U.escape(wp.hint) +
+        '　·　靠近按 A/E 交差</span></div>' +
+        '<div style="text-align:right"><span class="price">' + U.money(d.gigActive.pay) + '</span><br>' +
+        '<button class="mini" data-ph="gigwhere">看位置</button> ' +
+        '<button class="mini" data-ph="gigdrop">放弃</button></div></div>';
+      h += '<div class="ph-desc">📖 ' + U.escape((JS.gigStory(d.gigActive, 'intro') || d.gigActive.desc).split('\n')[0]) + '</div>';
+    }
     (d.gigs || []).slice(0, 3).forEach(g => {
+      const wp = JS.gigWaypoint(g);
       h += '<div class="row"><div><span class="name">' + U.escape(g.title) + '</span>' +
-        '<span class="desc">来自 ' + U.escape(g.from) + ' · ' + U.escape(g.desc) + '</span></div>' +
-        '<button class="mini" data-ph="gig:' + g.id + '"' + (d.gigActive ? ' disabled' : '') + '>接单</button></div>';
+        '<span class="desc">来自 ' + U.escape(g.from) + ' · ' + U.escape(g.desc) +
+        '<br>送到 ' + U.escape(wp.place) + '（' + U.escape(JS.sceneName(wp.scene)) + '）</span></div>' +
+        '<div style="text-align:right"><span class="price">' + U.money(g.pay) + '</span><br>' +
+        '<button class="mini" data-ph="gig:' + g.id + '"' + (d.gigActive ? ' disabled' : '') + '>看剧情 / 接单</button></div></div>';
     });
     if (!d.gigActive && !(d.gigs || []).length) h += '<div class="ph-empty">今天的单都被接走了，明天刷新。</div>';
+    h += '<div class="ph-ops"><button class="mini" data-ph="giglog">📖 委托手记</button>' +
+      '<button class="mini" data-ph="gigsgo">看委托板</button></div>';
+    h += '<div class="ph-desc">接单前会先讲一段小剧情；走到交付点按 A/E 交差，中途不想送了可以按「放弃」退回板子。</div>';
     /* 回收 / 摆摊 */
     h += '<div class="section-t">手上的东西</div>';
     h += '<div class="row"><div><span class="name">废品 ' + rec.n + ' 件</span>' +
@@ -815,8 +831,7 @@
     h += '<div class="row"><div><span class="name">可摆摊 ' + stall.n + ' 件</span>' +
       '<span class="desc">六五折出手，顺带涨声望</span></div>' +
       '<button class="mini" data-ph="stallgo">开摊</button></div>';
-    h += '<div class="ph-ops"><button class="mini" data-ph="pickstreet">去街区回收箱</button>' +
-      '<button class="mini" data-ph="gigsgo">看委托板</button></div>';
+    h += '<div class="ph-ops"><button class="mini" data-ph="pickstreet">去街区回收箱</button></div>';
     /* 银行 */
     h += '<div class="section-t">沁银行 · 日息 1.5%</div>';
     h += '<div class="ph-desc">账户 ' + U.money(d.bank || 0) + '　明日预计日息 ' +
@@ -1639,10 +1654,13 @@
       PC.UI.closePanel(); PC.UI.startJob(q[1], q[2]); return;
     }
     if (act.indexOf('gig:') === 0) {
-      const r = PC.JobSystem.takeGig(act.slice(4));
-      PC.UI.toast(r.msg); PC.Audio.sfx(r.ok ? 'ok' : 'error');
-      St.save(); draw(); PC.UI.updateHUD(); return;
+      /* 3.11：接单前先放那一小段剧情，玩家看完再决定接不接 */
+      PC.JobSystem.openGigStory(act.slice(4));
+      return;
     }
+    if (act === 'gigwhere') { PC.JobSystem.openGigWhere(); return; }
+    if (act === 'gigdrop')  { PC.JobSystem.openGigDrop(); return; }
+    if (act === 'giglog')   { PC.JobSystem.openGigLog(); return; }
     if (act === 'gigsgo') { PC.UI.closePanel(); PC.UI.openGigBoard(); return; }
     if (act === 'stallgo') { PC.UI.closePanel(); PC.UI.openStall(); return; }
     if (act.indexOf('bank:') === 0) {

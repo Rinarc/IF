@@ -263,16 +263,120 @@
     ]
   });
 
+  /* 3.11 委托重做：每单都写明「送到哪儿」+ 四段小剧情（接单 / 路上 / 交付 / 放弃）
+     scene + target 决定交付点，place / hint 是给玩家看的明文目的地，
+     story 由 JobSystem.openGigStory / tryNearDelivery / deliver / dropGig 分别取用。 */
   PC.GIGS = [
-    { id: 'g1', title: '送蓝草咖啡到施工围挡', desc: 'M-Coffee 麦妃咖啡的外送，别洒了。', pay: 34, sta: -6, target: 'construction', from: '麦妃咖啡' },
-    { id: 'g2', title: '给汾阳中学送模拟卷', desc: '麦芬文具五本装，交给值日生就行。', pay: 38, sta: -8, target: 'schoolSign', from: '麦芬文具' },
-    { id: 'g3', title: '把户型图送到沁银行', desc: '户连房产的三张纸，别折角。', pay: 30, sta: -5, target: 'bankSign', from: '户连房产' },
-    { id: 'g4', title: '去林景园贴旅行海报', desc: '春季旅行推荐，贴公园门口。', pay: 36, sta: -9, target: 'parkIn', from: '环球旅行' },
-    { id: 'g5', title: '帮齐阵补货到自助售卖机', desc: '一箱苏打，机器在路口。', pay: 28, sta: -6, target: 'vending', from: '齐阵' },
-    { id: 'g6', title: '92 路站牌拍照', desc: '「曙光路 → 过街 → 曙光路」。', pay: 24, sta: -4, target: 'bus', from: '街区早报' },
-    { id: 'g7', title: '给蒸汽烤肉送夜宵券', desc: '凌晨折扣只给还没回家的人。', pay: 42, sta: -7, target: 'crosswalk', from: '蒸汽烤肉' },
-    { id: 'g8', title: '去地面屏抄今日导航', desc: '抄完顺便看一轮广告。', pay: 26, sta: -3, target: 'scNav', from: '街区管理处' }
+    { id: 'g1', title: '送蓝草咖啡到施工围挡', desc: 'M-Coffee 麦妃咖啡的外送，别洒了。',
+      pay: 34, sta: -6, target: 'construction', scene: 'street', from: '麦妃咖啡',
+      place: '地铁施工围挡 · 请通行 ↑', hint: '曙光路 · 中心街往东，蓝色围挡上写着「请通行」',
+      story: {
+        intro: '柜台后的人把纸杯推过来：「蓝草，少冰，围挡那边有位师傅等了半小时。」\n杯壁已经凝了水珠，你把它稳稳搁进袋子。',
+        onway: '围挡上的「请通行 ↑」被风吹得哗啦响。杯盖压得很紧，咖啡还温着。',
+        end: '师傅接过杯子先闻了一下：「真是蓝草。」\n他从工装口袋里数出零钱，顺手把一块松了的挡板扶正。',
+        quit: '你把杯子放回柜台，说这趟不去了。店员点点头，把写着「少冰」的那张单子撕下来。'
+      } },
+    { id: 'g2', title: '给汾阳中学送模拟卷', desc: '麦芬文具五本装，交给值日生就行。',
+      pay: 38, sta: -8, target: 'schoolSign', scene: 'street', from: '麦芬文具',
+      place: '汾阳中学 · 新校门指路牌', hint: '曙光路 · 中心街东侧，校门钟楼下那块指路牌',
+      story: {
+        intro: '麦芬文具的老板数了五本：「值日生姓周，放学才在校门口。」\n最上面那本的角上，有人画了个很小的箭头。',
+        onway: '校门口的钟刚过四点，纸页在袋子里轻轻响。',
+        end: '值日生把卷子抱进怀里：「正好晚自习用。」\n他回赠一支削好的铅笔，说不用找零了。',
+        quit: '五本卷子重新码回货架。老板说没关系，明天放学还有人值日。'
+      } },
+    { id: 'g3', title: '把户型图送到沁银行', desc: '户连房产的三张纸，别折角。',
+      pay: 30, sta: -5, target: 'bankSign', scene: 'street', from: '户连房产',
+      place: '沁银行 · 门口路牌', hint: '曙光路 · 银行门前那块写着米数的路牌',
+      story: {
+        intro: '户连房产的人把三张纸夹进硬纸板：「柜台要原件，复印件他们不收。」\n边角已经用透明胶贴过一道。',
+        onway: '银行的玻璃门一开一合，硬纸板始终平着。',
+        end: '柜员对着灯照了照纸角：「这次没折。」她在回执上多盖了一个章，说算加急。',
+        quit: '你把硬纸板放回桌上。中介摊手：「那我下午自己跑一趟。」'
+      } },
+    { id: 'g4', title: '去林景园贴旅行海报', desc: '春季旅行推荐，贴公园门口。',
+      pay: 36, sta: -9, target: 'parkIn', scene: 'street', from: '环球旅行',
+      place: '林景园 · 西洋风大门', hint: '曙光路 · 一路往东南，罗马柱与三角山花那座门',
+      story: {
+        intro: '环球旅行的店员卷好海报：「贴正门左边，别遮住柱头。」\n背面已经刷了浆糊，用报纸隔着。',
+        onway: '大门的罗马柱越来越近，卷筒在腋下有点发热。',
+        end: '海报刚抹平，两个拍照的人顺手让开了位置。门房探出头：「今年还是春天那版啊。」',
+        quit: '海报又卷回柜台。店员把刷子洗干净：「等下一个晴天吧。」'
+      } },
+    { id: 'g5', title: '帮齐阵补货到自助售卖机', desc: '一箱苏打，机器在路口。',
+      pay: 28, sta: -6, target: 'vending', scene: 'street', from: '齐阵',
+      place: '路口 · 自助售卖机', hint: '曙光路 · 东侧路口，会亮灯的那台机器',
+      story: {
+        intro: '齐阵的理货员把箱子递过来：「青柠味放第三排，别的别动。」\n箱底垫了一层旧报纸防晃。',
+        onway: '机器的灯一闪一闪，箱里的瓶子碰出细碎的响。',
+        end: '最后一瓶卡进去，屏幕跳出「补货完成」。理货员隔着街朝你比了个 OK。',
+        quit: '箱子推回货架下面。理货员说：「那台机器今晚就先空着第三排。」'
+      } },
+    { id: 'g6', title: '92 路站牌拍照', desc: '「曙光路 → 过街 → 曙光路」。',
+      pay: 24, sta: -4, target: 'bus', scene: 'street', from: '街区早报',
+      place: '92 路 · 站牌', hint: '曙光路 · 东段站牌，长矩形那块写着四个菱形站名',
+      story: {
+        intro: '街区早报的编辑递来一张便签：「拍站牌全貌，四个菱形都要在框里。」\n便签背面写着「别拍到人」。',
+        onway: '刚好没车进站，站牌上四行字清清楚楚。',
+        end: '编辑翻了翻照片：「菱形一个没少。」他把便签翻过来，在背面给你写了句谢谢。',
+        quit: '便签夹回采访本。编辑说下一期再拍也行，站牌不会跑。'
+      } },
+    { id: 'g7', title: '给蒸汽烤肉送夜宵券', desc: '凌晨折扣只给还没回家的人。',
+      pay: 42, sta: -7, target: 'crosswalk', scene: 'street', from: '蒸汽烤肉',
+      place: '十字路口 · 斑马线', hint: '曙光路 · 西南侧斑马线，白箭头指着的那一带',
+      story: {
+        intro: '蒸汽烤肉的老板娘数出七张券：「只发给还没回家的人，别塞给遛狗的。」\n券角盖了枚小小的红章。',
+        onway: '路口的白线被路灯照得发亮，还剩三张。',
+        end: '最后一张给了蹲在台阶上等末班车的人。他看了看红章，把券折好收进口袋。',
+        quit: '七张券压回收银台的玻璃板下。老板娘说：「那今晚就少几个人吃夜宵。」'
+      } },
+    { id: 'g8', title: '去地面屏抄今日导航', desc: '抄完顺便看一轮广告。',
+      pay: 26, sta: -3, target: 'scNav', scene: 'street', from: '街区管理处',
+      place: '地面 LED 屏 · 导航条', hint: '曙光路 · 街心那块会滚动的长屏',
+      story: {
+        intro: '管理处的人给了半页纸：「抄今天那几条导航，广告也算一行。」\n纸上印着「字迹清楚优先」。',
+        onway: '长屏滚到第二遍，你才把最后一条等齐。',
+        end: '窗口的人对了对屏幕：「一条不差。」他把半页纸钉上板，旁边已经钉了厚厚一叠。',
+        quit: '半页纸留在窗口。那人说反正明天屏幕又要换一轮。'
+      } },
+    { id: 'g9', title: '给有轨电车送班次表', desc: '纸质版，司机还是认这张。',
+      pay: 40, sta: -7, target: 'yTram', scene: 'yulong', from: '迂龙路站',
+      place: '迂龙路 · 有轨电车 1 号线道口', hint: '坐 1 号线 / S1 到迂龙路，往东南找轨道与道口',
+      story: {
+        intro: '站务员把折好的班次表塞进信封：「屏上会滚，可司机还是认这张纸。」\n封口画了一道小小的轨道。',
+        onway: '钢轨在太阳下反着光，道口栏杆一起一落。',
+        end: '司机从车窗探出手接过信封：「刚想找。」电车叮当一声，慢慢滑过道口。',
+        quit: '信封放回站务员的抽屉。他说下一班司机也会问一句纸的呢。'
+      } },
+    { id: 'g10', title: '把荷灯送到灯市牌坊', desc: '十二盏，别磕了纸边。',
+      pay: 44, sta: -8, target: 'lhPaifang', scene: 'luohua', from: '荷灯摊',
+      place: '落华城 · 落华灯市牌坊', hint: '坐 S2 到落华城，过久稻河往东，牌坊檐下挂着金铃',
+      story: {
+        intro: '荷灯摊的姑娘把十二盏叠进竹篮：「点到牌坊才算齐，磕了纸边就点不着。」\n最上面那盏写了字，又用袖口擦掉了。',
+        onway: '金铃在檐下一齐响。竹篮里的纸边一点没折。',
+        end: '管灯的人接过篮子，先数了一遍才合闸：「十二盏，不多不少。」\n第一盏亮起来时，河里正好也亮了一盏。',
+        quit: '竹篮放回摊上。姑娘把最上面那盏摆正：「那就等下一阵风小些。」'
+      } },
+    { id: 'g11', title: '给「我在落华城等你」补金字', desc: '一小罐金漆，路牌掉了一角。',
+      pay: 32, sta: -5, target: 'lhRoadSign2', scene: 'luohua', from: '华城文创',
+      place: '落华城 · 我在落华城等你 路牌', hint: '坐 S2 到落华城，小吃街当中那块白底手写牌',
+      story: {
+        intro: '华城文创的店主拧开小罐：「牌角那笔「你」掉了金，照原来的手写描回去。」\n他连那支秃了的笔一起给了你。',
+        onway: '背后一整排红灯笼晃着，牌面被风吹得干净。',
+        end: '最后一笔收住，路过的游客停下来拍了一张。店主后来把那支秃笔摆进了橱窗。',
+        quit: '金漆罐盖回去。店主说那块牌子缺一笔，也还有人认得出。'
+      } },
+    { id: 'g12', title: '给海滩小卖部送潮汐抄本', desc: '抄了一整年的潮位。',
+      pay: 46, sta: -9, target: 'beachTideSign', scene: 'beach', from: '街区管理处',
+      place: '海滩站 · 潮汐表 / 注意离岸流', hint: '迂龙路坐地面有轨电车 1 号线到海滩站，往东找潮汐表',
+      story: {
+        intro: '管理处的人抱出一本旧抄本：「每一页都是潮位，小卖部要贴在门口。」\n封皮被盐气浸得发软。',
+        onway: '左边是海，右边是滩。风把抄本翻到七月那一页。',
+        end: '小卖部的人把抄本压在窗台：「这下不用凭感觉猜了。」\n他递来一瓶凉的，说算在工钱里了。',
+        quit: '抄本重新码回档案架。管理员在标签上添了一句「待送」。'
+      } }
   ];
+
 
   /* ---------------- 可回收物（街上随机刷新） ---------------- */
   PC.RECYCLE = {
@@ -298,6 +402,7 @@
   ];
 
   /* ---------------- 系统 ---------------- */
+  const WAYPOINT_CACHE = Object.create(null);
   const JS = PC.JobSystem = {
     ensure(d) {
       d.earnedToday = d.earnedToday || 0;
@@ -306,6 +411,10 @@
       d.gigs = d.gigs || [];
       d.gigActive = d.gigActive || null;
       d.gigDone = d.gigDone || 0;
+      d.gigQuit = d.gigQuit || 0;
+      d.gigLog = d.gigLog || [];
+      d.gigStage = d.gigStage || null;
+      d.gigHinted = !!d.gigHinted;
       d.recycleBag = d.recycleBag || {};
       d.achClaimed = d.achClaimed || {};
       d.bank = d.bank || 0;
@@ -435,23 +544,106 @@
         msg: line + '\n用时 ' + job.minutes + ' 分钟　体力 ' + job.stamina };
     },
 
-    /* 委托板：每天刷 3 单 */
+    /* ---------------- 委托板：接单 → 走到交付点 → 收钱 ---------------- */
+    /* 3.11：目的地明文、剧情四幕、交付点可导航、可放弃退回板子 */
     refreshGigs(d) {
       this.ensure(d);
       const pool = U.shuffle(PC.GIGS.slice());
-      d.gigs = pool.slice(0, 3).map(g => Object.assign({}, g));
+      /* 手上那单不再重复刷到板上，免得出现「同单两份」 */
+      const act = d.gigActive && d.gigActive.id;
+      d.gigs = pool.filter(g => g.id !== act).slice(0, 3).map(g => Object.assign({}, g));
+    },
+    /* 明文目的地：从真实场景点里取坐标，点位改了也不用另维护一份表。
+       点位坐标是静态的，缓存起来，免得跑马灯每 0.12s 重建整张街区。 */
+    gigWaypoint(g) {
+      g = g || (PC.State && PC.State.d().gigActive);
+      if (!g) return null;
+      const sc = g.scene || 'street';
+      const key = sc + '/' + g.target;
+      let hit = WAYPOINT_CACHE[key];
+      if (!hit) {
+        const scene = PC.World && PC.World.build ? PC.World.build(sc) : null;
+        const pt = scene && (scene.points || []).find(q => q.id === g.target);
+        hit = { x: pt ? pt.x : 0, y: pt ? pt.y : 0, ok: !!pt,
+          label: pt ? pt.label : '', w: scene ? scene.w : 0, h: scene ? scene.h : 0 };
+        WAYPOINT_CACHE[key] = hit;
+      }
+      return { scene: sc, target: g.target, place: g.place || hit.label || g.target,
+        hint: g.hint || '', x: hit.x, y: hit.y, ok: hit.ok,
+        label: hit.label, w: hit.w, h: hit.h };
+    },
+    gigStory(g, key) {
+      const st = g && g.story;
+      return (st && st[key]) || '';
+    },
+    sceneName(sc) {
+      return ({ street: '曙光路', yulong: '迂龙路', luohua: '落华城', beach: '海滩站',
+        metro: '地铁站', campus: '汾阳中学', park: '林景园' })[sc] || sc || '曙光路';
+    },
+    /* 委托手记：接单 / 路上 / 交付 / 放弃都留一行，赚钱 App 里能翻 */
+    gigNote(d, text) {
+      if (!text) return;
+      d.gigLog = d.gigLog || [];
+      d.gigLog.unshift({ t: 'D' + d.day + ' ' + PC.State.timeStr(), text: String(text).split('\n')[0] });
+      if (d.gigLog.length > 12) d.gigLog.length = 12;
     },
     takeGig(id) {
       const St = PC.State, d = St.d(); this.ensure(d);
       if (d.gigActive) return { ok: false, msg: '手上还有一单没交：' + d.gigActive.title };
-      const g = d.gigs.find(x => x.id === id);
+      const g = d.gigs.find(x => x.id === id) || PC.GIGS.find(x => x.id === id);
       if (!g) return { ok: false, msg: '这单已经被别人接走了' };
       d.gigActive = Object.assign({}, g);
       d.gigs = d.gigs.filter(x => x.id !== id);
+      d.gigStage = 'taken'; d.gigHinted = false;
       St.logMsg('接了委托：' + g.title);
+      this.gigNote(d, g.title + ' · ' + (g.place || ''));
       St.save();
       PC.Audio.sfx('ok');
-      return { ok: true, msg: '接单成功！' + g.desc + '\n走到对应地点按 A 交差，报酬 ' + U.money(g.pay) };
+      const wp = this.gigWaypoint(g);
+      return { ok: true, story: this.gigStory(g, 'intro'),
+        msg: '接单成功！' + g.desc + '\n【送到】' + wp.place + '（' + this.sceneName(wp.scene) + '）\n' +
+          wp.hint + '\n报酬 ' + U.money(g.pay) + '　·　走到交付点按 A/E 交差' };
+    },
+    /* 3.11 放弃：不扣工钱，掉一点心情，这一单退回今日委托板 */
+    dropGig() {
+      const St = PC.State, d = St.d(); this.ensure(d);
+      const g = d.gigActive;
+      if (!g) return { ok: false, msg: '手上没有正在做的委托' };
+      const quit = this.gigStory(g, 'quit');
+      d.gigActive = null; d.gigStage = null; d.gigHinted = false;
+      d.gigQuit = (d.gigQuit || 0) + 1;
+      if (!d.gigs.some(q => q.id === g.id)) d.gigs.unshift(Object.assign({}, g));
+      d.mood = U.clamp((d.mood || 0) - 2, 0, 100);
+      St.logMsg('放弃委托「' + g.title + '」· 退回委托板');
+      this.gigNote(d, '放弃 · ' + g.title);
+      St.save(); PC.Audio.sfx('error');
+      if (PC.UI) PC.UI.setTicker('');
+      return { ok: true, story: quit,
+        msg: '已放弃「' + g.title + '」\n不扣工钱，心情 -2；这一单退回今日委托板，今天还能再接。' };
+    },
+    /* 玩家已经站在交付点旁边：绕过「NPC 抢走 nearest」导致的按 A 无反应 */
+    tryNearDelivery() {
+      const St = PC.State, M = PC.Main;
+      const d = St.d(), g = d.gigActive;
+      if (!g || !M || !M.scene || !M.player) return null;
+      const wp = this.gigWaypoint(g);
+      if (!wp || !wp.ok || M.scene.id !== wp.scene) return null;
+      const dist = U.dist(M.player.x, M.player.y, wp.x, wp.y);
+      if (dist > ((PC.CFG && PC.CFG.INTERACT_R) || 30) + 14) return null;
+      return this.deliver(g.target);
+    },
+    /* 靠近交付点时只提示一次「路上」那一幕 */
+    onwayHint() {
+      const St = PC.State, M = PC.Main, d = St.d(), g = d.gigActive;
+      if (!g || !M || !M.scene || !M.player || d.gigHinted) return null;
+      const wp = this.gigWaypoint(g);
+      if (!wp || !wp.ok || M.scene.id !== wp.scene) return null;
+      if (U.dist(M.player.x, M.player.y, wp.x, wp.y) > 150) return null;
+      d.gigHinted = true; d.gigStage = 'onway';
+      const line = this.gigStory(g, 'onway');
+      this.gigNote(d, line);
+      St.save();
+      return line;
     },
     /* 交付：target 是街区交互点 id */
     deliver(pointId) {
@@ -463,11 +655,92 @@
       const pay = g.pay + (lv >= 5 ? Math.round(g.pay * .2) : 0);
       d.money += pay; d.earnedToday += pay; d.earnedTotal += pay;
       d.stamina = U.clamp(d.stamina + g.sta, 0, 100);
-      d.gigDone++; d.gigActive = null;
+      d.gigDone++; d.gigActive = null; d.gigStage = 'done'; d.gigHinted = false;
+      const end = this.gigStory(g, 'end');
       St.logMsg('交付委托「' + g.title + '」 +' + U.money(pay));
+      this.gigNote(d, '交差 · ' + g.title);
       St.save(); PC.Audio.sfx('coin');
-      return '委托完成：' + g.title + '\n收到 ' + U.money(pay) + (lv >= 5 ? '（含声望等级加成）' : '') + '　体力 ' + g.sta;
+      if (PC.UI) PC.UI.setTicker('');
+      return (end ? end + '\n\n' : '') + '委托完成：' + g.title +
+        '\n收到 ' + U.money(pay) + (lv >= 5 ? '（含声望等级加成）' : '') + '　体力 ' + g.sta;
     },
+
+    /* ---------------- 小剧情对话框（赚钱 App / 委托板共用） ---------------- */
+    openGigStory(id) {
+      const g = (PC.State.d().gigs || []).find(x => x.id === id) || PC.GIGS.find(x => x.id === id);
+      if (!g) { PC.UI.toast('这单已经被别人接走了'); return; }
+      const wp = this.gigWaypoint(g), JS = this;
+      PC.UI.showDialog({
+        title: '📋 委托 · ' + g.title,
+        text: '来自 ' + g.from + '　·　报酬 ' + U.money(g.pay) + '\n' +
+          '【送到】' + wp.place + '（' + this.sceneName(wp.scene) + '）\n' + wp.hint + '\n\n' +
+          (this.gigStory(g, 'intro') || g.desc) +
+          '\n\n（走到交付点按 A/E 交差；途中可在赚钱 App 里放弃）',
+        options: [
+          { label: '接下这单 →', onPick: () => {
+            const r = JS.takeGig(id);
+            PC.Audio.sfx(r.ok ? 'ok' : 'error');
+            return r.ok ? '📋 接单了 · ' + wp.place + '\n' + r.msg : r.msg;
+          } },
+          { label: '先看看别的单', onPick: () => null }
+        ]
+      });
+    },
+    openGigWhere() {
+      const g = PC.State.d().gigActive;
+      if (!g) { PC.UI.toast('手上没有正在做的委托'); return; }
+      const wp = this.gigWaypoint(g);
+      PC.UI.showDialog({
+        title: '🗺 委托 · 送到哪儿',
+        text: '【' + g.title + '】\n来自 ' + g.from + '　·　报酬 ' + U.money(g.pay) + '\n\n' +
+          '交付点：' + wp.place + '\n所在街区：' + this.sceneName(wp.scene) +
+          '　·　地图格 (' + Math.floor(wp.x / 16) + ', ' + Math.floor(wp.y / 16) + ')\n' +
+          wp.hint + '\n\n' + (wp.label || '') +
+          '\n小地图上有闪动的金点；走到跟前按 A/E 就能交差。',
+        options: [
+          { label: '带我到附近 →', onPick: () => {
+            const M = PC.Main;
+            if (M && M.goDistrict && wp.ok) {
+              M.goDistrict(wp.scene, { x: wp.x - 12, y: wp.y + 8 });
+              PC.UI.toast('📋 已到 ' + wp.place + ' 附近 · 按 A/E 交差');
+            }
+            return '__close';
+          } },
+          { label: '手上的单 · 看小剧场', onPick: () => {
+            const st = this.gigStory(g, 'intro');
+            return st ? '📖 ' + g.title + '\n\n' + st + '\n\n' + (this.gigStory(g, 'onway') || '') : g.desc;
+          } },
+          { label: '合上', onPick: () => null }
+        ]
+      });
+    },
+    openGigDrop() {
+      const g = PC.State.d().gigActive, JS = this;
+      if (!g) { PC.UI.toast('手上没有正在做的委托'); return; }
+      PC.UI.showDialog({
+        title: '📋 放弃这单？',
+        text: '「' + g.title + '」\n\n' + (this.gigStory(g, 'quit') || '把东西还回去，这单就不算了。') +
+          '\n\n放弃不扣工钱，心情 -2；这一单会退回今日委托板，今天还能再接。',
+        options: [
+          { label: '确认放弃', onPick: () => {
+            const r = JS.dropGig();
+            if (PC.Phone && PC.Phone.screen === 'earn' && PC.UI.panelOpen) PC.Phone.open('earn');
+            return r.msg;
+          } },
+          { label: '再想想，继续送', onPick: () => null }
+        ]
+      });
+    },
+    openGigLog() {
+      const d = PC.State.d(); this.ensure(d);
+      const lines = (d.gigLog || []).slice(0, 8).map(q => q.t + '　' + q.text);
+      PC.UI.showDialog({
+        title: '📖 委托手记',
+        text: lines.length ? lines.join('\n') : '还没接过委托。委托板每天刷 3 单，每单都有一小段故事。',
+        options: [{ label: '合上手记', onPick: () => null }]
+      });
+    },
+
     /* 拾荒 */
     pickup(itemId) {
       const St = PC.State, d = St.d(); this.ensure(d);
