@@ -124,7 +124,7 @@
     });
     saveProg();
     freshUnlocks.forEach(k => sendThanks(k.id));
-    /* 解锁第一套球场 → 开启汾阳中学线（非强制，回校园后才触发） */
+    /* 解锁第一套球场 → 开启万丈高楼起新帆（非强制，回校园后才触发） */
     if (freshUnlocks.length && PC.Story && PC.Story.onFirstUnlock) {
       try { PC.Story.onFirstUnlock(); } catch (e) {}
     }

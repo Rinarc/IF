@@ -8,6 +8,7 @@
 
   let scene = null, player = null, cam = { x: 0, y: 0 }, started = false;
   let camSnap = true;   // v3.18.20 切场景后镜头瞬时吸附，不做缓动飞行
+  let resumed = false;  /* 3.19：本次启动是从存档位置恢复的 */
   let returnPos = { x: 7 * C.TILE, y: 18 * C.TILE }, currentTarget = null;
   let last = 0, saveTimer = 0, hudTimer = 0, gigTick = '';
   const t = { time: 0, night: false };
@@ -708,7 +709,9 @@
     St.save();
   }
   function teleport(x, y) {
-    if (scene.id !== districtFrom) goDistrict(districtFrom, returnPos);
+    /* 3.19：已经在某个街区里就原地传送；只有从室内等场景才先回所属街区 */
+    const inDistrict = ['street', 'yulong', 'luohua', 'beach', 'park', 'campus'].indexOf(scene.id) >= 0;
+    if (!inDistrict && scene.id !== districtFrom) goDistrict(districtFrom, returnPos);
     player.x = x; player.y = y;
     savePos(); St.save();
   }
@@ -888,7 +891,10 @@
           PC.Audio.sfx(r.ok ? 'coin' : 'error'); return r.msg;
         } },
         { label: '问问路', onPick: () => { St.change('knowledge', 3); return '「顺着蓝格子走，看到 5G 塔就拐弯。」学识 +3'; } },
-        { label: '塞给对方一张传单', onPick: () => { PC.Events.trigger(); return '__keep'; } }
+        { label: '塞给对方一张传单', onPick: () => { PC.Events.trigger(); return '__keep'; } },
+        /* 3.23：落华城街坊对话小事件，只在有事件时追加，不打扰原有四项 */
+        ...(PC.NPCEvents ? [{ label: '🗞 街坊闲话（小事件）', onPick: () => {
+          PC.NPCEvents.handle(n.name, scene && scene.id); return '__keep'; } }] : [])
       ]
     });
   }
@@ -1003,6 +1009,12 @@
         break;
       }
       case 'lhArrive': if (PC.LuohuaCity) PC.LuohuaCity.arrive(); break;
+      /* 3.12 新区三个小玩法 */
+      case 'lheHike':  if (PC.LuohuaExpansion) PC.LuohuaExpansion.hike(); break;
+      case 'lheMid':   if (PC.LuohuaExpansion) PC.LuohuaExpansion.midHill(); break;
+      case 'lhePeak':  if (PC.LuohuaExpansion) PC.LuohuaExpansion.peak(); break;
+      case 'lheFerry': if (PC.LuohuaExpansion) PC.LuohuaExpansion.ferry(); break;
+      case 'lheDance': if (PC.LuohuaExpansion) PC.LuohuaExpansion.dance(); break;
       case 'siLook':  if (PC.ShopInterior) PC.ShopInterior.look(pt); break;
       case 'counter': UI.openShop(scene.shop ? scene.shop.id : 'mart'); break;
       case 'exit': exitScene(); break;
@@ -1085,6 +1097,8 @@
       case 'ad': readAd(pt.board); break;
       case 'board': readBoard(pt.board); break;
       case 'npc': npcDialog(pt.data); break;
+      /* 3.23：全街区逸闻 / 紧急 / 声望告示 */
+      case 'incident': if (PC.Incidents) PC.Incidents.handle(pt); break;
       /* ---- 赚钱渠道 ---- */
       case 'jobs': UI.openJobs(pt.ctx, scene.label); break;
       case 'gigboard': UI.openGigBoard(); break;
@@ -1105,6 +1119,7 @@
     }
   }
   function interact() {
+    if (cine) return;
     if (PC.Basketball && PC.Basketball.active) return;   // 篮球半场里不触发街区交互
     if (!started || UI.isOpen()) return;
     /* 3.11 委托修复：站在交付点旁边就一定能交，不再被旁边路过的 NPC 抢走交互目标 */
@@ -1127,7 +1142,7 @@
     PC.Audio.init();
     // 首次点击后解锁音频，随后按场景自动接管配乐（未配置音源时保持静默）
     PC.Music.init(); PC.Music.unlock();
-    PC.Music.update('street', St.isNight(), St.weather().id);
+    PC.Music.update(musicKey(scene.id), St.isNight(), St.weather().id);
     $('help').classList.add('hidden');
     intro.phase = 'teleport'; intro.t = 0;
     intro.particles = [];
@@ -1146,7 +1161,9 @@
       intro.to = f;
       // 镜头从右上角「渊迂市汾阳中学」方向飞回主角
       const maxX = Math.max(0, scene.w * C.TILE - C.VIEW_W);
-      intro.from = { x: U.clamp(scene.w * C.TILE - C.VIEW_W, 0, maxX), y: 0 };
+      intro.from = resumed
+        ? { x: U.clamp(f.x + 64, 0, maxX), y: Math.max(0, f.y - 42) }
+        : { x: U.clamp(scene.w * C.TILE - C.VIEW_W, 0, maxX), y: 0 };
       PC.Audio.sfx('ok');
     } else if (intro.phase === 'camera' && intro.t >= 1.7) {
       intro.phase = 'play'; intro.t = 0; started = true;
@@ -1155,7 +1172,7 @@
         St.d().firstPlay = false;
         St.logMsg('第一天 · ' + (scene.id === 'yulong' ? '迂龙路 17°C 晴' : '曙光路 9°C 晴') + '，口袋里有 ' + U.money(St.d().money));
         UI.toast('瞬移完成！摇杆移动 · A 交互 · C 看两张蓝图');
-      } else St.logMsg('又回到' + (scene.id === 'yulong' ? '迂龙路' : '曙光路') + '了。');
+      } else St.logMsg('又回到上次待的地方了。');
       St.save();
       UI.updateHUD();
       /* v3.18.3：重开游戏时，把上次没播完的唱片店剧情接回来 */
@@ -1217,7 +1234,7 @@
   /* ---------------- 输入 ---------------- */
   const MOVE = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', w: 'u', s: 'd', a: 'l', d: 'r', W: 'u', S: 'd', A: 'l', D: 'r' };
   window.addEventListener('keydown', e => {
-    if (intro.phase !== 'play') return;
+    if (intro.phase !== 'play' || cine) return;
     if (PC.Basketball && PC.Basketball.active) return;   // 篮球半场用自己的键盘映射
     /* v3.18.20：长按 E / 空格不再靠系统自动重复连发交互与面板开关 */
     if (e.repeat) return;
@@ -1304,12 +1321,78 @@
     ctx.fillStyle = vig; ctx.fillRect(0, 0, C.VIEW_W, C.VIEW_H);
   }
 
+  /* ==================================================================
+     3.20 塔顶全景演出：不画明信片，直接收起按键、把镜头拉远并下移，
+     5 秒内让玩家自己看整片街区 / 整片湖，再自动回到塔顶与原来的镜头。
+     ================================================================== */
+  let cine = null;
+  const CINE_HIDE = ['stickWrap', 'actionBtns'];
+  function cineButtons(hide) {
+    CINE_HIDE.forEach(id => { const e = document.getElementById(id); if (e) e.style.display = hide ? 'none' : ''; });
+  }
+  function cineLabel(dir) {
+    let e = document.getElementById('lhCine');
+    if (!e) {
+      e = document.createElement('div'); e.id = 'lhCine';
+      document.getElementById('app').appendChild(e);
+    }
+    e.innerHTML = '<b>' + (dir === 'south' ? '往南 · 落华城全景' : '往北 · 南洋湖全景') + '</b>' +
+      '<small>按键已收起 · 镜头正在拉远' + (dir === 'south' ? '下移' : '上移') + ' · 5 秒后回到塔顶</small>';
+    e.className = 'on';
+  }
+  function endCine() {
+    if (!cine) return;
+    scene.zoom = cine.zoomFrom;
+    cam.x = cine.from.x; cam.y = cine.from.y;
+    cineButtons(false);
+    const e = document.getElementById('lhCine'); if (e) e.className = '';
+    cine = null;
+    if (PC.UI.toast) PC.UI.toast('🗼 回到塔顶');
+  }
+  function beginPanorama(dir, dur) {
+    if (cine || !scene || scene.id !== 'luohua') return false;
+    dur = dur || 5;
+    const zoomTo = dir === 'south' ? .62 : .78;
+    const vw = C.VIEW_W / zoomTo, vh = C.VIEW_H / zoomTo;
+    const cx = (dir === 'south' ? 114 : 110) * 16;
+    const cy = (dir === 'south' ? 62 : 20) * 16;
+    cine = {
+      t0: performance.now(), dur: dur * 1000, dir,
+      zoomFrom: scene.zoom || 1.5, zoomTo,
+      from: { x: cam.x, y: cam.y },
+      to: { x: cx - vw / 2, y: cy - vh / 2 }
+    };
+    cineButtons(true); cineLabel(dir);
+    PC.State.change('mood', 5);
+    PC.State.logMsg(dir === 'south'
+      ? '在瞭望塔塔顶收起按键、拉远镜头，看了一整片落华城'
+      : '在瞭望塔塔顶收起按键、拉远镜头，看了一整片南洋湖');
+    return true;
+  }
+  function updateCine() {
+    if (!cine) return;
+    const p = U.clamp((performance.now() - cine.t0) / cine.dur, 0, 1);
+    let e;
+    if (p < .22) e = 1 - Math.pow(1 - p / .22, 3);          /* 0~1.1s 拉远下移 */
+    else if (p < .84) e = 1;                                 /* 全景停留约 3.1s */
+    else e = 1 - (p - .84) / .16;                            /* 最后 .8s 回位 */
+    e = U.clamp(e, 0, 1);
+    scene.zoom = U.lerp(cine.zoomFrom, cine.zoomTo, e);
+    cam.x = U.lerp(cine.from.x, cine.to.x, e);
+    cam.y = U.lerp(cine.from.y, cine.to.y, e);
+    if (e === 1) { /* 全景里极缓慢的横向呼吸，画面不死板 */
+      cam.x += Math.sin((p - .22) * 6.2) * 5;
+    }
+    if (p >= 1) endCine();
+  }
+
   /* ---------------- 主循环 ---------------- */
   function frame(ts) {
     const dt = Math.min((ts - last) / 1000 || .016, .05);
     last = ts; t.time += dt;
     const bb = !!(PC.Basketball && PC.Basketball.active);   // 半场篮球进行时冻结街区
     updateIntro(dt);
+    updateCine();
 
     if (started) {
       /* 列车进站：自动播报一次，车门灯转绿，玩家走到车门按 A 下车 */
@@ -1326,7 +1409,7 @@
       }
       const open = UI.isOpen();
       if (PC.Story) PC.Story.tick();
-      if (!open && !bb) {
+      if (!open && !bb && !cine) {
         const input = getInput(dt);
         E.updatePlayer(player, input, dt, scene);
         E.updateNPCs(scene, dt, t);
@@ -1334,7 +1417,7 @@
         if (player.moving && PC.Play) PC.Play.steps(dt * (player.run ? 2 : 1));
         PC.Events.update(dt, player.moving, open, scene.id);
       } else {
-        /* 对话 / 面板 / 篮球一开，平滑值与速度一起归零，关掉后不会再朝旧方向滑一下 */
+        /* 对话 / 面板 / 篮球 / 全景演出时，平滑值与速度一起归零 */
         sDx = 0; sDy = 0;
         if (player) { player.vx = 0; player.vy = 0; player.moving = false; }
       }
@@ -1374,7 +1457,7 @@
       const p = U.clamp(intro.t / 1.7, 0, 1), e = 1 - Math.pow(1 - p, 3);
       cam.x = U.lerp(intro.from.x, intro.to.x, e);
       cam.y = U.lerp(intro.from.y, intro.to.y, e);
-    } else {
+    } else if (!cine) {
       const f = followCam();
       if (camSnap) { cam.x = f.x; cam.y = f.y; camSnap = false; }
       else {
@@ -1425,17 +1508,35 @@
     const sid = saved.scene;
     /* v3.18.3：唱片店 / Livehouse 也算可恢复场景，退出时停在店里重开直接回店里 */
     if (['street', 'yulong', 'park', 'home', 'campus', 'metro', 'underground', 'yuanyu', 'beach',
-         'shop:y_virtualland', 'livehouse'].indexOf(sid) >= 0) startId = sid;
+         'luohua', 'shop:y_virtualland', 'livehouse'].indexOf(sid) >= 0) startId = sid;
+    /* 3.19：落华城各家店的店内也能恢复。先建一次落华城让新区店内 KITS 注册齐，
+       再探一次 build；未知 id 不写进 startId，避免拿到 null 场景。 */
+    else if (sid.indexOf('lh:') === 0 && PC.LuohuaIndoor) {
+      W.build('luohua');
+      if (PC.LuohuaIndoor.build(sid)) startId = sid;
+    }
     else if (sid.indexOf('floor:') === 0 || sid.indexOf('sroom:') === 0) startId = sid;
     else if (sid.indexOf('villa:') === 0 && E0.owned(sid.slice(6))) startId = sid;
   }
   scene = W.build(startId);
   player = E.createPlayer(scene);
-  districtFrom = (startId === 'yulong' || startId === 'shop:y_virtualland' || startId === 'livehouse')
-    ? 'yulong' : startId === 'beach' ? 'beach' : 'street';
+  districtFrom = (startId === 'luohua' || startId.indexOf('lh:') === 0) ? 'luohua'
+    : (startId === 'yulong' || startId === 'shop:y_virtualland' || startId === 'livehouse')
+      ? 'yulong' : startId === 'beach' ? 'beach' : 'street';
   homeFrom = 'park';
-  if (saved && saved.scene === startId && saved.x && saved.y) { player.x = saved.x; player.y = saved.y; }
+  /* 3.19：每次打开游戏回到上一次的位置，x / y 为 0 也算合法坐标 */
+  if (saved && saved.scene === startId &&
+      typeof saved.x === 'number' && typeof saved.y === 'number') {
+    player.x = U.clamp(saved.x, 0, scene.w * C.TILE);
+    player.y = U.clamp(saved.y, 0, scene.h * C.TILE);
+    resumed = true;
+    returnPos = { x: player.x, y: player.y };
+  }
   const f0 = followCam(); cam.x = f0.x; cam.y = f0.y;
+  /* 关页面 / 切后台时立刻把当前位置落盘，不等 5 秒自动存 */
+  const saveNow = () => { if (started) { savePos(); St.save(); } };
+  window.addEventListener('beforeunload', saveNow);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
   UI.setTicker('');
 
   UI.init({
@@ -1459,6 +1560,7 @@
     get rideSecs() { return rideSecs; }, get arriveAt() { return arriveAt; },
     rideProgress: () => arriveAt ? U.clamp(1 - (arriveAt - performance.now()) / (rideSecs * 1000), 0, 1) : 1,
     rideArrived: () => !arriveAt || performance.now() >= arriveAt,
+    beginPanorama, endCine, get cine() { return cine; },
     get started() { return started; }, get intro() { return intro; }, fadeTo, syncSchoolRush, schoolPhase, basketballDialog, skinDialog
   };
   requestAnimationFrame(frame);

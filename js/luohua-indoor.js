@@ -1477,23 +1477,25 @@
   ];
   function orderDish(i) {
     const d = DANG_MENU[i]; if (!d) return;
-    const st = PC.State.d();
+    const st = PC.State.d(), iid = ['lhChicken', 'lhWokNoodle', 'lhSkewers', 'lhDraftBeer'][i];
     if (st.money < d.price) {
       const m = $('lhMsg'); if (m) m.textContent = '零钱不够，跑堂的笑着摆了摆手。';
       if (PC.Audio) PC.Audio.sfx('error'); return;
     }
     PC.State.change('money', -d.price);
-    Object.keys(d.eff).forEach(k => PC.State.change(k, d.eff[k]));
-    PC.State.logMsg('在落华城 迂龙大排档 点了 ' + d.n + '：' + d.note + '。');
+    PC.State.addItem(iid, 1);
+    st.stats.bought = (st.stats.bought || 0) + 1;
+    PC.State.logMsg('在落华城 迂龙大排档 点了 ' + d.n + ' 带走，已放进背包。');
+    if (PC.Play && PC.Play.mark) { PC.Play.mark('bought'); PC.Play.mark('item', iid); }
     if (PC.State.save) PC.State.save();
     if (PC.UI.updateHUD) PC.UI.updateHUD();
-    if (PC.UI.toast) PC.UI.toast('上菜 · ' + d.n + ' · 心情 +' + (d.eff.mood || 0));
+    if (PC.UI.toast) PC.UI.toast('打包 ' + d.n + ' · 已放进背包（B / I 打开吃）');
     if (PC.Audio) PC.Audio.sfx('coin');
-    const m = $('lhMsg'); if (m) m.textContent = '✓ ' + d.n + ' 上桌，' + Object.keys(d.eff).map(k =>
-      ({ mood: '心情', stamina: '体力', knowledge: '学识', fitness: '体魄' })[k] + ' +' + d.eff[k]).join(' / ') + '。';
+    const m = $('lhMsg');
+    if (m) m.textContent = '✓ ' + d.n + ' 打包带走，已放进背包' +
+      (st.bag[iid] > 1 ? '（现有 ' + st.bag[iid] + ' 份）' : '') + '；按 B / I 打开背包趁热吃。';
   }
 
-  /* 摊位菜单：进店逛逛 / 窗口买一份 / 算了 */
   function boothMenu(pt) {
     const name = pt.booth || pt.label, k = BOOTH_MAP[name];
     const b = PC.LuohuaCity && PC.LuohuaCity.BOOTHS ? PC.LuohuaCity.BOOTHS[name] : null;
@@ -1504,13 +1506,15 @@
     function dangMenu(kit, q) {
       let h = '<div class="lh-booth"><div class="lh-booth-hero"><span class="lh-en">◈ YULONG GRAND RESTAURANT · 始创 1997 · 落华城分号</span>' +
         '<b>迂龙大排档</b><small>金龙红柱、重檐金字匾，八盏大红灯笼一路挂进后堂。今日爆款：迂龙三黄鸡 32 元一份，客栈里边请。</small></div>';
-      h += '<div class="lh-note">和迂龙路本店同一张菜单。可以先点一道带走，也可以推门进去入席 —— ' +
+      h += '<div class="lh-note">和迂龙路本店同一张菜单，点一道带走会放进背包，按 B / I 打开吃。也可以推门进去入席 —— ' +
         '店里有盘龙红柱、明档后厨与灯笼底下的圆桌区，三个细看点按 A 打开。来过 ' +
         (q.visit.dang || 0) + ' 次，见闻已收 ' + kit.spots.filter((s, i) => q.seen['dang:' + i]).length + '/3。</div>';
       h += '<div class="section-t">今日菜单 · 跑堂的候着</div><div class="lh-booth-card">';
       DANG_MENU.forEach((d, i) => {
-        h += '<div class="lh-dish"><span><b>' + U.escape(d.n) + '</b><small>' + U.escape(d.en) + ' · ' + U.escape(d.note) + '</small></span>' +
-          '<button class="mini" data-lhiorder="' + i + '">点一份 · ¥' + d.price + '</button></div>';
+        const did = ['lhChicken', 'lhWokNoodle', 'lhSkewers', 'lhDraftBeer'][i];
+        h += '<div class="lh-dish"><canvas class="shop-art lh-dish-art" data-art="' + did + '" title="' + U.escape(d.n) + '"></canvas>' +
+          '<span><b>' + U.escape(d.n) + '</b><small>' + U.escape(d.en) + ' · ' + U.escape(d.note) + '</small></span>' +
+          '<button class="mini" data-lhiorder="' + i + '">点一份带走 · ¥' + d.price + '</button></div>';
       });
       h += '</div><div class="ph-ops"><button class="mini lhi-enter" data-lhienter="dang">推门进去入席</button>' +
         '<button class="mini" data-lhclose="1">逛完了</button></div>';
@@ -1524,8 +1528,13 @@
       '能看像素拍立得、听店员说话、做点小事；来过 ' + (q.visit[k] || 0) + ' 次，' +
       '见闻已收 ' + kit.spots.filter((s, i) => q.seen[k + ':' + i]).length + '/3。' +
       '不想进去，也可以在窗口直接买一份带走。</div>';
+    const iid = PC.LuohuaCity && PC.LuohuaCity.itemOf ? PC.LuohuaCity.itemOf(name) : null;
+    if (iid) h += '<div class="lh-booth-card"><span class="lh-tag">窗口带走</span>' +
+      '<canvas class="shop-art lh-booth-art" data-art="' + iid + '" title="' + U.escape(b.item) + '"></canvas>' +
+      '<b>' + U.escape(b.item) + '</b><div class="lh-price">¥ ' + b.price + '</div></div>';
     h += '<div class="ph-ops"><button class="mini lhi-enter" data-lhienter="' + k + '">推门进去逛逛</button>' +
       '<button class="mini" data-lhibuy="' + U.escape(name) + '">窗口买一份 · ¥' + b.price + '</button>' +
+      (iid ? '<button class="mini" data-lheat="' + iid + '">吃掉背包里的</button>' : '') +
       '<button class="mini" data-lhclose="1">算了</button></div>';
     h += '<div class="lh-msg" id="lhMsg"></div></div>';
     PC.UI.openPanel('🏮 ' + kit.name, h,
@@ -1563,5 +1572,5 @@
   });
 
   PC.LuohuaIndoor = { prop, build, onEnter, look, openBook, boothMenu, enter, exit, ensure,
-    seenCount, total, KITS, BOOTH_MAP, SOON_MAP, EXIT_POS, paintShot };
+    seenCount, total, KITS, BOOTH_MAP, SOON_MAP, EXIT_POS, paintShot, PAINT, getCtx: () => ctx0 };
 })();

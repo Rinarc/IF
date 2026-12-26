@@ -1388,6 +1388,37 @@
         if (U.noise2(tx, ty, 23) > .86) D.circle(ctx, x + 8, y + 8, 3, 'rgba(93,111,74,.22)');
         break;
       }
+      /* ---- 3.12 落华城扩图：南洋湖 / 北华山 / 下沉式广场 ---- */
+      case 'lhLake': {
+        /* 3.13：与久稻河 / 荷池同一支青碧，不再另起一种蓝 */
+        D.rect(ctx, x, y, T, T, '#2f5d5c');
+        D.dither(ctx, x, y, T, T, 'rgba(16,42,44,.18)', .26, tx * 3 + ty);
+        for (let k = 0; k < 3; k++) {
+          const ph = (t.time * (5 + k * 4) + tx * (9 + k * 3) + ty * (5 + k * 5)) % 16;
+          D.rect(ctx, x + (ph % 10), y + 3 + k * 5 + (ty % 2), 6 + k * 2, 1,
+            'rgba(160,215,208,' + (.15 - k * .03).toFixed(2) + ')');
+          D.rect(ctx, x + (15 - ph) % 13, y + 5 + k * 5, 3, 1, 'rgba(14,42,48,.20)');
+        }
+        if (U.noise2(tx, ty, 29) > .88) D.circle(ctx, x + 8, y + 8, 3, 'rgba(93,111,74,.24)');
+        break;
+      }
+      case 'lhHill': {
+        /* 3.20：瞭望塔占地石台（山体已撤），塔身由 lheHill 绘制层覆盖 */
+        D.rect(ctx, x, y, T, T, '#9a8f7c');
+        D.dither(ctx, x, y, T, T, 'rgba(80,68,52,.20)', .22, tx * 5 + ty * 3);
+        D.line(ctx, x, y + 8, x + T, y + 8, 'rgba(70,60,48,.24)', 1);
+        D.line(ctx, x + 8, y, x + 8, y + T, 'rgba(70,60,48,.16)', 1);
+        if (U.noise2(tx, ty, 13) > .82) D.rect(ctx, x + 5, y + 5, 4, 2, '#b8ac95');
+        break;
+      }
+      case 'lhSunken': {
+        D.rect(ctx, x, y, T, T, '#bb8a58');
+        D.dither(ctx, x, y, T, T, 'rgba(110,66,34,.16)', .22, tx * 3 + ty);
+        D.line(ctx, x, y + 8, x + T, y + 8, 'rgba(110,66,34,.22)', 1);
+        D.line(ctx, x + (ty % 2 ? 4 : 10), y, x + (ty % 2 ? 4 : 10), y + 8, 'rgba(255,225,180,.12)', 1);
+        if ((tx + ty) % 5 === 0) D.rect(ctx, x + 6, y + 6, 3, 3, 'rgba(217,180,91,.28)');
+        break;
+      }
       case 'lhRoad':
         D.rect(ctx, x, y, T, T, '#33333c');
         D.dither(ctx, x, y, T, T, '#4a4a58', .16, tx + ty);
@@ -4391,7 +4422,7 @@
         break;
       }
       case 'storySportsHall': {
-        /* 🏛 汾阳中学线完结后：原四片球场 / 足球场位置上的五层体育综合楼 */
+        /* 🏛 万丈高楼起新帆完结后：原四片球场 / 足球场位置上的五层体育综合楼 */
         D.rect(ctx, x + 6, y + 6, w, h, 'rgba(10,12,30,.25)');
         D.rect(ctx, x, y, w, h, '#c9c2ad');
         D.rect(ctx, x, y, w, 6, '#8a6540');
@@ -4425,7 +4456,7 @@
         break;
       }
       case 'storyConstruction': {
-        /* 🏗 汾阳中学线 · 体育综合楼施工：操场与四片球场整块封闭，塔吊进场 */
+        /* 🏗 万丈高楼起新帆 · 体育综合楼施工：操场与四片球场整块封闭，塔吊进场 */
         const tm = t.time || 0, done = p.day || 0, total = p.total || 30;
         D.rect(ctx, x, y, w, h, '#3d3d46');
         for (let q = 0; q < 26; q++) {
@@ -4960,6 +4991,10 @@
     /* 剧情层按当前进度注入 NPC / 交互点 / 施工围挡（幂等，缓存场景也安全） */
     if (PC.Story && PC.Story.decorate) {
       try { PC.Story.decorate(id, s); } catch (e) {}
+    }
+    /* 3.23：全街区逸闻 / 紧急 / 声望告示点（幂等，缓存场景也安全） */
+    if (PC.Incidents && PC.Incidents.decorate) {
+      try { PC.Incidents.decorate(id, s); } catch (e) {}
     }
     /* 3.2 大版本：精绘过的专属店内场景也补上细看点 / 顾客（幂等） */
     if (PC.ShopInterior && PC.ShopInterior.decorateAny) {

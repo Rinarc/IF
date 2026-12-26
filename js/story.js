@@ -1,5 +1,5 @@
 /* ================================================================
-   story.js —— 剧情模式 · 汾阳中学线（v3.6.1）
+   story.js —— 剧情模式 · 万丈高楼起新帆（v3.6.1）
    · 非强制：解锁第一套球场后开启，随时「稍后再看」，任务索引可隐藏
    · Galgame 表现：大号像素立绘（表情差分 / 动态身份）+ 名牌 + 大对话框
      + 左→右打字机（按角色语速、按标点停顿）+ 旁白专用样式 + 带小注的选项
@@ -13,7 +13,7 @@
   const PC = window.PC = window.PC || {};
   const U = PC.U, St = PC.State;
   const $ = id => document.getElementById(id);
-  const TITLE = '汾阳中学线';
+  const TITLE = '万丈高楼起新帆';
 
   /* ---------------- 说话人 ---------------- */
   const WHO = {
@@ -387,7 +387,7 @@
             hint: '点「继续剧情」看落成那天。围挡已经拆了，回校园也会自动接上。' }
         : { goto: { scene: 'campus', act: 'hall' }, chapter: '阶段二 · 竣工', goal: '回汾阳中学看看落成的新楼', where: '校园 · 原四片球场原址',
             eta: '就是今天', pulse: true, hint: '围挡拆了，塔吊开走了。老周把校门又开大一格。' };
-      case 's2_done': return { chapter: '汾阳中学线 · 完', goal: '已完结 · 你是汾阳中学体育校长', where: '—',
+      case 's2_done': return { chapter: '万丈高楼起新帆 · 完', goal: '已完结 · 你是汾阳中学体育校长', where: '—',
         eta: '全部完成',
         hint: '第二天早上有段可选的尾声；新楼门口还能再逛逛。所有段落都在「剧情回想」里。' };
       default: return null;
@@ -431,7 +431,8 @@
   function renderQuest() {
     const el = $('storyQuest'); if (!el) return;
     const f = S(), q = quest(f);
-    if (!q) { el.classList.add('hidden'); return; }
+    /* 3.24：剧情做完了就收起索引，不再常驻一块「已完结」 */
+    if (!q || f.done || f.stage === 's2_done') { el.classList.add('hidden'); return; }
     el.classList.remove('hidden');
     el.classList.toggle('pulse', !!q.pulse);
     el.classList.toggle('mini', !!f.hidden);
@@ -953,15 +954,15 @@
           { who: 'hong', text: '从「毕业了还回来打球」，到这栋楼，一共也没多少天。\n倒是把该等的都等完了：两天考试、几天备课、一场决赛、一轮评审、三十天工期。' },
           { who: 'qin', expr: 'wink', text: '还有十二局球。别忘了开头那十二局。' },
           { who: 'narr', text: '风从新楼和旧教学楼之间穿过去，前庭那排白玉兰响了一下。' },
-          { who: 'narr', text: '汾阳中学线 · 完' }
+          { who: 'narr', text: '万丈高楼起新帆 · 完' }
         ],
         onEnd: () => {
           const f = S(); f.done = true; f.stage = 's2_done';
           clearCue('s2_build_done');
           St.change('fame', 50); St.addItem('postcard'); St.addItem('charm');
           d_flags(); save();
-          log('🏅 汾阳中学线完结 · 主角成为汾阳中学体育校长');
-          notify('🏅 汾阳中学线 · 完结', '你成了汾阳中学体育校长。这条线随时可以回看。');
+          log('🏅 万丈高楼起新帆完结 · 主角成为汾阳中学体育校长');
+          notify('🏅 万丈高楼起新帆 · 完结', '你成了汾阳中学体育校长。这条线随时可以回看。');
         } };
     },
     epilogue() {
@@ -1186,7 +1187,7 @@
     if (!unlocked) return false;                // 真·新存档，仍要自己打满局数
     S();                                        // 先落一份状态，避免刷新后重复判定
     onFirstUnlock(true);
-    log('📖 旧存档兼容：检测到已解锁球场，自动补开汾阳中学线');
+    log('📖 旧存档兼容：检测到已解锁球场，自动补开万丈高楼起新帆');
     return true;
   }
 
@@ -1323,11 +1324,11 @@
   function storyEntry(f) {
     const e = storyEligible();
     if (f.stage === 'locked') return e.ok
-      ? { label: '📖 开始剧情 · 汾阳中学线（点这里）', ready: true }
-      : { label: '📖 汾阳中学线 · 再打 ' + e.left + ' 局开启（当前 ' + e.games + '）', ready: false };
+      ? { label: '📖 开始剧情 · 万丈高楼起新帆（点这里）', ready: true }
+      : { label: '📖 万丈高楼起新帆 · 再打 ' + e.left + ' 局开启（当前 ' + e.games + '）', ready: false };
     if (f.stage === 'intro') return { label: '📖 开始剧情 · 序章（点这里）', ready: true };
     if (f.stage === 'offer') return { label: '📖 开始剧情 · 再和校长谈谈（点这里）', ready: true };
-    if (f.done) return { label: '📖 剧情回想 · 汾阳中学线', ready: true };
+    if (f.done) return { label: '📖 剧情回想 · 万丈高楼起新帆', ready: true };
     return { label: f.cue ? '📖 继续剧情 · 有段剧情还没看完' : '📖 继续剧情 / 任务索引', ready: true };
   }
 
@@ -1362,7 +1363,7 @@
     try {
       PC.Main.fadeTo(() => setTimeout(() => play(SC.intro()), 240));
     } catch (err) { play(SC.intro()); }
-    log('📖 从篮球场入口手动开启汾阳中学线');
+    log('📖 从篮球场入口手动开启万丈高楼起新帆');
   }
 
   /* 日常片段：按「key + 当天」去重，不推进主线 */
@@ -1681,6 +1682,9 @@
       }
       if (f.hidden) { f.hidden = false; save(); return; }
       $('storyQuest').classList.toggle('open');
+      /* 索引展开详细进度时，任务小按钮往下让一让，别被长浮层压住 */
+      const ap = $('app');
+      if (ap) ap.classList.toggle('story-idx-open', $('storyQuest').classList.contains('open'));
     });
     const rc = $('storyRecap');
     if (rc) rc.addEventListener('click', e => {

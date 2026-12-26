@@ -85,6 +85,10 @@
   function tileColor(scene, x, y) {
     if (scene.solid[y] && scene.solid[y][x]) return scene.id === 'street' ? '#24274d' : '#3a3d66';
     const g = scene.ground[y] && scene.ground[y][x];
+    /* 3.12 新区：湖 / 山 / 下沉广场 */
+    if (g === 'lhLake') return '#2f5d5c';
+    if (g === 'lhHill') return '#9a8f7c';
+    if (g === 'lhSunken') return '#bb8a58';
     if (g === 'roomFloor' || g === 'floor') return scene.floorColor || COL.roomFloor;
     return COL[g] || '#8e8b7b';
   }

@@ -1632,7 +1632,9 @@
     const ty0 = Math.max(0, Math.floor(wy0 / T) - 1), ty1 = Math.min(MAP_H - 1, Math.ceil(wy1 / T) + 1);
     const cols = { lhStone: [220, 214, 194], lhPlaza: [214, 208, 188],
       lhBrick: [156, 132, 104], lhRoad: [92, 96, 104],
-      lhWalk: [188, 182, 164], lhWater: null };
+      lhWalk: [188, 182, 164], lhWater: null,
+      /* 3.13 扩图区地面也吃同一层亚像素材质 */
+      lhLake: [108, 168, 168], lhHill: [112, 144, 104], lhSunken: [196, 152, 104] };
     for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
       const kind = grid[ty] && grid[ty][tx];
       const c = cols[kind];
@@ -1671,7 +1673,7 @@
   /* ================= 地面细节层 =================
      现代都市里的老街细节：邮筒、消防栓、路灯基座、空调外机、井盖、
      自行车、导视牌、垃圾桶、盆栽、砖纹与落叶。不摆赶集竹筐。 */
-  function groundDetail(x, y, w, h, time, seed, dens) {
+  function groundDetail(x, y, w, h, time, seed, dens, gf) {
     const rr = (i, k) => { const v = Math.sin((seed + 1) * 91.7 + i * 37.31 + (k || 0) * 13.77) * 43758.5453; return v - Math.floor(v); };
     /* 不随机撒：沿街按固定间距排布，像真实都市步行街的规划设施 */
     const cw = Math.max(1, Math.floor(w / 72)), ch = Math.max(1, Math.floor(h / 72));
@@ -1681,6 +1683,9 @@
       const px = x + 36 + col * 72, py = y + 36 + row * 72;
       if (onDeck(px, py) || onFacade(px, py)) continue;
       const k = (i * 7 + (seed || 1)) % 11, sway = SIN(time * 1.3 + i) * .8;
+      /* 3.26：gf=1 是落华城南岸国风收边，跳过老街那套现代都市街具；
+         老区（不传 gf）行为一字不变。 */
+      if (gf && [0, 1, 2, 3, 5, 6, 7].indexOf(k) >= 0) continue;
       switch (k) {
         case 0: /* 朱红邮筒 */
           R(px - 5, py - 10, 10, 15, CT.wood); R(px - 6, py - 12, 12, 3, CT.dark);
@@ -2062,9 +2067,13 @@
     AVOID = p.avoid || [];
     const time = t.time || 0;
     const x = p.x * T, y = p.y * T, w = (p.w || 1) * T, h = (p.h || 1) * T;
+    /* 3.12 新区道具由专用模块绘制，老 kinds 分发完全不变 */
+    if (PC.LuohuaExpansion && PC.LuohuaExpansion.handles(p.kind)) {
+      PC.LuohuaExpansion.prop(ctx, p, t); return;
+    }
     switch (p.kind) {
       case 'lhFacade': facade(ctx, p, time); break;
-      case 'lhGroundDetail': groundDetail(x, y, w, h, time, p.seed || 1, p.dens); break;
+      case 'lhGroundDetail': groundDetail(x, y, w, h, time, p.seed || 1, p.dens, p.gf); break;
       case 'lhFine': fineProps(x, y, w, h, time, p.seed || 1); break;
       case 'lhWaterRail': waterRails(p, time); break;
       case 'lhMicro': microTexture(p, time); break;
@@ -2358,6 +2367,45 @@
   }
 
   /* ---------------- 外售摊位数据 ---------------- */
+  /* ==================================================================
+     3.16 落华城商品物品化：窗口买下的是一件真东西，进背包、能使用。
+     tag==='food' 的会被 PC.Body.onEat 记为进食；其余是道具 / 读物。
+     注册进 PC.ITEMS，因此商品图、背包 B/I、导存档、極刻都自动认得。
+     ================================================================== */
+  const LH_ITEMS = {
+    lhFish:      { name: '腌鱼一尾', price: 18, desc: '华湖鱼获窗口买的，竹棚下风干过', eff: { mood: 4, stamina: 6 }, tag: 'food' },
+    lhXiaolong:  { name: '小笼一屉', price: 12, desc: '陶氏华门小笼，三层竹蒸笼里刚出来', eff: { mood: 5, stamina: 9 }, tag: 'food' },
+    lhTanghulu:  { name: '糖葫芦一串', price: 8, desc: '糖壳亮得能照见灯笼', eff: { mood: 6, stamina: 3 }, tag: 'food' },
+    lhTangyuan:  { name: '汤圆一碗', price: 10, desc: '一碗汤圆，热汽往上飘', eff: { mood: 5, stamina: 7 }, tag: 'food' },
+    lhChicken:   { name: '迂龙三黄鸡', price: 32, desc: '迂龙大排档 · 落华城分号今日爆款', eff: { mood: 14, stamina: 32 }, tag: 'food' },
+    lhRiceWine:  { name: '米酿一坛', price: 14, desc: '陶坛口封着红布，标签写「落花时节」', eff: { mood: 6, stamina: 4 }, tag: 'food' },
+    lhPostcard:  { name: '落华城明信片', price: 20, desc: '画着城门与三座桥，背面留了印章位', eff: { mood: 5, knowledge: 3 }, tag: 'read' },
+    lhOldBook:   { name: '旧书一册', price: 24, desc: '博参书舍窗下那一摞里抽的', eff: { mood: 3, knowledge: 5 }, tag: 'read' },
+    lhSoup:      { name: '热汤一碗', price: 9, desc: '落华汤铺，檐下金铃响一声端一碗', eff: { mood: 4, stamina: 8 }, tag: 'food' },
+    lhSugarPaint:{ name: '糖画一支', price: 6, desc: '小铜勺在石板上走的龙 / 兔 / 灯笼', eff: { mood: 7, knowledge: 1 }, tag: 'food' },
+    lhDoughFig:  { name: '面人一个', price: 7, desc: '戴官帽的小人，彩色面团捏的', eff: { mood: 6, knowledge: 2 }, tag: 'gear' },
+    lhRiverLamp: { name: '荷灯一盏', price: 5, desc: '纸荷灯，去久稻河边放了许个愿', eff: { mood: 7 }, tag: 'gear' },
+    /* 3.12 新区国风食肆四样 */
+    lhLakeSkewer:{ name: '湖鲜炸串', price: 12, desc: '南洋湖东岸现炸，竹签上还挂着一点热油', eff: { mood: 6, stamina: 8 }, tag: 'food' },
+    lhLotusRoot: { name: '桂花糖藕', price: 10, desc: '糯米塞得实，浇一勺桂花糖', eff: { mood: 6, stamina: 6 }, tag: 'food' },
+    lhPearSoup:  { name: '热梨汤', price: 8, desc: '铜壶一直温着，碗沿搭片薄荷叶', eff: { mood: 4, stamina: 9 }, tag: 'food' },
+    lhCrabPastry:{ name: '蟹粉酥两只', price: 14, desc: '酥皮一碰就掉渣，油纸包印着落华城', eff: { mood: 7, stamina: 7 }, tag: 'food' },
+    /* 3.8 老字号菜单 */
+    lhWokNoodle: { name: '大排档炒面', price: 16, desc: '锅气很足，坐在塑料凳上吃', eff: { mood: 8, stamina: 22 }, tag: 'food' },
+    lhSkewers:   { name: '烤串一把', price: 16, desc: '炭炉上翻两回，辣子自己加', eff: { mood: 5, stamina: 8 }, tag: 'food' },
+    lhDraftBeer: { name: '扎啤一杯', price: 8, desc: '刚接好，杯壁还挂着水珠', eff: { mood: 6, stamina: 4 }, tag: 'food' }
+  };
+  if (PC.ITEMS) Object.assign(PC.ITEMS, LH_ITEMS);
+  /* 摊位 → 物品 id：没写的一律按名字兜底，不会买空 */
+  const LH_ITEM_OF = {
+    '华湖鱼获': 'lhFish', '陶氏华门小笼': 'lhXiaolong', '落华城特色糖葫芦': 'lhTanghulu',
+    '落华城汤圆': 'lhTangyuan', '迂龙大排档': 'lhChicken', '落花米酿': 'lhRiceWine',
+    '华城文创': 'lhPostcard', '博参书舍': 'lhOldBook', '落华汤铺': 'lhSoup',
+    '糖画摊': 'lhSugarPaint', '面人摊': 'lhDoughFig', '荷灯摊': 'lhRiverLamp',
+    '湖鲜炸串': 'lhLakeSkewer', '桂花糖藕': 'lhLotusRoot', '梨汤小铺': 'lhPearSoup', '蟹粉酥': 'lhCrabPastry'
+  };
+  const itemOf = key => LH_ITEM_OF[key] || (BOOTHS[key] && LH_ITEM_OF[BOOTHS[key].name]) || null;
+
   const BOOTHS = {
     '华湖鱼获': { name: '华湖鱼获', en: 'HUA LAKE FISH', sign: '鱼', goods: 'fish', cloth: '#2f6fb5',
       blurb: '卖腌制鱼与鱼类菜肴。竹棚下挂着一排风干鱼，窗口买一份；推门进去还能看冰台与风干架。',
@@ -2405,12 +2453,16 @@
     if (PC.Audio) PC.Audio.sfx('doorBell');
     let h = '<div class="lh-booth"><div class="lh-booth-hero"><span class="lh-en">◈ ' + U.escape(b.en) + ' · 仅窗口外售</span>' +
       '<b>' + U.escape(b.name) + '</b><small>' + U.escape(b.blurb) + '</small></div>';
-    h += '<div class="lh-booth-card"><span class="lh-tag">今日外售</span><b>' + U.escape(b.item) + '</b>' +
+    const iid = itemOf(key);
+    h += '<div class="lh-booth-card"><span class="lh-tag">今日外售</span>' +
+      (iid ? '<canvas class="shop-art lh-booth-art" data-art="' + iid + '" title="' + U.escape(b.item) + '"></canvas>' : '') +
+      '<b>' + U.escape(b.item) + '</b>' +
       '<div class="lh-price">¥ ' + b.price + '</div>' +
       '<div class="lh-eff">' + Object.keys(b.eff).map(k =>
         ({ mood: '心情', stamina: '体力', knowledge: '学识', fitness: '体魄' })[k] + ' +' + b.eff[k]).join('　·　') + '</div></div>';
-    h += '<div class="lh-note">窗口买一份边逛边吃；也可以推门进店，里面有细看点和店内见闻。</div>';
+    h += '<div class="lh-note">窗口买一份会放进背包，按 B / I 打开背包趁热吃；也可以推门进店，里面有细看点和店内见闻。</div>';
     h += '<div class="ph-ops"><button class="mini lh-buy-btn" data-lhbuy="' + U.escape(key) + '">买一份 · ¥' + b.price + '</button>' +
+      (iid ? '<button class="mini" data-lheat="' + iid + '">吃掉背包里的' + U.escape(b.item) + '</button>' : '') +
       '<button class="mini" data-lhclose="1">逛完了</button></div>';
     h += '<div class="lh-msg" id="lhMsg"></div></div>';
     PC.UI.openPanel('🏮 ' + b.name + ' · 外售窗口', h,
@@ -2418,31 +2470,51 @@
   }
   function doBuy(key) {
     const b = BOOTHS[key]; if (!b) return;
-    const d = PC.State.d();
+    const d = PC.State.d(), iid = itemOf(key);
     if (d.money < b.price) {
       const m = $('lhMsg'); if (m) m.textContent = '零钱不够，摊主笑着摆了摆手。';
       if (PC.Audio) PC.Audio.sfx('error'); return;
     }
     PC.State.change('money', -b.price);
-    Object.keys(b.eff).forEach(k => PC.State.change(k, b.eff[k]));
-    if (key === '华城文创' && PC.State.addItem) PC.State.addItem('postcard');
-    PC.State.logMsg('在落华城 ' + b.name + ' 窗口买了 ' + b.item + '：' + b.blurb.split('。')[0] + '。');
+    /* 3.16：买下的是一件真东西，进背包；效果等玩家使用时才结算 */
+    if (iid) {
+      PC.State.addItem(iid, 1);
+      d.stats.bought = (d.stats.bought || 0) + 1;
+      if (PC.Play && PC.Play.mark) { PC.Play.mark('bought'); PC.Play.mark('item', iid); }
+    } else if (key === '华城文创' && PC.State.addItem) PC.State.addItem('postcard');
+    PC.State.logMsg('在落华城 ' + b.name + ' 窗口买了 ' + b.item + '，' +
+      (iid && PC.ITEMS[iid] && PC.ITEMS[iid].tag === 'food' ? '趁热放进背包' : '已放进背包') + '。');
     if (PC.UI.updateHUD) PC.UI.updateHUD();
-    if (PC.UI.toast) PC.UI.toast('买下 ' + b.item + ' · 心情 +' + (b.eff.mood || 0));
+    if (PC.UI.toast) PC.UI.toast('买下 ' + b.item + ' · 已放进背包（B / I 使用）');
     if (PC.Audio) PC.Audio.sfx('coin');
-    const m = $('lhMsg'); if (m) m.textContent = '✓ ' + b.item + ' 到手，' + Object.keys(b.eff).map(k =>
-      ({ mood: '心情', stamina: '体力', knowledge: '学识', fitness: '体魄' })[k] + '+' + b.eff[k]).join(' / ') + '。';
+    const m = $('lhMsg');
+    if (m) m.textContent = '✓ ' + b.item + ' 已放进背包' + (d.bag[iid] > 1 ? '（现有 ' + d.bag[iid] + ' 份）' : '') +
+      (iid && PC.ITEMS[iid] && PC.ITEMS[iid].tag === 'food' ? '，按「吃掉」或 B 打开背包食用。' : '，按 B / I 打开背包使用。');
     PC.State.save();
+  }
+  /* 3.16：购买页当场吃一份，走通用 useItem → applyEff → Body.onEat */
+  function eatNow(iid) {
+    const r = PC.State.useItem(iid), m = $('lhMsg');
+    if (!r) return;
+    if (m) m.textContent = r.ok ? '✓ ' + r.msg + (PC.Body && PC.Body.hungerName ? ' · ' + PC.Body.hungerName() : '')
+                                : r.msg;
+    if (r.ok) {
+      if (PC.UI.updateHUD) PC.UI.updateHUD();
+      if (PC.UI.toast) PC.UI.toast(r.msg);
+      PC.State.save();
+    } else if (PC.Audio) PC.Audio.sfx('error');
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('button'); if (!b) return;
     if (b.dataset.lhbuy) { doBuy(b.dataset.lhbuy); return; }
+    if (b.dataset.lheat) { eatNow(b.dataset.lheat); return; }
     if (b.dataset.lhclose) { PC.UI.closePanel(); return; }
   });
 
   /* ---------------- 石砖苔藓、青石板等地面交给 world.tile ---------------- */
   /* ---------------- 场景搭建（按设计图色块平面稿） ---------------- */
-  const MAP_W = 96, MAP_H = 64;
+  /* 3.12 扩图：老街区 0..95 / 0..63 坐标一字未动，新区接在东边与南边 */
+  const MAP_W = 132, MAP_H = 88;
   function build() {
     const s = {
       id: 'luohua', w: MAP_W, h: MAP_H,
@@ -2652,7 +2724,7 @@
     P({ id: 'lhMetro1', type: 'lhMetro', tx: 3, ty: 9, label: '🚇 落华城站 1 号口 · 进站坐 S1 / 1 号线' });
     P({ id: 'lhMetro2', type: 'lhMetro', tx: 3, ty: 55, label: '🚇 落华城站 2 号口 · 进站坐车' });
     P({ id: 'lhRoadSign', type: 'sign', tx: 9, ty: 22, label: '🪧 迂龙南路 / 迂龙路 · 请注意来往车辆和行人' });
-    P({ id: 'lhPondSign', type: 'sign', tx: 15, ty: 12, label: '🪧 水池 · 石栏与苔痕' });
+    P({ id: 'lhPondSign', type: 'sign', tx: 17, ty: 12, label: '🪧 水池 · 石栏与苔痕' });
     const boothPts = [
       ['华湖鱼获', 22, 10], ['华城文创', 30, 10], ['落华汤铺', 38, 10], ['糖画摊', 46, 10],
       ['面人摊', 54, 10], ['荷灯摊', 62, 10], ['迂龙大排档', 59, 20], ['陶氏华门小笼', 30, 18],
@@ -2670,8 +2742,8 @@
     P({ id: 'lhStage', type: 'lhStage', tx: 58, ty: 59, label: '🎭 街头艺人演出舞台 · 看一段' });
     P({ id: 'lhInn', type: 'lhEnter', key: 'inn', tx: 87, ty: 16, label: '🏮 洛华客栈（按 A 进店）' });
     ['绝江桥', '人定桥', '胜天桥'].forEach((n, i) => P({ id: 'lhBridge' + i, type: 'sign', tx: [81, 81, 24][i], ty: [20, 42, 60][i], label: '🌉 ' + n + ' · 跨久稻河' }));
-    P({ id: 'lhRiver', type: 'sign', tx: 84, ty: 24, label: '🌊 久稻河 · 荷灯与乌篷船' });
-    P({ id: 'lhWish', type: 'lhWish', tx: 87, ty: 43, label: '🏮 放一盏河灯 · 许个愿' });
+    P({ id: 'lhRiver', type: 'sign', tx: 84, ty: 28, label: '🌊 久稻河 · 荷灯与乌篷船' });
+    P({ id: 'lhWish', type: 'lhWish', tx: 87, ty: 41, label: '🏮 放一盏河灯 · 许个愿' });
     P({ id: 'lhPaifang', type: 'sign', tx: 87, ty: 34, label: '⛩ 落华灯市 · 牌坊' });
     P({ id: 'lhStage2', type: 'lhStage', tx: 87, ty: 60, label: '🎭 庙会戏台 · 看一段' });
     [['落华城门全景', 17, 28], ['久稻河灯市', 84, 30], ['红灯长廊', 30, 6], ['洛华客栈', 87, 8]].forEach((q, i) =>
@@ -2681,10 +2753,10 @@
     NPC('提灯的游客', '#b62026', 22, 28, [[22, 28], [40, 28], [40, 30], [22, 30]]);
     NPC('买糖葫芦的孩子', '#e888a8', 46, 20, [[46, 20], [55, 20], [55, 29], [46, 29]]);
     NPC('书院门口的书生', '#4b8fb5', 36, 26, [[36, 26], [42, 26], [42, 29], [36, 29]]);
-    NPC('撑伞的客人', '#c05b86', 68, 34, [[68, 34], [72, 34], [72, 48], [68, 48]]);
+    NPC('撑伞的客人', '#c05b86', 68, 34, [[68, 34], [69, 34], [69, 48], [68, 48]]);
     NPC('过桥的香客', '#d99b1f', 84, 34, [[84, 34], [92, 34], [92, 40], [84, 40]]);
-    NPC('客栈小二', '#7a6a9c', 85, 18, [[85, 18], [91, 18], [91, 24], [85, 24]]);
-    NPC('放河灯的人', '#4c7a4a', 84, 43, [[84, 43], [92, 43], [92, 46], [84, 46]]);
+    NPC('客栈小二', '#7a6a9c', 85, 18, [[85, 18], [91, 18], [91, 19], [85, 19]]);
+    NPC('放河灯的人', '#4c7a4a', 84, 41, [[84, 41], [92, 41], [92, 40], [84, 40]]);
     NPC('看戏的老人', '#8a5b3b', 58, 51, [[58, 51], [66, 51], [66, 52], [58, 52]]);
     NPC('大排档迎宾', '#d99b1f', 59, 22, [[59, 22], [63, 22], [63, 24], [59, 24]]);
     /* 3.9 古镇人气：十一位游客，路径都落在走道/广场，不穿立面与水面 */
@@ -2743,6 +2815,8 @@
       if (p.kind === 'lhFine' || p.kind === 'lhGroundDetail' || p.kind === 'lhCrowd' ||
           p.kind === 'lhParade' || p.kind === 'lhBunting') p.avoid = FACADE_RECTS.slice();
     });
+    /* 3.12 新增区域：东扩带与南扩带的地面、道具、交互点全部由专属模块追加 */
+    if (PC.LuohuaExpansion) PC.LuohuaExpansion.decorate(s);
     return s;
   }
 
@@ -2789,6 +2863,30 @@
           const bx = x + 10 + i * (w - 20) / (n - 1);
           out.push({ x: bx + 8, y: y + h / 2 + 5, r: 12, kind: 'lantern' });
         }
+      /* 3.13 扩图区：与老街同一张夜色灯表，不再另挂一层固定光点 */
+      } else if (p.kind === 'lheInnEast' || p.kind === 'lheBlindBox' || p.kind === 'lhePastry') {
+        const n = Math.max(3, Math.min(7, Math.round(w / 56)));
+        for (let i = 0; i < n; i++)
+          out.push({ x: x + (i + .5) * w / n, y: y + 30, r: 15, kind: 'window' });
+        out.push({ x: x + 16, y: y + h - 10, r: 17, kind: 'hall' });
+        out.push({ x: x + w - 16, y: y + h - 10, r: 17, kind: 'hall' });
+      } else if (p.kind === 'lheSnackRow') {
+        const n = 10;
+        for (let i = 0; i < n; i++) out.push({ x: x + (i + .5) * w / n, y: y + 20, r: 14, kind: 'lantern' });
+      } else if (p.kind === 'lheDock') {
+        for (let i = 0; i < 5; i++) out.push({ x: x + 12 + i * (w - 24) / 4, y: y + h - 12, r: 18, kind: 'lamp' });
+        out.push({ x: x + w / 2, y: y + 40, r: 20, kind: 'hall' });
+      } else if (p.kind === 'lheSunken') {
+        for (let i = 0; i < 4; i++)
+          out.push({ x: x + 14 + i * (w - 28) / 3, y: y + h / 2, r: 19, kind: 'hall' });
+      } else if (p.kind === 'lheHill') {
+        out.push({ x: x + w * .32, y: y + h * .42, r: 18, kind: 'lantern' });
+        out.push({ x: x + w * .72, y: y + h * .25, r: 16, kind: 'lamp' });
+      } else if (p.kind === 'lheLake') {
+        for (let i = 0; i < 10; i++)
+          out.push({ x: x + 40 + i * (w - 80) / 9, y: y + h * .35, r: 11, kind: 'water' });
+      } else if (p.kind === 'lheShore') {
+        for (let i = 0; i < 6; i++) out.push({ x: x + 30 + i * (w - 60) / 5, y: y + h - 14, r: 14, kind: 'lamp' });
       }
     });
     return out;
@@ -2834,7 +2932,8 @@
     });
     /* ③ 窗内暖光：立面上部一格格亮着的木格窗（带窗棂） */
     (scene.props || []).forEach(p => {
-      if (p.kind !== 'lhFacade' || p.style === 'station' || p.style === 'stall') return;
+      if (!(p.kind === 'lhFacade' || p.kind === 'lheInnEast' || p.kind === 'lheBlindBox' ||
+            p.kind === 'lhePastry') || p.style === 'station' || p.style === 'stall') return;
       const x0 = sx(p.x * T), y0 = sy(p.y * T), w = (p.w || 1) * T * z;
       if (x0 > VW || x0 + w < 0) return;
       const nw = Math.max(2, Math.min(6, Math.round(w / 34)));
@@ -2850,6 +2949,8 @@
         ctx.fillRect(Math.round(wx), Math.round(y0 + 22 * z), Math.round(10 * z), 1);
       }
     });
+    /* 3.12 新区灯笼与窗内暖光也压在夜色之上 */
+    if (PC.LuohuaExpansion) PC.LuohuaExpansion.night(ctx, cam, t, z, scene);
     ctx.restore();
   }
 
@@ -2911,5 +3012,14 @@
     };
   }
 
-  PC.LuohuaCity = { prop, build, buy, doBuy, arrive, nightOverlay, BOOTHS, SIGNS, MAP_W, MAP_H };
+  /* 3.13：把老街区那套构件开放给扩图区，保证新旧用同一支笔画 */
+  PC.LuohuaArt = {
+    CT, T, roof, roofSide, ridgeSide, dougong, pillar, plaque, lantern, lanternRow,
+    lanternCol, banner, lampPost, lion, tree, railing, signbox, glassPane, awning,
+    clutter, clerk, ctEave, ctGable, ctPlaque, ctNeon, ctWindow, ctRail,
+    ctStoneLamp, ctPlum, ctBridge,
+    useCtx(ctx) { ctx0 = ctx; }, setNight(v) { NIGHT = !!v; }
+  };
+
+  PC.LuohuaCity = { prop, build, buy, doBuy, eatNow, itemOf, LH_ITEMS, arrive, nightOverlay, BOOTHS, SIGNS, MAP_W, MAP_H };
 })();
