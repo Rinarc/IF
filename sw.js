@@ -7,7 +7,7 @@
  *  · 视频 Range 请求直接放行，保证 iOS / Chrome 能正常播片头
  *  · 只缓存同源 GET；用户贴的外链音乐不拦截
  */
-const VERSION = 'v3.18.33';
+const VERSION = 'v3.18.44';
 const CACHE = 'infinite-lives-' + VERSION;
 
 const PRECACHE = [
@@ -43,6 +43,8 @@ const PRECACHE = [
   './js/item-art.js',
   './js/shop-interior.js',
   './js/luohua-city.js',
+  './js/luohua-expansion.js',
+  './js/luohua-indoor.js',
   './js/save-transfer.js',
   './js/sms-notify.js',
   './js/weather.js',

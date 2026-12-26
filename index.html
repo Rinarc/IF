@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="css/avatar.css">
   <link rel="stylesheet" href="css/match.css">
   <link rel="stylesheet" href="css/kof.css">
+<link rel="stylesheet" href="css/quests.css">
 </head>
 <body>
 <div id="app" class="intro-hide opening-active">
@@ -106,16 +107,16 @@
     <div class="dlg-opts" id="dlgOpts"></div>
   </div>
 
-  <!-- 📖 剧情模式 · 汾阳中学线（Galgame 对话层 / 任务索引 / 过场字幕） -->
+  <!-- 📖 剧情模式 · 万丈高楼起新帆（Galgame 对话层 / 任务索引 / 过场字幕） -->
   <div id="storyQuest" class="hidden">
-    <div class="stq-head"><span>📖 汾阳中学线</span><button data-act="fold">−</button></div>
+    <div class="stq-head"><span>📖 万丈高楼起新帆</span><button data-act="fold">−</button></div>
     <div class="stq-body"></div>
     <div class="stq-detail"></div>
   </div>
 
   <div id="storyOverlay" class="hidden">
     <div class="st-bg"></div>
-    <div class="st-chapter" id="stChapter">汾阳中学线<small></small></div>
+    <div class="st-chapter" id="stChapter">万丈高楼起新帆<small></small></div>
     <div class="st-portrait off" id="stPortraitWrap"><canvas id="stPortrait" width="220" height="260"></canvas></div>
     <div class="st-nameplate hidden" id="stNameplate"></div>
     <div class="st-box" id="stBox">
@@ -130,12 +131,12 @@
 
   <!-- 📖 剧情回想目录（独立于对话层，随时可翻） -->
   <div id="storyRecap" class="hidden">
-    <div class="st-recap-head"><span>📖 剧情回想 · 汾阳中学线</span><button id="recapClose">×</button></div>
+    <div class="st-recap-head"><span>📖 剧情回想 · 万丈高楼起新帆</span><button id="recapClose">×</button></div>
     <div class="st-recap-list" id="recapList"></div>
     <div class="st-recap-foot">点任意一段重读 · 不影响当前进度</div>
   </div>
 
-  <!-- 📖《虚拟实体实非虚》独立剧情层：不共用汾阳中学线的 state / 任务索引 -->
+  <!-- 📖《虚拟实体实非虚》独立剧情层：不共用万丈高楼起新帆的 state / 任务索引 -->
   <div id="vlOverlay" class="hidden">
     <div class="vl-bg"></div>
     <div class="vl-chapter" id="vlChapter">虚拟实体实非虚<small></small></div>
@@ -491,11 +492,15 @@
 <script src="js/hardware-sport.js"></script>
 <script src="js/virtualland-story.js"></script>
 <script src="js/events.js"></script>
+<script src="js/incidents.js"></script>
+<script src="js/npc-events.js"></script>
+<script src="js/quests.js"></script>
 <script src="js/blueprint.js"></script>
 <script src="js/item-art.js"></script>
 <script src="js/shop-interior.js"></script>
 <script src="js/luohua-city.js"></script>
 <script src="js/luohua-indoor.js"></script>
+<script src="js/luohua-expansion.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/avatar-data.js"></script>
 <script src="js/avatar.js"></script>
