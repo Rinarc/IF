@@ -36,3 +36,9 @@
 .lh-dish b{font-size:.86em;color:#5d2a22}
 .lh-dish small{font-size:.66em;line-height:1.4;color:#8a6b4a}
 .lh-dish button{flex:none;white-space:nowrap}
+
+/* ---- 3.16 大排档菜单 / 店内窗口商品图像 ---- */
+.lh-dish{position:relative}
+canvas.shop-art.lh-dish-art{display:inline-block;position:static;vertical-align:middle;
+  width:38px;height:38px;margin-right:.55em;border-radius:8px;background:#f4edd8;
+  border:1px solid #e2cfa6;flex:0 0 auto}

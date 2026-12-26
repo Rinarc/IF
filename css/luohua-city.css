@@ -29,3 +29,28 @@
   .lh-booth-hero b{font-size:1em}
   .lh-booth-hero small{font-size:.7em}
 }
+
+/* ---- 3.16 落华城购买页商品图像 / 3.17 山顶远景明信片 ---- */
+.lh-booth-card{position:relative}
+canvas.shop-art.lh-booth-art{display:block;position:absolute;right:.7em;top:2.4em;
+  width:44px;height:44px;border-radius:9px;background:#f4edd8;
+  border:1px solid #e2cfa6;box-shadow:0 2px 0 rgba(120,90,50,.12)}
+.lh-vista-wrap{display:flex;flex-direction:column;align-items:center;gap:.7em;padding:.3em}
+canvas.lh-vista{display:block;width:100%;max-width:340px;height:auto;image-rendering:pixelated;
+  border-radius:10px;background:#2b5659;box-shadow:0 6px 18px rgba(30,30,50,.22)}
+.lh-vista-cap{font-size:.76em;line-height:1.7;color:#5b4a3a;background:#fbf4e2;
+  border:1px solid #e2cfa6;border-radius:9px;padding:.6em .75em}
+@media (max-width:520px){canvas.shop-art.lh-booth-art{width:38px;height:38px;top:2.2em}}
+
+/* ---- 3.18 山顶全景演出：只收按键 + 一行字幕，不画明信片 ---- */
+#lhCine{position:absolute;left:50%;top:12%;transform:translate(-50%,-8px);
+  display:none;flex-direction:column;align-items:center;gap:.3em;z-index:60;
+  padding:.55em 1.2em;border-radius:999px;pointer-events:none;
+  background:rgba(18,26,30,.62);border:1px solid rgba(217,180,91,.55);
+  box-shadow:0 6px 24px rgba(10,20,20,.30);backdrop-filter:blur(3px);
+  animation:lhCineIn .5s ease both}
+#lhCine.on{display:flex}
+#lhCine b{font-size:.9em;letter-spacing:.12em;color:#ffe6a8;white-space:nowrap}
+#lhCine small{font-size:.62em;letter-spacing:.04em;color:#d8e4d8;white-space:nowrap}
+@keyframes lhCineIn{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translate(-50%,-8px)}}
+@media (max-width:520px){#lhCine{top:9%;padding:.45em .8em}#lhCine b{font-size:.8em}#lhCine small{font-size:.56em}}

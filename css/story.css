@@ -1,4 +1,4 @@
-/* story.css —— 汾阳中学线 · Galgame 剧情层 / 任务索引 / 考试与蓝图 (v3.5.0) */
+/* story.css —— 万丈高楼起新帆 · Galgame 剧情层 / 任务索引 / 考试与蓝图 (v3.5.0) */
 #storyOverlay{position:absolute;inset:0;z-index:60;color:#f4f1e4;animation:stFade .3s ease}
 @keyframes stFade{from{opacity:0}to{opacity:1}}
 .st-bg{position:absolute;inset:0;pointer-events:none;

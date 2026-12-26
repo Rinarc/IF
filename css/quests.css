@@ -1,0 +1,119 @@
+/* ================================================================
+   quests.css —— 全局任务列表 / 当前任务按钮（v3.18.44 · 3.23）
+   左侧一颗小胶囊，点一下切换追踪的任务；☰ 展开完整任务表。
+   原来的两块剧情常驻浮层收编到 quest-hub 下，按需 peek 展开。
+   ================================================================ */
+#questDock{position:absolute;left:.5em;top:13.5em;z-index:68;display:flex;align-items:flex-start;gap:.3em;
+  font-size:.78em;line-height:1.4}
+#questBtn{display:flex;align-items:center;gap:.4em;width:min(13.6em,44vw);padding:.32em .45em;
+  background:rgba(10,12,34,.92);border:2px solid #5b4fb3;box-shadow:3px 3px 0 #050617;
+  color:#e9e0cc;text-align:left;cursor:pointer}
+#questBtn:hover{border-color:#ffd25a}
+#questBtn.qd-urgent{border-color:#c05b4e;box-shadow:3px 3px 0 #050617,0 0 10px rgba(224,110,90,.4)}
+.qd-ico{font-size:1.35em;flex:0 0 auto}
+.qd-txt{min-width:0;flex:1;display:flex;flex-direction:column;gap:.1em}
+.qd-txt b{color:#ffd25a;font-size:.98em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qd-txt small{color:#b9b5f5;font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qd-bar{display:block;height:3px;background:#2a2a5e;margin-top:.15em}
+.qd-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fe0c8,#ffd25a);transition:width .3s}
+.qd-idx{flex:0 0 auto;color:#8f8ccc;font-size:.82em;align-self:flex-start}
+#questListBtn{flex:0 0 auto;background:#2a2a5e;color:#c3bfff;border:2px solid #5b4fb3;
+  box-shadow:3px 3px 0 #050617;padding:.42em .5em;font-size:1.15em;line-height:1;cursor:pointer}
+#questListBtn:hover{color:#ffd25a;border-color:#ffd25a}
+/* 不显示「一共多少个任务」：按钮右上角的 1/N 收掉 */
+.qd-idx{display:none}
+
+#questList{position:absolute;left:.5em;top:20em;z-index:72;width:min(20em,90vw);
+  max-height:min(62vh,30em);display:flex;flex-direction:column;
+  background:rgba(10,12,34,.96);border:2px solid #5b4fb3;box-shadow:4px 4px 0 #050617;
+  color:#e9e0cc;font-size:.76em;line-height:1.5}
+#questList.hidden{display:none}
+.ql-head{display:flex;justify-content:space-between;align-items:center;background:#2a2a5e;
+  color:#ffd25a;padding:.3em .55em;font-weight:bold;letter-spacing:.06em}
+.ql-head button{background:none;border:none;color:#c3bfff;font-size:1.15em;line-height:1;cursor:pointer}
+.ql-body{flex:1;min-height:0;overflow:auto;padding:.4em .55em}
+.ql-foot{flex:0 0 auto;border-top:1px dashed #5b4fb3;padding:.3em .55em;color:#8f8ccc;font-size:.88em}
+.ql-tabs{display:flex;flex-wrap:wrap;gap:.25em;margin-bottom:.35em}
+.ql-tabs button{background:#1b1f42;color:#c3bfff;border:1px solid #5b4fb3;padding:.16em .45em;font-size:.92em;cursor:pointer}
+.ql-tabs button.on{background:#7fe0c8;color:#10122b;border-color:#7fe0c8;font-weight:bold}
+.ql-count{color:#8f8ccc;font-size:.88em;margin-bottom:.35em}
+.ql-card{border:1px solid #3b3b8f;background:rgba(26,28,64,.85);padding:.4em .5em;margin-bottom:.45em}
+.ql-card.pinned{border-color:#ffd25a;box-shadow:0 0 0 1px rgba(255,210,90,.3) inset}
+.ql-card.hot{border-color:#c05b4e}
+.ql-c-head{display:flex;align-items:center;gap:.35em}
+.ql-c-head b{flex:1;min-width:0;color:#fff3c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ql-ico{font-size:1.1em}
+.ql-cat{color:#8f8ccc;font-size:.84em;border:1px solid #3b3b8f;padding:0 .3em}
+.ql-goal{color:#7fe0c8;margin-top:.2em}
+.ql-meta{color:#b9b5f5;font-size:.9em;margin-top:.1em}
+.ql-bar{height:4px;background:#1b1f42;margin:.3em 0}
+.ql-bar i{display:block;height:100%;background:linear-gradient(90deg,#7fe0c8,#ffd25a)}
+.ql-hint{color:#c3bfff;font-size:.9em}
+.ql-acts{display:flex;flex-wrap:wrap;gap:.25em;margin-top:.35em}
+.ql-acts button{background:#2a2a5e;color:#fff;border:1px solid #7fe0c8;padding:.16em .45em;
+  font-size:.9em;cursor:pointer}
+.ql-acts button:hover{border-color:#ffd25a;color:#ffd25a}
+.ql-foot-card{border-top:1px dashed #5b4fb3;padding:.4em 0;color:#b9b5f5}
+.ql-foot-card button{background:#2a2a5e;color:#c3bfff;border:1px solid #5b4fb3;
+  padding:.2em .5em;margin-top:.3em;font-size:.92em;cursor:pointer}
+
+/* 3.25：进度不靠旧浮层保留 —— 任务系统栏本来就会显示正在做的任务。
+   两块旧浮层照旧收编，只在点小按钮后的 10 秒剧情指引里按需展开。 */
+#app.quest-hub #storyQuest,
+#app.quest-hub #vlGuide{display:none!important}
+#app.quest-hub.quest-peek-story #storyQuest{display:block!important}
+#app.quest-hub.quest-peek-vl #vlGuide{display:block!important}
+#app.quest-peek #storyQuest .stq-detail{display:block}
+#app.quest-peek #storyQuest{border-color:#ffd25a;box-shadow:3px 3px 0 #050617,0 0 12px rgba(255,210,90,.5)}
+#app.quest-peek #vlGuide{border-color:#ffd25a;box-shadow:3px 3px 0 #050617,0 0 12px rgba(255,210,90,.5)}
+/* 开场 / 标题页 / 剧情播放时不挂任务按钮 */
+#app.intro-hide #questDock,#app.opening-active #questDock,#app.opening-fade #questDock,
+#app.intro-hide #questList,#app.opening-active #questList,#app.opening-fade #questList{display:none!important}
+#app.story-mode #questDock{opacity:.35}
+
+@media (max-width:640px){
+  /* 3.24 竖屏：任务按钮缩成小图标，不再压住 HUD 上的「手机」按钮；
+     点一下展开 10 秒剧情指引。位置落在剧情索引浮层下方、摇杆上方的空带。 */
+  #questDock{font-size:.72em;top:13.4em;gap:.25em}
+  #questBtn{width:2.7em;height:2.7em;padding:.28em;justify-content:center}
+  #questBtn .qd-ico{font-size:1.3em}
+  #questBtn .qd-txt,#questBtn .qd-idx{display:none}
+  #questListBtn{font-size:1em;padding:.48em .5em}
+  #questList{top:18em;font-size:.72em;max-height:min(34vh,16.5em);width:min(19em,90vw)}
+}
+/* 小按钮上仍带进度：底部一条细的进度环，缩起来也不把进度藏掉 */
+@media (max-width:640px){
+  #questBtn .qd-bar{display:none}
+  #questBtn:after{content:'';position:absolute;left:.28em;right:.28em;bottom:.16em;height:3px;
+    background:#2a2a5e}
+  #questBtn{position:relative}
+  #questBtn.qd-bar-on:after{background:linear-gradient(90deg,#7fe0c8,#ffd25a)}
+}
+
+/* 3.23 修订：渐进解锁后的 NEW / 空态 / 说明 */
+.ql-new{background:#ffd25a;color:#10122b;font-size:.78em;font-weight:bold;padding:0 .3em;letter-spacing:.05em}
+.ql-empty{color:#8f8ccc;border:1px dashed #3b3b8f;padding:.7em .6em;margin:.4em 0;line-height:1.8}
+.ql-note{color:#8f8ccc;font-size:.88em;margin-top:.2em}
+#questBtn.qd-empty{opacity:.75}
+.ql-card.done{opacity:.62;border-color:#3b3b8f}
+.ql-done{color:#7fe0c8;font-size:.82em}
+/* 做完的剧情 / 事件不再留「已完成」卡片，列表里直接收干净 */
+
+/* 横屏手机：高度很小的窄带同样收成小按钮，别摊一条大胶囊 */
+@media (orientation:landscape) and (max-height:500px){
+  #questDock{font-size:.78em;top:13.5em;gap:.25em}
+  #questBtn{width:2.7em;height:2.7em;padding:.28em;justify-content:center;position:relative}
+  #questBtn .qd-ico{font-size:1.3em}
+  #questBtn .qd-txt,#questBtn .qd-idx,#questBtn .qd-bar{display:none}
+  #questBtn:after{content:'';position:absolute;left:.28em;right:.28em;bottom:.16em;height:3px;background:#2a2a5e}
+  #questBtn.qd-bar-on:after{background:linear-gradient(90deg,#7fe0c8,#ffd25a)}
+  #questListBtn{font-size:1em;padding:.48em .5em}
+}
+
+/* 剧情索引展开详细进度时，任务按钮下移避让，展开收起都自动跟上 */
+#app.story-idx-open #questDock{top:26em}
+@media (max-width:640px){#app.story-idx-open #questDock{top:25em}}
+@media (orientation:landscape) and (max-height:500px){#app.story-idx-open #questDock{top:22em}}
+
+/* 展开详细进度时内部滚动，别把浮层撑成半屏盖住任务按钮 */
+#storyQuest.open{max-height:min(30vh,14em);overflow:auto}
